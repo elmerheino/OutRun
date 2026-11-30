@@ -207,6 +207,8 @@ class LiveStats: WorkoutBuilderComponent {
     
     /// Publishes the values depending on the current time.
     private func publishPeriodicValues() {
+        // the average speed changes over time, and the rolling speed needs the start date which may arrive after the locations
+        publishSpeed()
         let state = currentState
         // the current pause is only subtracted once it ended, so the duration is frozen while paused
         if !state.status.isPausedStatus, let duration = durationMapper(Date(), state.startDate, state.pauses, state.endDate) {

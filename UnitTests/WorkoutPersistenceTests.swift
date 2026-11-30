@@ -28,10 +28,20 @@ final class WorkoutPersistenceTests: XCTestCase {
 
     private var savedWorkout: Workout?
 
+    /// Whether the first, possibly very slow write to the database of a freshly booted simulator was done.
+    private static var isDatabaseWarmedUp = false
+    
     override func setUp() {
         super.setUp()
         // the test host (the app) sets up the database on launch
         waitUntil(timeout: 30) { DataManager.isSetUp }
+        
+        // on CI the very first write after launch has taken about a minute, while every later one was quick
+        guard !WorkoutPersistenceTests.isDatabaseWarmedUp else { return }
+        let warmedUp = expectation(description: "first transaction")
+        DataManager.dataStack.perform(asynchronous: { _ in }, completion: { _ in warmedUp.fulfill() })
+        wait(for: [warmedUp], timeout: 180)
+        WorkoutPersistenceTests.isDatabaseWarmedUp = true
     }
 
     override func tearDown() {
