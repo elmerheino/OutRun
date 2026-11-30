@@ -23,10 +23,12 @@ import Combine
 
 public extension Publisher {
     
-    /// Creates a `Publisher` which will always be observed and susbcribed to on a background queue.
+    /// Creates a `Publisher` delivering its values on a serial background queue.
+    /// - note: Subscribing happens synchronously; subscribing asynchronously (`subscribe(on:)`) kept operators like
+    ///   `combineLatest` from ever emitting because their upstream subscriptions arrived too late.
     func asBackgroundPublisher() -> AnyPublisher<Output, Failure> {
-        let backgroundQueue = DispatchQueue(label: "background", qos: .background)
-        return self.receive(on: backgroundQueue).subscribe(on: backgroundQueue).eraseToAnyPublisher()
+        let backgroundQueue = DispatchQueue(label: "background", qos: .userInitiated)
+        return self.receive(on: backgroundQueue).eraseToAnyPublisher()
     }
     
     /**

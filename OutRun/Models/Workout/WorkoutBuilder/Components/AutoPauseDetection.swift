@@ -29,6 +29,8 @@ public class AutoPauseDetection: WorkoutBuilderComponent {
     private var currentStatus: WorkoutBuilder.Status = .waiting
     /// The current predicted start date for an automatic pause.
     private var currentPredictedStartDate: Date?
+    /// The type of workout being recorded.
+    private var workoutType: Workout.WorkoutType = .unknown
     /// The timestamp of the first location of an uninterrupted series of locations below the pause speed threshold.
     private var slowSince: Date?
     
@@ -62,10 +64,10 @@ public class AutoPauseDetection: WorkoutBuilderComponent {
     }
     
     /// Binds location updates together with latest status to this component.
-    private var updateBinder: ((TempWorkoutRouteDataSample, Workout.WorkoutType)) -> Void {
-        return { [weak self] value in
+    private var updateBinder: (TempWorkoutRouteDataSample) -> Void {
+        return { [weak self] location in
             guard let self else { return }
-            let (location, workoutType) = value
+            let workoutType = self.workoutType
             guard !(self.currentStatus == .paused), self.currentStatus.isActiveStatus, location.speed >= 0, ![.walking, .hiking].contains(workoutType) else { return }
             
             // looking for end date
@@ -111,9 +113,9 @@ public class AutoPauseDetection: WorkoutBuilderComponent {
         output.status.sink(receiveValue: statusBinder).store(in: &cancellables)
         output.onReset.sink(receiveValue: resetBinder).store(in: &cancellables)
         
+        output.workoutType.sink { [weak self] in self?.workoutType = $0 }.store(in: &cancellables)
         output.currentLocation
             .compactMap { $0 }
-            .combineLatest(output.workoutType)
             .sink(receiveValue: updateBinder)
             .store(in: &cancellables)
     }

@@ -51,7 +51,7 @@ final class WorkoutRecordingTests: XCTestCase {
 
         let distinct = Set(durations.values)
         XCTAssertGreaterThanOrEqual(distinct.count, 3, "duration did not keep increasing: \(durations.values)")
-        XCTAssertTrue(durations.values.contains("0:00:02") || durations.values.contains("0:00:03"), "unexpected durations: \(durations.values)")
+        XCTAssertTrue(durations.values.contains { $0.hasSuffix(":02") || $0.hasSuffix(":03") }, "unexpected durations: \(durations.values)")
     }
 
     func testDurationIsFrozenWhilePausedAndContinuesAfterwards() {
@@ -74,9 +74,25 @@ final class WorkoutRecordingTests: XCTestCase {
         spin(for: 2.5)
         XCTAssertGreaterThan(durations.values.count, countWhenPaused, "duration did not continue after resuming")
         // about 4 s were active; 6 s or more would mean the 2.5 s pause was counted as active time
-        XCTAssertFalse(durations.values.contains { ["0:00:06", "0:00:07", "0:00:08"].contains($0) }, "pause was counted as active time: \(durations.values)")
+        XCTAssertFalse(durations.values.contains { $0.hasSuffix(":06") || $0.hasSuffix(":07") || $0.hasSuffix(":08") }, "pause was counted as active time: \(durations.values)")
     }
 
+    func testSpeedIsComputedFromRecordedLocations() {
+        let builder = WorkoutBuilder(workoutType: .running)
+        let gps = FakeLocationComponent(builder: builder)
+        let liveStats = LiveStats(builder: builder)
+        let speeds = Recorder<String>()
+        liveStats.speed.sink(receiveValue: speeds.append).store(in: &cancellables)
+        
+        startRecording(builder, gps: gps)
+        let initial = speeds.values.last
+        let now = Date()
+        // roughly 100 m north within 10 seconds
+        gps.record(latitude: 60.17, at: now.addingTimeInterval(-10))
+        gps.record(latitude: 60.1709, at: now)
+        waitUntil { speeds.values.last != initial }
+    }
+    
     func testSingleSlowLocationDoesNotPauseAutomatically() {
         let builder = WorkoutBuilder(workoutType: .running)
         let gps = FakeLocationComponent(builder: builder)

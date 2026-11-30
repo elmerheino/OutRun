@@ -150,28 +150,70 @@ class LiveStats: WorkoutBuilderComponent {
         output.heartRates.map { $0.last }.sink(receiveValue: currentHeartRateRelay.accept).store(in: &cancellables)
         output.insufficientPermission.sink(receiveValue: insufficientPermissionRelay.accept).store(in: &cancellables)
         
-        output.locations
-            .combineLatest(output.startDate, output.pauses, output.distance)
-            .compactMap(speedMapper)
-            .sink(receiveValue: speedRelay.accept)
-            .store(in: &cancellables)
+        // The derived values combine several outputs of the builder. These are kept as plain state instead of
+        // using `combineLatest`, which did not reliably emit for publishers delivered on background queues.
+        output.status.sink { [weak self] value in self?.updateState { $0.status = value } }.store(in: &cancellables)
+        output.workoutType.sink { [weak self] value in self?.updateState { $0.workoutType = value } }.store(in: &cancellables)
+        output.startDate.sink { [weak self] value in self?.updateState { $0.startDate = value } }.store(in: &cancellables)
+        output.endDate.sink { [weak self] value in self?.updateState { $0.endDate = value } }.store(in: &cancellables)
+        output.pauses.sink { [weak self] value in self?.updateState { $0.pauses = value } }.store(in: &cancellables)
+        output.distance.sink { [weak self] value in self?.updateState { $0.distance = value } }.store(in: &cancellables)
+        output.locations.sink { [weak self] value in
+            self?.updateState { $0.locations = value }
+            self?.publishSpeed()
+        }.store(in: &cancellables)
         
-        let periodicUpdates = Timer.publish(every: 1, on: .main, in: .common).autoconnect().prepend(Date())
-        
-        periodicUpdates
-            .combineLatest(output.startDate, output.pauses, output.endDate)
-            .combineLatest(output.status)
-            // the current pause is only subtracted once it ended, so the duration is frozen while paused
-            .filter { !$0.1.isPausedStatus }
-            .map { $0.0 }
-            .compactMap(durationMapper)
-            .sink(receiveValue: durationRelay.accept)
+        Timer.publish(every: 1, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in self?.publishPeriodicValues() }
             .store(in: &cancellables)
-        
-        periodicUpdates
-            .combineLatest(output.workoutType, output.distance)
-            .compactMap(burnedEnergyMapper)
-            .sink(receiveValue: burnedEnergyRelay.accept)
-            .store(in: &cancellables)
+    }
+    
+    // MARK: - State
+    
+    /// The latest values of the builder needed to compute derived statistics.
+    private struct State {
+        var status: WorkoutBuilder.Status = .waiting
+        var workoutType: Workout.WorkoutType?
+        var startDate: Date?
+        var endDate: Date?
+        var pauses: [TempWorkoutPause] = []
+        var distance: Double = 0
+        var locations: [TempWorkoutRouteDataSample] = []
+    }
+    
+    private var state = State()
+    private let stateLock = NSLock()
+    
+    private func updateState(_ update: (inout State) -> Void) {
+        stateLock.lock()
+        update(&state)
+        stateLock.unlock()
+        publishPeriodicValues()
+    }
+    
+    private var currentState: State {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return state
+    }
+    
+    private func publishSpeed() {
+        let state = currentState
+        if let speed = speedMapper(state.locations, state.startDate, state.pauses, state.distance) {
+            speedRelay.accept(speed)
+        }
+    }
+    
+    /// Publishes the values depending on the current time.
+    private func publishPeriodicValues() {
+        let state = currentState
+        // the current pause is only subtracted once it ended, so the duration is frozen while paused
+        if !state.status.isPausedStatus, let duration = durationMapper(Date(), state.startDate, state.pauses, state.endDate) {
+            durationRelay.accept(duration)
+        }
+        if let workoutType = state.workoutType, let energy = burnedEnergyMapper(Date(), workoutType, state.distance) {
+            burnedEnergyRelay.accept(energy)
+        }
     }
 }

@@ -47,6 +47,7 @@ final class FakeLocationComponent: WorkoutBuilderComponent {
 
     let readiness = CurrentValueSubject<WorkoutBuilderComponentStatus, Never>(.preparing(FakeLocationComponent.self))
     let currentLocation = PassthroughSubject<TempWorkoutRouteDataSample?, Never>()
+    let locations = CurrentValueSubject<[TempWorkoutRouteDataSample], Never>([])
 
     init(builder: WorkoutBuilder) {
         bind(builder: builder)
@@ -55,7 +56,8 @@ final class FakeLocationComponent: WorkoutBuilderComponent {
     func bind(builder: WorkoutBuilder) {
         _ = builder.tranform(Input(
             readiness: readiness.eraseToAnyPublisher(),
-            currentLocation: currentLocation.eraseToAnyPublisher()
+            currentLocation: currentLocation.eraseToAnyPublisher(),
+            locations: locations.eraseToAnyPublisher()
         ))
     }
 
@@ -64,10 +66,19 @@ final class FakeLocationComponent: WorkoutBuilderComponent {
     }
 
     func send(speed: Double, at timestamp: Date) {
-        currentLocation.send(TempWorkoutRouteDataSample(
-            uuid: nil, timestamp: timestamp, latitude: 60.17, longitude: 24.94, altitude: 10,
+        currentLocation.send(Self.location(latitude: 60.17, speed: speed, at: timestamp))
+    }
+    
+    /// Records a location as if it was received while recording.
+    func record(latitude: Double, at timestamp: Date) {
+        locations.send(locations.value + [Self.location(latitude: latitude, speed: 3, at: timestamp)])
+    }
+    
+    static func location(latitude: Double, speed: Double, at timestamp: Date) -> TempWorkoutRouteDataSample {
+        TempWorkoutRouteDataSample(
+            uuid: nil, timestamp: timestamp, latitude: latitude, longitude: 24.94, altitude: 10,
             horizontalAccuracy: 5, verticalAccuracy: 5, speed: speed, direction: 0
-        ))
+        )
     }
 }
 
