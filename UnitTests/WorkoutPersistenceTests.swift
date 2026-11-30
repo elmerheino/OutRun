@@ -72,11 +72,28 @@ final class WorkoutPersistenceTests: XCTestCase {
         }
         // the first write to a freshly created simulator can be slow on CI machines
         let result = XCTWaiter.wait(for: [saved], timeout: 60)
-        XCTAssertEqual(result, .completed, "saving did not finish within 60 s", file: file, line: line)
+        if result != .completed {
+            XCTFail("saving did not finish within 60 s; \(diagnoseStall())", file: file, line: line)
+        }
         print("[WorkoutPersistenceTests] saving took \(Date().timeIntervalSince(start)) s")
         return savedWorkout
     }
 
+    /// Tells apart a slow machine from a blocked database queue or main thread when saving does not finish.
+    private func diagnoseStall() -> String {
+        let mainResponds = expectation(description: "main queue responds")
+        DispatchQueue.main.async { mainResponds.fulfill() }
+        let mainResult = XCTWaiter.wait(for: [mainResponds], timeout: 10)
+        
+        let transactionRuns = expectation(description: "transaction runs")
+        let transactionCompletes = expectation(description: "transaction completes")
+        DataManager.dataStack.perform(asynchronous: { _ in transactionRuns.fulfill() }, completion: { _ in transactionCompletes.fulfill() })
+        let transactionResult = XCTWaiter.wait(for: [transactionRuns, transactionCompletes], timeout: 20, enforceOrder: true)
+        
+        let lateSave = savedWorkout != nil
+        return "main queue responds: \(mainResult == .completed), new transaction completes: \(transactionResult == .completed), original save completed late: \(lateSave)"
+    }
+    
     func testSavedWorkoutCanBeReadOffTheMainThread() throws {
         let workout = try XCTUnwrap(save(makeWorkout()))
         XCTAssertEqual(workout.workoutType, .crossCountrySkiing)

@@ -90,7 +90,7 @@ final class WorkoutRecordingTests: XCTestCase {
         // roughly 100 m north within 10 seconds
         gps.record(latitude: 60.17, at: now.addingTimeInterval(-10))
         gps.record(latitude: 60.1709, at: now)
-        waitUntil { speeds.values.last != initial }
+        waitUntil(timeout: 15) { speeds.values.last != initial }
     }
     
     func testSingleSlowLocationDoesNotPauseAutomatically() {
