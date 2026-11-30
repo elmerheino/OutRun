@@ -62,14 +62,18 @@ final class WorkoutPersistenceTests: XCTestCase {
         )
     }
 
-    private func save(_ newWorkout: NewWorkout) -> Workout? {
+    private func save(_ newWorkout: NewWorkout, file: StaticString = #filePath, line: UInt = #line) -> Workout? {
         let saved = expectation(description: "saved")
+        let start = Date()
         DataManager.saveWorkout(object: newWorkout) { success, error, workout in
-            XCTAssertTrue(success, "saving failed: \(String(describing: error))")
+            XCTAssertTrue(success, "saving failed: \(String(describing: error))", file: file, line: line)
             self.savedWorkout = workout
             saved.fulfill()
         }
-        wait(for: [saved], timeout: 10)
+        // the first write to a freshly created simulator can be slow on CI machines
+        let result = XCTWaiter.wait(for: [saved], timeout: 60)
+        XCTAssertEqual(result, .completed, "saving did not finish within 60 s", file: file, line: line)
+        print("[WorkoutPersistenceTests] saving took \(Date().timeIntervalSince(start)) s")
         return savedWorkout
     }
 
