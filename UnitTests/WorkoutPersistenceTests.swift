@@ -38,8 +38,11 @@ final class WorkoutPersistenceTests: XCTestCase {
         
         // on CI the very first write after launch has taken about a minute, while every later one was quick
         guard !WorkoutPersistenceTests.isDatabaseWarmedUp else { return }
-        let warmedUp = expectation(description: "first transaction")
-        DataManager.dataStack.perform(asynchronous: { _ in }, completion: { _ in warmedUp.fulfill() })
+        let warmedUp = expectation(description: "first write")
+        DataManager.saveWorkout(object: makeWorkout()) { _, _, workout in
+            guard let workout else { warmedUp.fulfill(); return }
+            DataManager.deleteObject(object: workout) { _, _ in warmedUp.fulfill() }
+        }
         wait(for: [warmedUp], timeout: 180)
         WorkoutPersistenceTests.isDatabaseWarmedUp = true
     }
