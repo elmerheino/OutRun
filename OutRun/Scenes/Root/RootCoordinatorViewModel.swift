@@ -27,15 +27,21 @@ class RootCoordinatorViewModel: ObservableObject {
     
     @Published private(set) var rootState: RootState
     
-    let setupCoordinatorViewModel = SetupCoordinatorViewModel()
+    @Published private(set) var setupCoordinatorViewModel = SetupCoordinatorViewModel()
     
     init() {
         self.rootState = RootState(isAppSetUp: UserPreferences.isSetUp.value)
         UserPreferences.isSetUp.publisher
             .map { RootState(isAppSetUp: $0) }
             .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.rootState = $0 }
+            .sink { [weak self] newState in
+                guard let self else { return }
+                if newState == .setup {
+                    // start the setup from the beginning, e.g. after all data was deleted
+                    self.setupCoordinatorViewModel = SetupCoordinatorViewModel()
+                }
+                self.rootState = newState
+            }
             .store(in: &cancellables)
     }
     

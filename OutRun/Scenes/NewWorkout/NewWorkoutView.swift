@@ -52,6 +52,8 @@ struct NewWorkoutView: View {
                     CloseButton {
                         if viewModel.isRecording {
                             isConfirmingClose = true
+                        } else if viewModel.completionHandler != nil {
+                            isConfirmingDiscard = true
                         } else {
                             dismiss()
                         }
@@ -62,7 +64,7 @@ struct NewWorkoutView: View {
             menu
         }
         .background(Color.background.ignoresSafeArea())
-        .interactiveDismissDisabled(viewModel.isRecording)
+        .interactiveDismissDisabled(viewModel.isRecording || viewModel.completionHandler != nil)
         // keep the screen awake while recording, like a bike computer would
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -107,28 +109,6 @@ struct NewWorkoutView: View {
             Button(LS["Okay"], role: .cancel) {}
         } message: { message in
             Text(message)
-        }
-        .confirmationDialog(
-            LS["NewWorkoutCompletion.Title"],
-            isPresented: Binding(
-                get: { viewModel.completionHandler != nil && !isConfirmingDiscard },
-                set: { _ in }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button(LS["Save"]) {
-                viewModel.saveWorkout { success in
-                    if success { dismiss() }
-                }
-            }
-            Button(LS["Continue"]) {
-                viewModel.continueWorkout()
-            }
-            Button(LS["Discard"], role: .destructive) {
-                isConfirmingDiscard = true
-            }
-        } message: {
-            Text(LS["NewWorkoutViewController.Save.Message"])
         }
         .alert(LS["NewWorkoutViewController.Discard.Title"], isPresented: $isConfirmingDiscard) {
             Button(LS["Discard"], role: .destructive) {
@@ -224,7 +204,11 @@ struct NewWorkoutView: View {
                     MetricView(viewModel: MetricViewModel(title: LS["Workout.Steps"], value: viewModel.steps, size: .small))
                 }
 
-                controls
+                if viewModel.completionHandler != nil {
+                    completionControls
+                } else {
+                    controls
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -254,6 +238,46 @@ struct NewWorkoutView: View {
         .animation(.default, value: viewModel.isRecording)
     }
 
+    /// Lets the user decide what to do with a just finished workout.
+    private var completionControls: some View {
+        VStack(alignment: .leading, spacing: Constants.UI.Padding.small) {
+            Text(LS["NewWorkoutCompletion.Title"])
+                .font(.headline)
+            Text(LS["NewWorkoutViewController.Save.Message"])
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            HStack(spacing: Constants.UI.Padding.small) {
+                Button {
+                    isConfirmingDiscard = true
+                } label: {
+                    Text(LS["Discard"])
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Color.red)
+                        .cornerRadius(Constants.UI.CornerRadius.normal)
+                }
+                Button(action: viewModel.continueWorkout) {
+                    Text(LS["Continue"])
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Color.gray)
+                        .cornerRadius(Constants.UI.CornerRadius.normal)
+                }
+                Button {
+                    viewModel.saveWorkout { success in
+                        if success { dismiss() }
+                    }
+                } label: {
+                    Text(LS["Save"])
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Color.accentColor)
+                        .cornerRadius(Constants.UI.CornerRadius.normal)
+                }
+            }
+            .font(.headline)
+            .foregroundColor(.white)
+            .buttonStyle(.plain)
+        }
+    }
+    
     private var primaryActionTitle: String {
         switch viewModel.status {
         case .waiting:

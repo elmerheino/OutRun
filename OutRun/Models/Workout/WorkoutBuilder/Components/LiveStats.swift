@@ -109,6 +109,7 @@ class LiveStats: WorkoutBuilderComponent {
         } else { // average
             
             let duration = startDate.distance(to: Date()) - pauses.map { $0.duration }.reduce(0, +)
+            guard duration > 0 else { return nil }
             speed = distance / duration
         }
         
@@ -159,6 +160,10 @@ class LiveStats: WorkoutBuilderComponent {
         
         periodicUpdates
             .combineLatest(output.startDate, output.pauses, output.endDate)
+            .combineLatest(output.status)
+            // the current pause is only subtracted once it ended, so the duration is frozen while paused
+            .filter { !$0.1.isPausedStatus }
+            .map { $0.0 }
             .compactMap(durationMapper)
             .sink(receiveValue: durationRelay.accept)
             .store(in: &cancellables)
