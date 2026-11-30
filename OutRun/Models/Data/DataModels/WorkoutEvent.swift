@@ -129,9 +129,9 @@ extension WorkoutEvent: CustomStringConvertible {
 
 extension WorkoutEvent: ORWorkoutEventInterface {
     
-    public var uuid: UUID? { threadSafeSyncReturn { self._uuid.value } }
-    public var eventType: WorkoutEventType { threadSafeSyncReturn { self._eventType.value } }
-    public var timestamp: Date { threadSafeSyncReturn { self._timestamp.value } }
+    public var uuid: UUID? { threadSafeSyncReturn(for: self) { self._uuid.value } }
+    public var eventType: WorkoutEventType { threadSafeSyncReturn(for: self) { self._eventType.value } }
+    public var timestamp: Date { threadSafeSyncReturn(for: self) { self._timestamp.value } }
     public var workout: ORWorkoutInterface? { self._workout.value }
     
 }

@@ -19,6 +19,8 @@
 //
 
 import Foundation
+import CoreData
+import CoreStore
 
 /**
  This function can be used to query a value through a closure which will be performed on a specific thread to ensure thread safety without needing to perform a the whole operation a said thread.
@@ -128,4 +130,23 @@ public func safeClosure<Parameter1, Parameter2, Parameter3>(from closure: @escap
             closure(parameter1, parameter2, parameter3)
         }
     }
+}
+
+/**
+ Reads a value of a database object in a thread safe manner.
+ 
+ Objects of the main context can only be accessed on the main queue, so the closure is performed there. Objects fetched
+ inside a transaction however belong to that transaction's queue, which is the one currently executing; dispatching to the
+ main queue would violate CoreStore's queue assertions, so the closure is performed in place.
+ 
+ - parameter object: the database object whose values are accessed inside the closure
+ - parameter closure: the closure being performed to return the value
+ - returns: the value returned by the closure
+ */
+public func threadSafeSyncReturn<ReturnType>(for object: DynamicObject, _ closure: @escaping () -> ReturnType) -> ReturnType {
+    
+    if let context = object.cs_toRaw().managedObjectContext, context.concurrencyType != .mainQueueConcurrencyType {
+        return closure()
+    }
+    return threadSafeSyncReturn(closure)
 }

@@ -70,10 +70,10 @@ extension WorkoutPause: CustomStringConvertible {
 
 extension WorkoutPause: ORWorkoutPauseInterface {
     
-    public var uuid: UUID? { threadSafeSyncReturn { self._uuid.value } }
-    public var startDate: Date { threadSafeSyncReturn { self._startDate.value } }
-    public var endDate: Date { threadSafeSyncReturn { self._endDate.value } }
-    public var pauseType: WorkoutPauseType { threadSafeSyncReturn { self._pauseType.value } }
+    public var uuid: UUID? { threadSafeSyncReturn(for: self) { self._uuid.value } }
+    public var startDate: Date { threadSafeSyncReturn(for: self) { self._startDate.value } }
+    public var endDate: Date { threadSafeSyncReturn(for: self) { self._endDate.value } }
+    public var pauseType: WorkoutPauseType { threadSafeSyncReturn(for: self) { self._pauseType.value } }
     public var workout: ORWorkoutInterface? { self._workout.value }
     
 }

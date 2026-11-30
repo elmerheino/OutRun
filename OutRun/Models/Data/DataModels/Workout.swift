@@ -234,23 +234,23 @@ extension Workout: CustomStringConvertible {
 
 extension Workout: ORWorkoutInterface {
     
-    public var uuid: UUID? { threadSafeSyncReturn { self._uuid.value } }
-    public var workoutType: Workout.WorkoutType { threadSafeSyncReturn { self._workoutType.value } }
-    public var distance: Double { threadSafeSyncReturn { self._distance.value } }
-    public var steps: Int? { threadSafeSyncReturn { self._steps.value } }
-    public var startDate: Date { threadSafeSyncReturn { self._startDate.value } }
-    public var endDate: Date { threadSafeSyncReturn { self._endDate.value } }
-    public var burnedEnergy: Double? { threadSafeSyncReturn { self._burnedEnergy.value } }
-    public var isRace: Bool { threadSafeSyncReturn { self._isRace.value } }
-    public var comment: String? { threadSafeSyncReturn { self._comment.value } }
-    public var isUserModified: Bool { threadSafeSyncReturn { self._isUserModified.value } }
-    public var healthKitUUID: UUID? { threadSafeSyncReturn { self._healthKitUUID.value } }
-    public var finishedRecording: Bool { threadSafeSyncReturn { self._finishedRecording.value } }
-    public var ascend: Double { threadSafeSyncReturn { self._ascend.value } }
-    public var descend: Double { threadSafeSyncReturn { self._descend.value } }
-    public var activeDuration: Double { threadSafeSyncReturn { self._activeDuration.value } }
-    public var pauseDuration: Double { threadSafeSyncReturn { self._pauseDuration.value } }
-    public var dayIdentifier: String { threadSafeSyncReturn { self._dayIdentifier.value } }
+    public var uuid: UUID? { threadSafeSyncReturn(for: self) { self._uuid.value } }
+    public var workoutType: Workout.WorkoutType { threadSafeSyncReturn(for: self) { self._workoutType.value } }
+    public var distance: Double { threadSafeSyncReturn(for: self) { self._distance.value } }
+    public var steps: Int? { threadSafeSyncReturn(for: self) { self._steps.value } }
+    public var startDate: Date { threadSafeSyncReturn(for: self) { self._startDate.value } }
+    public var endDate: Date { threadSafeSyncReturn(for: self) { self._endDate.value } }
+    public var burnedEnergy: Double? { threadSafeSyncReturn(for: self) { self._burnedEnergy.value } }
+    public var isRace: Bool { threadSafeSyncReturn(for: self) { self._isRace.value } }
+    public var comment: String? { threadSafeSyncReturn(for: self) { self._comment.value } }
+    public var isUserModified: Bool { threadSafeSyncReturn(for: self) { self._isUserModified.value } }
+    public var healthKitUUID: UUID? { threadSafeSyncReturn(for: self) { self._healthKitUUID.value } }
+    public var finishedRecording: Bool { threadSafeSyncReturn(for: self) { self._finishedRecording.value } }
+    public var ascend: Double { threadSafeSyncReturn(for: self) { self._ascend.value } }
+    public var descend: Double { threadSafeSyncReturn(for: self) { self._descend.value } }
+    public var activeDuration: Double { threadSafeSyncReturn(for: self) { self._activeDuration.value } }
+    public var pauseDuration: Double { threadSafeSyncReturn(for: self) { self._pauseDuration.value } }
+    public var dayIdentifier: String { threadSafeSyncReturn(for: self) { self._dayIdentifier.value } }
     public var heartRates: [ORWorkoutHeartRateDataSampleInterface] { self._heartRates.value }
     public var routeData: [ORWorkoutRouteDataSampleInterface] { self._routeData.value }
     public var pauses: [ORWorkoutPauseInterface] { self._pauses.value }

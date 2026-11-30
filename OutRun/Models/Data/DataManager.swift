@@ -396,9 +396,10 @@ struct DataManager {
      */
     public static func editHealthReference(for workout: ORWorkoutInterface, reference: UUID?) {
         
+        let workoutUUID = workout.uuid
         dataStack.perform { transaction in
             
-            guard let workout = queryObject(from: workout, transaction: transaction) as Workout? else { return }
+            guard let workout = queryObject(from: workoutUUID, transaction: transaction) as Workout? else { return }
             let edit = transaction.edit(workout)
             
             edit?._healthKitUUID .= reference

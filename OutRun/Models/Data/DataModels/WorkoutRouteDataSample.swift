@@ -44,16 +44,16 @@ extension WorkoutRouteDataSample: CustomStringConvertible {
 
 extension WorkoutRouteDataSample: ORWorkoutRouteDataSampleInterface {
     
-    public var uuid: UUID? { threadSafeSyncReturn { self._uuid.value } }
-    public var timestamp: Date { threadSafeSyncReturn { self._timestamp.value } }
-    public var latitude: Double { threadSafeSyncReturn { self._latitude.value } }
-    public var longitude: Double { threadSafeSyncReturn { self._longitude.value } }
-    public var altitude: Double { threadSafeSyncReturn { self._altitude.value } }
-    public var horizontalAccuracy: Double { threadSafeSyncReturn { self._horizontalAccuracy.value } }
-    public var verticalAccuracy: Double { threadSafeSyncReturn { self._verticalAccuracy.value } }
-    public var speed: Double { threadSafeSyncReturn { self._speed.value } }
-    public var direction: Double { threadSafeSyncReturn { self._direction.value } }
-    public var workout: ORWorkoutInterface? { threadSafeSyncReturn { self._workout.value } }
+    public var uuid: UUID? { threadSafeSyncReturn(for: self) { self._uuid.value } }
+    public var timestamp: Date { threadSafeSyncReturn(for: self) { self._timestamp.value } }
+    public var latitude: Double { threadSafeSyncReturn(for: self) { self._latitude.value } }
+    public var longitude: Double { threadSafeSyncReturn(for: self) { self._longitude.value } }
+    public var altitude: Double { threadSafeSyncReturn(for: self) { self._altitude.value } }
+    public var horizontalAccuracy: Double { threadSafeSyncReturn(for: self) { self._horizontalAccuracy.value } }
+    public var verticalAccuracy: Double { threadSafeSyncReturn(for: self) { self._verticalAccuracy.value } }
+    public var speed: Double { threadSafeSyncReturn(for: self) { self._speed.value } }
+    public var direction: Double { threadSafeSyncReturn(for: self) { self._direction.value } }
+    public var workout: ORWorkoutInterface? { threadSafeSyncReturn(for: self) { self._workout.value } }
     
 }
 

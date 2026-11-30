@@ -43,11 +43,11 @@ extension Event: CustomStringConvertible {
 
 extension Event: OREventInterface {
     
-    public var uuid: UUID? { threadSafeSyncReturn { self._uuid.value } }
-    public var title: String { threadSafeSyncReturn { self._title.value } }
-    public var comment: String? { threadSafeSyncReturn { self._comment.value } }
-    public var startDate: Date? { threadSafeSyncReturn { self._startDate.value } }
-    public var endDate: Date? { threadSafeSyncReturn { self._endDate.value } }
+    public var uuid: UUID? { threadSafeSyncReturn(for: self) { self._uuid.value } }
+    public var title: String { threadSafeSyncReturn(for: self) { self._title.value } }
+    public var comment: String? { threadSafeSyncReturn(for: self) { self._comment.value } }
+    public var startDate: Date? { threadSafeSyncReturn(for: self) { self._startDate.value } }
+    public var endDate: Date? { threadSafeSyncReturn(for: self) { self._endDate.value } }
     public var workouts: [ORWorkoutInterface] { self._workouts.value }
     
 }

@@ -119,10 +119,12 @@ extension DataManager {
     public static func asyncLocationCoordinatesQuery(for workout: ORWorkoutInterface, completion: @escaping (_ error: LocationQueryError?, _ coordinates: [CLLocationCoordinate2D]) -> Void) {
         
         var error: LocationQueryError?
+        // read the identifier up front; objects of the main context must not be accessed inside the transaction
+        let uuid = workout.uuid
         
         dataStack.perform(asynchronous: { (transaction) -> [CLLocationCoordinate2D] in
             
-            guard let workout = (workout as? Workout) ?? queryObject(from: workout.uuid, transaction: transaction) else {
+            guard let workout: Workout = queryObject(from: uuid, transaction: transaction) else {
                 error = .notSaved
                 return []
             }
@@ -161,9 +163,10 @@ extension DataManager {
         for workout: ORWorkoutInterface,
         completion: @escaping (WorkoutStats?) -> Void
     ) {
+        let workoutUUID = workout.uuid
         dataStack.perform(asynchronous: { (transaction) -> WorkoutStats? in
             
-            guard let workout: Workout = queryObject(from: workout, transaction: transaction) else { return nil }
+            guard let workout: Workout = queryObject(from: workoutUUID, transaction: transaction) else { return nil }
             return WorkoutStats(workout: workout)
             
         }) { (result) in
@@ -194,9 +197,11 @@ extension DataManager {
         completion: @escaping (WorkoutStatsSeries<Bool, MetricType, SampleType.Element>) -> Void
     ) where SampleType.Element: ORSampleInterface {
         
+        let workoutUUID = workout.uuid
+        
         dataStack.perform(asynchronous: { (transaction) -> WorkoutStatsSeries<Bool, MetricType, SampleType.Element> in
             
-            guard let workout: Workout = queryObject(from: workout, transaction: transaction) else {
+            guard let workout: Workout = queryObject(from: workoutUUID, transaction: transaction) else {
                 return []
             }
             
