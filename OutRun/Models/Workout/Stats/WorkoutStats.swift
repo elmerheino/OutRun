@@ -85,14 +85,15 @@ class WorkoutStats {
         self.activeDuration = WorkoutStats.just(workout.activeDuration, unit: UnitDuration.seconds)
         self.pauseDuration = WorkoutStats.just(workout.pauseDuration, unit: UnitDuration.seconds)
         
-        self.averageSpeed = WorkoutStats.just(workout.distance / workout.activeDuration, unit: UnitSpeed.metersPerSecond)
-        self.topSpeed = WorkoutStats.just(workout.routeData.max{ $0.speed > $1.speed }?.speed, unit: UnitSpeed.metersPerSecond)
+        self.averageSpeed = WorkoutStats.just(workout.activeDuration > 0 ? workout.distance / workout.activeDuration : nil, unit: UnitSpeed.metersPerSecond)
+        self.topSpeed = WorkoutStats.just(workout.routeData.max { $0.speed < $1.speed }?.speed, unit: UnitSpeed.metersPerSecond)
         self.speedOverTime = WorkoutStats.unitSeries(from: workout, samples: \Workout._routeData, metric: \WorkoutRouteDataSample._speed.value, desiredUnit: UserPreferences.speedMeasurementType.safeValue)
         
         self.burnedEnergy = WorkoutStats.just(workout.burnedEnergy, unit: UnitEnergy.standardUnit)
-        self.burnedEnergyPerMinute = WorkoutStats.just((workout.burnedEnergy ?? 0) / (workout.activeDuration / 60), unit: UnitPower.energyPerMinute(from: .kilocalories)) // find better solution
+        self.burnedEnergyPerMinute = WorkoutStats.just(workout.activeDuration > 0 ? workout.burnedEnergy.map { $0 / (workout.activeDuration / 60) } : nil, unit: UnitPower.energyPerMinute(from: .kilocalories)) // find better solution
         
-        self.averageHeartRate = WorkoutStats.just(Double(workout.heartRates.map { $0.heartRate }.reduce(0, +) / workout.heartRates.count), unit: UnitCount.count, type: .count)
+        let heartRates = workout.heartRates.map { $0.heartRate }
+        self.averageHeartRate = WorkoutStats.just(heartRates.isEmpty ? nil : Double(heartRates.reduce(0, +)) / Double(heartRates.count), unit: UnitCount.count, type: .count)
         self.heartRateOverTime = WorkoutStats.series(from: workout, samples: \Workout._heartRates.value, metric: \WorkoutHeartRateDataSample._heartRate.value)
     }
     

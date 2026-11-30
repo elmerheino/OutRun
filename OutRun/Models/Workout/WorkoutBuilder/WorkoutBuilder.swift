@@ -29,6 +29,52 @@ public class WorkoutBuilder: ApplicationStateObserver {
     
     /// The current status of this `WorkoutBuilder` instance.
     public var status: Status { statusRelay.value }
+    /// The type of workout currently being recorded or prepared for.
+    public var workoutType: Workout.WorkoutType { workoutTypeRelay.value }
+    
+    /// Publishes a `WorkoutCompletionActionHandler` every time a workout recording was stopped, so the UI can let the user decide what to do with it.
+    var completion: AnyPublisher<WorkoutCompletionActionHandler, Never> {
+        completionRelay.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    }
+    
+    // MARK: - Controls
+    
+    /// Starts recording a workout if the builder is ready to do so.
+    public func start() {
+        guard statusRelay.value == .ready else { return }
+        requestStatus(.recording)
+    }
+    
+    /// Manually pauses the workout currently being recorded.
+    public func pause() {
+        requestStatus(.paused)
+    }
+    
+    /// Resumes a (manually or automatically) paused workout.
+    public func resume() {
+        guard statusRelay.value.isPausedStatus else { return }
+        requestStatus(.recording)
+    }
+    
+    /// Stops the recording of the current workout, which results in a `WorkoutCompletionActionHandler` being published through `completion`.
+    public func stop() {
+        guard statusRelay.value.isActiveStatus else { return }
+        requestStatus(.ready)
+    }
+    
+    /// Changes the type of workout recorded; only possible while not recording.
+    public func setWorkoutType(_ workoutType: Workout.WorkoutType) {
+        guard !statusRelay.value.isActiveStatus else { return }
+        workoutTypeRelay.accept(workoutType)
+    }
+    
+    /// Requests a transition to a new status, which is only performed if valid.
+    private func requestStatus(_ newStatus: Status) {
+        validateTransition(to: newStatus) { isValid in
+            guard isValid else { return }
+            statusRelay.accept(newStatus)
+        }
+    }
     
     // MARK: - Internal
     
@@ -100,7 +146,7 @@ public class WorkoutBuilder: ApplicationStateObserver {
                 
                 if let snapshot = self.createSnapshot() {
                     let actionHandler = WorkoutCompletionActionHandler(snapshot: snapshot, builder: self)
-                    actionHandler.display()
+                    self.completionRelay.accept(actionHandler)
                 }
                 
                 self.reset()
@@ -147,6 +193,8 @@ public class WorkoutBuilder: ApplicationStateObserver {
     private let suspensionRelay = CurrentValueRelay<Bool>(false)
     /// The relay to publish a reset command.
     private let resetRelay = PassthroughRelay<ORWorkoutInterface?>()
+    /// The relay to publish completed workouts waiting for a decision by the user.
+    private let completionRelay = PassthroughRelay<WorkoutCompletionActionHandler>()
     
     /// A type containing all input data needed to establish a data flow.
     public struct Input {
@@ -213,6 +261,7 @@ public class WorkoutBuilder: ApplicationStateObserver {
     public func tranform(_ input: WorkoutBuilder.Input) -> Output {
         
         input.readiness?.sink(receiveValue: readinessBinder).store(in: &cancellables)
+        input.workoutType?.sink(receiveValue: { [weak self] in self?.setWorkoutType($0) }).store(in: &cancellables)
         input.statusSuggestion?.sink(receiveValue: statusSuggestionBinder).store(in: &cancellables)
         input.insufficientPermission?.sink(receiveValue: insufficientPermissionRelay.accept).store(in: &cancellables)
         input.distance?.sink(receiveValue: distanceRelay.accept).store(in: &cancellables)
@@ -304,7 +353,14 @@ public class WorkoutBuilder: ApplicationStateObserver {
     /// Resets the `WorkoutBuilder` and it's components and prepares them for another recording.
     private func reset() {
         
-        statusRelay.accept(.waiting)
+        // components which are already ready will not report their readiness again, so the builder
+        // should only fall back to waiting if some component is in fact still preparing
+        if !preparingComponents.isEmpty {
+            statusRelay.accept(.waiting)
+        }
+        lastPause = nil
+        distanceRelay.accept(0)
+        stepsRelay.accept(nil)
         startDateRelay.accept(nil)
         endDateRelay.accept(nil)
         pausesRelay.accept([])
@@ -320,12 +376,12 @@ public class WorkoutBuilder: ApplicationStateObserver {
         startDateRelay.accept(snapshot.startDate)
         endDateRelay.accept(nil)
         pausesRelay.accept(snapshot.pauses.map { TempWorkoutPause(uuid: $0.uuid, startDate: $0.startDate, endDate: $0.endDate, pauseType: $0.pauseType) })
-        lastPause = (type: .manual, startingAt: snapshot.endDate)
         resetRelay.accept(snapshot)
-        self.validateTransition(to: .recording) { isValid in
-            guard isValid else { return }
-            self.statusRelay.accept(.recording)
-        }
+        distanceRelay.accept(snapshot.distance)
+        stepsRelay.accept(snapshot.steps)
+        statusRelay.accept(.paused)
+        lastPause = (type: .manual, startingAt: snapshot.endDate)
+        requestStatus(.recording)
     }
     
     // MARK: - Validation

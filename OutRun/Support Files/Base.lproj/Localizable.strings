@@ -90,6 +90,7 @@
 "Workout.Type.Cycling" = "Cycling";
 "Workout.Type.Skating" = "Skating";
 "Workout.Type.Hiking" = "Hiking";
+"Workout.Type.CrossCountrySkiing" = "Cross-Country Skiing";
 "Workout.Type.Unknown" = "Unknown";
 "Workout.Race" = "Race";
 "Workout.Comment" = "Comment";
@@ -282,3 +283,20 @@
 "ExportManager.GPXError" = "The app failed to create a GPX file, please contact the support.";
 "Changelog" = "Changelog";
 "Keep" = "Keep";
+
+/* SwiftUI interface */
+"WorkoutDeletion.DeleteEverywhere" = "Delete here and in Apple Health";
+"WorkoutDeletion.DeleteOnlyHere" = "Delete only in OutRun";
+"Accept" = "Accept";
+"Error" = "Error";
+"Pause" = "Pause";
+"Resume" = "Resume";
+"Launch.DatabaseError" = "Your workout data could not be loaded. Please restart the app; if the problem persists, reach out to support.";
+"Settings.ImportFromAppleHealth.NothingToImport" = "There are no new workouts in Apple Health to import.";
+"Settings.ImportFromAppleHealth.Success" = "%d workouts were imported from Apple Health.";
+"WorkoutStats.AverageHeartRate" = "Average Heart Rate";
+"WorkoutStats.BeatsPerMinute" = "bpm";
+"WorkoutStats.EnergyPerMinute" = "Energy per Minute";
+"WorkoutStats.Fullscreen" = "Show Fullscreen";
+"WorkoutStats.HeartRate" = "Heart Rate";
+"WorkoutStats.HeartRateOverTime" = "Heart Rate over Time";

@@ -155,7 +155,7 @@ class LiveStats: WorkoutBuilderComponent {
             .sink(receiveValue: speedRelay.accept)
             .store(in: &cancellables)
         
-        let periodicUpdates = Timer.TimerPublisher(interval: 1, runLoop: .main, mode: .default)
+        let periodicUpdates = Timer.publish(every: 1, on: .main, in: .common).autoconnect().prepend(Date())
         
         periodicUpdates
             .combineLatest(output.startDate, output.pauses, output.endDate)

@@ -33,7 +33,9 @@ class RootCoordinatorViewModel: ObservableObject {
         self.rootState = RootState(isAppSetUp: UserPreferences.isSetUp.value)
         UserPreferences.isSetUp.publisher
             .map { RootState(isAppSetUp: $0) }
-            .assign(to: \.rootState, on: self)
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.rootState = $0 }
             .store(in: &cancellables)
     }
     

@@ -28,20 +28,48 @@ struct RootCoordinatorView: View {
     var body: some View {
         switch appDelegate.appLaunchState {
         case .loading:
-            Text("Loading")
+            LaunchStatusView(title: LS["Loading"]) {
+                ProgressView()
+            }
         case .migration:
-            Text("Migration")
+            LaunchStatusView(title: LS["Loading-DoNotClose"]) {
+                ProgressView(value: appDelegate.migrationProgress)
+                    .frame(maxWidth: 240)
+            }
+        case .failed:
+            LaunchStatusView(title: LS["Error"]) {
+                Text(LS["Launch.DatabaseError"])
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(.secondary)
+            }
         case .done:
             switch viewModel.rootState {
             case .setup:
                 SetupCoordinatorView(viewModel: viewModel.setupCoordinatorViewModel)
             case .main:
-                // Text("Main App")
-                // Button("Reset Setup") {
-                //     UserPreferences.isSetUp.value = false
-                // }
                 MainTabView()
             }
         }
+    }
+}
+
+/// A simple centered view informing about the launch status of the app.
+private struct LaunchStatusView<Content: View>: View {
+    
+    let title: String
+    @ViewBuilder let content: () -> Content
+    
+    var body: some View {
+        VStack(spacing: Constants.UI.Padding.normal) {
+            Image(systemName: "figure.run")
+                .font(.system(size: 56))
+                .foregroundColor(.accentColor)
+            Text(title)
+                .font(.headline)
+            content()
+        }
+        .padding(Constants.UI.Padding.big)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.background.ignoresSafeArea())
     }
 }

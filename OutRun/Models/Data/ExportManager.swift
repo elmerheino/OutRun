@@ -45,9 +45,9 @@ public class ExportManager {
         fileprivate var errorMessage: String {
             switch self {
             case .orbup:
-                return LS["ExportManager.Backup.Error"]
+                return LS["ExportManager.BackupError"]
             case .gpx:
-                return LS["ExportManager.GPX.Error"]
+                return LS["ExportManager.GPXError"]
             }
         }
         
@@ -90,69 +90,14 @@ public class ExportManager {
     }
     
     /**
-     A function displaying a custom share alert to export workout data to different formats.
-     - parameter workouts: the workouts that are supposed to be shared
-     - parameter controller: the `UIViewController` the alert is supposed to be shown on
+     Exports the data specified by the inclusion type to files of the given export type.
+     - parameter exportType: the format the data is supposed to be exported to
+     - parameter inclusionType: the data that is supposed to be exported
+     - parameter completion: a closure performed on the main thread once the export finished, providing the urls of the created (temporary) files
      */
-    static func displayShareAlert(for inclusionType: DataInclusionType, on controller: UIViewController) {
-        
-        /*var alertOptions: [UIAlertActionTuple] = []
-        
-        for type in ExportTypes.exportTypes(for: inclusionType) {
-            
-            alertOptions.append((
-                title: type.title,
-                style: .default,
-                action: { _ in
-                    _ = controller.startLoading {
-                        type.performExport(for: inclusionType) { (success, files) in
-                            controller.endLoading {
-                                displayShareMenu(for: files, on: controller)
-                            }
-                        }
-                    }
-                }
-            ))
-        }
-        
-        alertOptions.append((
-            title: LS["Cancel"],
-            style: .cancel,
-            action: nil
-        ))
-        
-        let alert = UIAlertController(
-            title: LS["WorkoutShareAlert.Title"],
-            message: LS["WorkoutShareAlert.Message"],
-            preferredStyle: .actionSheet,
-            options: alertOptions
-        )
-        
-        controller.present(alert, animated: true)*/
-    }
-    
-    /** A funtion displaying the iOS share menu on top of the given controller for files at the given directory.
-     - parameter urls: the urls pointing to the files to be shared
-     - parameter shoudlDeleteAfter: a boolean indicating if the files are supposed to be deleted once the menu is dismissed, this might be useful if the files are saved at a temporary directory
-     */
-    private static func displayShareMenu(for urls: [URL], on controller: UIViewController, shouldDeleteAfter shouldDelete: Bool = true) {
-        
-        guard !urls.isEmpty else { return }
-        
-        let activityVC = UIActivityViewController(activityItems: urls, applicationActivities: nil)
-        activityVC.completionWithItemsHandler = { (type, completed, returnedItems, activityError) in
-            if shouldDelete {
-                do {
-                    for url in urls {
-                        try FileManager.default.removeItem(at: url)
-                    }
-                } catch {
-                    print("[ExportManager] Deletion of file failed:", error.localizedDescription)
-                }
-            }
-        }
-        
-        controller.present(activityVC, animated: true)
+    static func export(as exportType: ExportTypes, for inclusionType: DataInclusionType, completion: @escaping (_ success: Bool, _ urls: [URL]) -> Void) {
+        let completion = safeClosure(from: completion)
+        exportType.performExport(for: inclusionType, completion: completion)
     }
     
     /**

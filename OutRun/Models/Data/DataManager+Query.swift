@@ -209,17 +209,20 @@ extension DataManager {
                 if currentlyPaused != workout.pauses.contains(where: { $0.contains(sample.timestamp) }) {
                     if !currentData.isEmpty {
                         objects.append((currentlyPaused, currentData))
+                        currentData = []
                     }
                     currentlyPaused.toggle()
                 }
                 currentData.append((
-                    timestamp: sample.timestamp.distance(to: workout.startDate),
+                    timestamp: workout.startDate.distance(to: sample.timestamp),
                     value: sample[keyPath: metricPath],
                     object: includeSamples ? sample : nil
                 ))
             }
             
-            objects.append((currentlyPaused, currentData))
+            if !currentData.isEmpty {
+                objects.append((currentlyPaused, currentData))
+            }
             return WorkoutStatsSeries(sections: objects)
             
         }) { (result) in

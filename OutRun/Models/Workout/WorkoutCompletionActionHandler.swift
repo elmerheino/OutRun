@@ -19,7 +19,6 @@
 //
 
 import Foundation
-import UIKit
 
 class WorkoutCompletionActionHandler {
     
@@ -44,16 +43,10 @@ class WorkoutCompletionActionHandler {
     }
     
     /**
-     Displays a dismissable view over the current `UIWindow` that gives the user options on what to do with the just recorded workout, saving it automatically after a certain time
+     Saves the workout if no other action was already performed; if the user enabled it, the workout is also synchronised with Apple Health.
+     - parameter completion: a closure performed on the main thread indicating whether the workout was saved
      */
-    public func display() {
-        // would normally show save banner
-    }
-    
-    /**
-     Saves the workout if no other action was already performed
-     */
-    public func saveWorkout() {
+    public func saveWorkout(completion: @escaping (Bool) -> Void = { _ in }) {
         
         guard !self.didPerformAction else {
             return
@@ -62,53 +55,38 @@ class WorkoutCompletionActionHandler {
         self.didPerformAction = true
         
         DataManager.saveWorkout(object: self.snapshot) { (success, error, workout) in
-            // would normally show save success banner
+            if success, let workout = workout, UserPreferences.synchronizeWorkoutsWithAppleHealth.value {
+                HealthStoreManager.saveHealthWorkout(for: workout) { error, _ in
+                    if let error = error {
+                        print("[WorkoutCompletionActionHandler] Failed to save workout to Apple Health:", error.debugDescription)
+                    }
+                }
+            }
+            completion(success)
         }
-        
     }
     
     /**
      Continues the workout if no other action was already performed and the builder is still active
+     - returns: whether the workout could be continued
      */
-    public func continueWorkout() {
+    @discardableResult
+    public func continueWorkout() -> Bool {
         
-        guard !self.didPerformAction else {
-            return
+        guard !self.didPerformAction, let builder = self.builder else {
+            return false
         }
         
         self.didPerformAction = true
-        
-        var messageKey = ""
-        
-        if let builder = self.builder {
-            
-            builder.continueWorkout(from: self.snapshot)
-            
-            messageKey = "NewWorkoutCompletion.Continue.Success"
-            
-        } else {
-            
-            messageKey = "NewWorkoutCompletion.Continue.Error"
-            
-        }
-        
-        // would normally show continuing or error banner
-        
-        print("Imagine the workout would continue")
-        
+        builder.continueWorkout(from: self.snapshot)
+        return true
     }
     
     /**
      Discards the workout if no other action was already performed
      */
     public func discardWorkout() {
-        
-        guard !self.didPerformAction else {
-            return
-        }
-        
         self.didPerformAction = true
-        
     }
     
 }

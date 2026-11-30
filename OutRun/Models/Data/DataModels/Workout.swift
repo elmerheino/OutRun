@@ -37,7 +37,7 @@ public extension Workout {
     
     enum WorkoutType: CaseIterable, CustomStringConvertible, CustomDebugStringConvertible, RawRepresentable, ImportableAttributeType, Codable {
         
-        case running, walking, cycling, skating, hiking, unknown
+        case running, walking, cycling, skating, hiking, crossCountrySkiing, unknown
         
         public init(rawValue: Int) {
             switch rawValue {
@@ -51,6 +51,8 @@ public extension Workout {
                 self = .skating
             case 4:
                 self = .hiking
+            case 5:
+                self = .crossCountrySkiing
             default:
                 self = .unknown
             }
@@ -68,6 +70,8 @@ public extension Workout {
                 self = .skating
             case .hiking:
                 self = .hiking
+            case .crossCountrySkiing:
+                self = .crossCountrySkiing
             default:
                 return nil
             }
@@ -85,6 +89,8 @@ public extension Workout {
                 return 3
             case .hiking:
                 return 4
+            case .crossCountrySkiing:
+                return 5
             case .unknown:
                 return -1
             }
@@ -102,6 +108,8 @@ public extension Workout {
                 return LS["Workout.Type.Skating"]
             case .hiking:
                 return LS["Workout.Type.Hiking"]
+            case .crossCountrySkiing:
+                return LS["Workout.Type.CrossCountrySkiing"]
             case .unknown:
                 return LS["Workout.Type.Unknown"]
             }
@@ -119,6 +127,8 @@ public extension Workout {
                 return "Skating"
             case .hiking:
                 return "Hiking"
+            case .crossCountrySkiing:
+                return "CrossCountrySkiing"
             case .unknown:
                 return "Unknown"
             }
@@ -132,7 +142,7 @@ public extension Workout {
                 return 0.655
             case .cycling:
                 return 0.450
-            case .skating:
+            case .skating, .crossCountrySkiing:
                 return 0.560
             case .unknown:
                 return 0
@@ -151,8 +161,35 @@ public extension Workout {
                 return .skatingSports
             case .hiking:
                 return .hiking
+            case .crossCountrySkiing:
+                return .crossCountrySkiing
             case .unknown:
                 return .other
+            }
+        }
+        
+        /// The workout types a user can choose to record or enter, in display order.
+        public static var selectableCases: [WorkoutType] {
+            [.running, .walking, .hiking, .cycling, .skating, .crossCountrySkiing]
+        }
+        
+        /// The name of an SF Symbol representing the workout type.
+        public var systemImageName: String {
+            switch self {
+            case .running:
+                return "figure.run"
+            case .walking:
+                return "figure.walk"
+            case .cycling:
+                return "figure.outdoor.cycle"
+            case .skating:
+                return "figure.skating"
+            case .hiking:
+                return "figure.hiking"
+            case .crossCountrySkiing:
+                return "figure.skiing.crosscountry"
+            case .unknown:
+                return "questionmark.circle"
             }
         }
         

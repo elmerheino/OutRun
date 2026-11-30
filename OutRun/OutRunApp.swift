@@ -24,10 +24,11 @@ import SwiftUI
 struct OutRunApp: App {
     
     @UIApplicationDelegateAdaptor var delegate: AppDelegate
+    @StateObject private var rootViewModel = RootCoordinatorViewModel()
     
     var body: some Scene {
         WindowGroup {
-            RootCoordinatorView(viewModel: RootCoordinatorViewModel())
+            RootCoordinatorView(viewModel: rootViewModel)
         }
     }
 }

@@ -246,7 +246,7 @@ class HealthStoreManager {
      */
     static func saveAllWorkouts(completion: @escaping (_ error: HealthError?, _ allSavedAlready: Bool) -> Void) {
         
-        let unsavedWorkouts: [Workout] = DataManager.queryObjects(from: \._healthKitUUID == UUID())
+        let unsavedWorkouts: [Workout] = DataManager.queryObjects(from: \._healthKitUUID == nil)
         guard unsavedWorkouts.count > 0 else { completion(nil, true); return }
         
         var saveCount = 0
@@ -302,6 +302,7 @@ class HealthStoreManager {
                 
                 HealthStoreManager.healthStore.delete(healthWorkout) { success, error in
                     guard success else { completion(.healthKitError(error: error)); return }
+                    DataManager.editHealthReference(for: workout, reference: nil)
                     completion(nil)
                 }
             }
@@ -322,10 +323,15 @@ class HealthStoreManager {
         gainAuthorisation { authorisation, authorisedTypes in
             guard authorisation else { completion(.insufficientAuthorisation); return }
             
+            guard !authorisedTypes.isEmpty else { completion(.insufficientAuthorisation); return }
+            let countQueue = DispatchQueue(label: "deleteAllObjects")
             authorisedTypes.forEach { type in
                 HealthStoreManager.healthStore.deleteObjects(of: type, predicate: predicate) { _, _, error in
-                    deleteCount += 1
-                    if deleteCount == HealthType.allImplementedTypes.count {
+                    let isLast: Bool = countQueue.sync {
+                        deleteCount += 1
+                        return deleteCount == authorisedTypes.count
+                    }
+                    if isLast {
                         completion(authorisedTypes == HealthType.allImplementedTypes ? nil : .optionalAuthorisationMissing)
                     }
                 }

@@ -120,11 +120,11 @@ public struct MapView: UIViewRepresentable {
         let obsoleteOverlays = currentOverlays.filter { mapOverlay in
             !self.overlays.contains { $0.isEqual(mapOverlay) }
         }
-        let newAnnotations = self.overlays.filter { mapOverlay in
+        let newOverlays = self.overlays.filter { mapOverlay in
             !currentOverlays.contains { $0.isEqual(mapOverlay) }
         }
         mapView.removeOverlays(obsoleteOverlays)
-        mapView.addAnnotations(newAnnotations)
+        mapView.addOverlays(newOverlays)
     }
     
     // MARK: - Corrdinator

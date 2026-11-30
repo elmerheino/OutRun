@@ -1,40 +1,52 @@
-//
-//  WorkoutCardModel.swift
-//
-//  OutRun
-//  Copyright (C) 2022 Tim Fraedrich <timfraedrich@icloud.com>
-//
-//  This program is free software: you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-//
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY; without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//  GNU General Public License for more details.
-//
-//  You should have received a copy of the GNU General Public License
-//  along with this program.  If not, see <http://www.gnu.org/licenses/>.
-//
-
 import Foundation
 import SwiftUI
 
-class WorkoutCardModel: ObservableObject {
-    
-    let titleMetric = MetricViewModel(title: "Yesterday", value: "Running")
-    let metrics = [
-        MetricViewModel(title: "Distance", value: "7,12 km", size: .small),
-        MetricViewModel(title: "Time", value: "0:47:12", size: .small)
-    ]
-    
+/// The view model of a `WorkoutCard`, summarising a saved workout.
+final class WorkoutCardModel: ObservableObject, Identifiable {
+
+    let workout: Workout
+    let titleMetric: MetricViewModel
+    let metrics: [MetricViewModel]
+
     @Published var mapImage: UIImage?
-    
-    func loadImage(colorScheme: ColorScheme) {
-        // TODO: Implement loading logic
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            self.mapImage = UIImage(named: "map")
+
+    /// The color scheme the current map image was requested for.
+    private var requestedColorScheme: ColorScheme?
+
+    /// A stable identifier for the represented workout.
+    let id: String
+
+    init(workout: Workout) {
+        self.workout = workout
+        self.id = workout.uuid?.uuidString ?? String(describing: ObjectIdentifier(workout))
+
+        var title = CustomDateFormatting.dayString(forDate: workout.startDate)
+        if workout.isRace {
+            title += " · " + LS["Workout.Race"]
         }
+        self.titleMetric = MetricViewModel(title: title, value: workout.workoutType.description)
+        self.metrics = [
+            MetricViewModel(
+                title: LS["Workout.Distance"],
+                value: StatsHelper.string(for: workout.distance, unit: UnitLength.meters, type: .distance),
+                size: .small
+            ),
+            MetricViewModel(
+                title: LS["Workout.Duration"],
+                value: StatsHelper.string(for: workout.activeDuration, unit: UnitDuration.seconds, type: .clock),
+                size: .small
+            )
+        ]
+    }
+
+    func loadImage(colorScheme: ColorScheme) {
+        guard requestedColorScheme != colorScheme else { return }
+        requestedColorScheme = colorScheme
+
+        let request = WorkoutMapImageRequest(workoutUUID: workout.uuid, size: .list) { [weak self] success, image in
+            guard let self, self.requestedColorScheme == colorScheme else { return }
+            self.mapImage = success ? image : nil
+        }
+        WorkoutMapImageManager.execute(request)
     }
 }

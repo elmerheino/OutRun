@@ -23,46 +23,50 @@ import Foundation
 import CoreStore
 import HealthKit
 import CoreLocation
+import Combine
 
 class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
     
     @Published var appLaunchState: AppLaunchState = .loading
+    /// The progress of a running database migration between 0 and 1.
+    @Published var migrationProgress: Double = 0
     
     static let lastVersion = UserPreference.Optional<String>(key: "lastVersion", initialValue: "1.0")
+    
+    private var migrationObservation: NSKeyValueObservation?
+    private var cancellables: [AnyCancellable] = []
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         
         DataManager.setup(
             completion: { error in
+                self.migrationObservation = nil
+                
+                if let error = error {
+                    print("[AppDelegate] Failed to set up data management:", error)
+                    self.appLaunchState = .failed
+                    return
+                }
                 
                 self.appLaunchState = .done
-
-                // check permissions
-                // show changelog
-                //
+                AppDelegate.lastVersion.value = Config.version
                 
-                // self.checkPermissionStatus(controller: controller) {
-                //     guard UserPreferences.isSetUp.value else { return }
-                //     HealthStoreManager.setupObservers()
-                //
-                //     if AppDelegate.lastVersion.value != Config.version && AppDelegate.lastVersion.value != nil {
-                //
-                //         if let changeLog = Config.changeLogs[Config.version] {
-                //             // show changelog
-                //         }
-                //
-                //         AppDelegate.lastVersion.value = Config.version
-                //
-                //     } else if AppDelegate.lastVersion.value == nil {
-                //         AppDelegate.lastVersion.value = Config.version
-                //     }
-                // }
+                // the health observers need permissions granted during setup, so they are started once the app is set up
+                UserPreferences.isSetUp.publisher
+                    .removeDuplicates()
+                    .filter { $0 }
+                    .receive(on: DispatchQueue.main)
+                    .sink { _ in HealthStoreManager.setupObservers() }
+                    .store(in: &self.cancellables)
 
             }, migration: { progress in
-
-                // show migration screen
+                
                 self.appLaunchState = .migration
-
+                self.migrationObservation = progress.observe(\.fractionCompleted, options: [.initial, .new]) { progress, _ in
+                    DispatchQueue.main.async {
+                        self.migrationProgress = progress.fractionCompleted
+                    }
+                }
             }
         )
         
@@ -80,90 +84,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate, ObservableObject {
     }
 
     func applicationWillTerminate(_ application: UIApplication) {}
-
-    /*func checkPermissionStatus(controller: UIViewController, completion: (() -> Void)? = nil) {
-
-        let safeCompletion: () -> Void = {
-            DispatchQueue.main.async {
-                completion?()
-            }
-        }
-
-        if UserPreferences.isSetUp.value {
-
-            func checkHealthPermission() {
-                if UserPreferences.synchronizeWorkoutsWithAppleHealth.value || UserPreferences.synchronizeWeightWithAppleHealth.value {
-                    PermissionManager.standard.checkHealthPermission { (success) in
-                        if !success {
-                            DispatchQueue.main.async {
-                                controller.displayError(withMessage: LS["Setup.Permission.AppleHealth.Error"], dismissAction: { _ in
-                                    safeCompletion()
-                                })
-                            }
-                        } else {
-                            safeCompletion()
-                        }
-                    }
-                } else {
-                    safeCompletion()
-                }
-            }
-
-            func checkMotionPermission() {
-                PermissionManager.standard.checkMotionPermission { (success) in
-                    if !success {
-                        DispatchQueue.main.async {
-                            controller.displayOpenSettingsAlert(
-                                withTitle: LS["Error"],
-                                message: LS["Setup.Permission.Motion.Error"],
-                                dismissAction: {
-                                    checkHealthPermission()
-                                }
-                            )
-                        }
-                    } else {
-                        checkHealthPermission()
-                    }
-                }
-            }
-
-            PermissionManager.standard.checkLocationPermission { (status) in
-                switch status {
-                case .granted:
-                    checkMotionPermission()
-                    break
-                case .restricted:
-                    DispatchQueue.main.async {
-                        controller.displayOpenSettingsAlert(
-                            withTitle: LS["Setup.Permission.Location.Restricted.Title"],
-                            message: LS["Setup.Permission.Location.Restricted.Message"],
-                            dismissAction: {
-                                checkMotionPermission()
-                            }
-                        )
-                    }
-                default:
-                    DispatchQueue.main.async {
-                        controller.displayOpenSettingsAlert(
-                            withTitle: LS["Error"],
-                            message: LS["Setup.Permission.Location.Error"],
-                            dismissAction: {
-                                checkMotionPermission()
-                            }
-                        )
-                    }
-                }
-            }
-
-        } else {
-            safeCompletion()
-        }
-    }*/
     
     enum AppLaunchState {
         case loading
         case migration
         case done
+        case failed
     }
 }
-

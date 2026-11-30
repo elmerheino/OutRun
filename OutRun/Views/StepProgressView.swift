@@ -1,5 +1,5 @@
 //
-//  ProgressView.swift
+//  StepProgressView.swift
 //
 //  OutRun
 //  Copyright (C) 2022 Tim Fraedrich <timfraedrich@icloud.com>
@@ -20,7 +20,7 @@
 
 import SwiftUI
 
-struct ProgressView: View {
+struct StepProgressView: View {
     
     var progress: Int
     let total: Int

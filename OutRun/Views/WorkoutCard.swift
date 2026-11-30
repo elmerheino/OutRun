@@ -45,6 +45,10 @@ struct WorkoutCard: View {
                         Image(uiImage: mapImage)
                             .resizable()
                             .aspectRatio(contentMode: .fill)
+                    } else {
+                        Image(systemName: viewModel.workout.workoutType.systemImageName)
+                            .font(.largeTitle)
+                            .foregroundColor(.secondary)
                     }
                 }
                     .frame(width: width / 2.25, height: 125)
@@ -60,12 +64,5 @@ struct WorkoutCard: View {
     
     init(viewModel: WorkoutCardModel) {
         self.viewModel = viewModel
-    }
-}
-
-struct WorkoutCard_Previews: PreviewProvider {
-    static var previews: some View {
-        WorkoutCard(viewModel: .init())
-            .padding()
     }
 }
