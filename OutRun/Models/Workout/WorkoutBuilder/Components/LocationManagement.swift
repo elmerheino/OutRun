@@ -185,10 +185,12 @@ public class LocationManagement: NSObject, WorkoutBuilderComponent, CLLocationMa
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         updateDesiredAccuracy(from: locations)
         
+        // the current location is published while recording as well, e.g. for detecting automatic pauses
+        if let lastLocation = locations.last {
+            currentLocationRelay.accept(lastLocation.asTemp)
+        }
+        
         guard self.shouldRecord else {
-            if let lastLocation = locations.last {
-                currentLocationRelay.accept(lastLocation.asTemp)
-            }
             let isReady = locations.contains { checkForAppropriateAccuracy($0) }
             let newStatus: WorkoutBuilderComponentStatus = isReady ? .ready(LocationManagement.self) : .preparing(LocationManagement.self)
             

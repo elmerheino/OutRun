@@ -45,6 +45,9 @@ struct DataManager {
      */
     public static var dataStack: DataStack!
     
+    /// Indicates whether `setup` finished successfully and the database can be used.
+    public private(set) static var isSetUp = false
+    
     /**
      This function sets up the data management by initialising the `dataStack` and loading the underlying sqlite storage of the database
      - parameter dataModel: an `ORDataModel` conforming `Type` being used to setup the data management
@@ -96,6 +99,7 @@ struct DataManager {
                     if relevants.first != nil {
                         setup(dataModel: dataModel, completion: completion, migration: migration)
                     } else {
+                        isSetUp = true
                         completion(nil)
                     }
                     

@@ -48,7 +48,7 @@ extension Event: OREventInterface {
     public var comment: String? { threadSafeSyncReturn(for: self) { self._comment.value } }
     public var startDate: Date? { threadSafeSyncReturn(for: self) { self._startDate.value } }
     public var endDate: Date? { threadSafeSyncReturn(for: self) { self._endDate.value } }
-    public var workouts: [ORWorkoutInterface] { self._workouts.value }
+    public var workouts: [ORWorkoutInterface] { threadSafeSyncReturn(for: self) { self._workouts.value } }
     
 }
 

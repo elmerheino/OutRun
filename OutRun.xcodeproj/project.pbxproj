@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		09430DC7C6DBF72E2B1435DE /* RouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77B25F6243E7541F3DA75891 /* RouteMapView.swift */; };
+		17F71290CC21A297644C38E9 /* TestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E8F3154468F82D2D5CCEAF /* TestHelpers.swift */; };
 		1FA21BD83569816E7D4F1818 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD2FAF965D9CEEA4D135C13 /* ShareSheet.swift */; };
 		2201BCA929423DF100F54277 /* View+Navigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2201BCA829423DF100F54277 /* View+Navigation.swift */; };
 		2201BCAB29423E1600F54277 /* NavigationLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2201BCAA29423E1600F54277 /* NavigationLink.swift */; };
@@ -156,6 +157,7 @@
 		3B10B5652FB452F85893FEF2 /* WorkoutActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5C881667C8D9F2A3B0CB3F /* WorkoutActions.swift */; };
 		434A4CA049615EE8F9570C38 /* WorkoutDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C19062E60C40CC2FFA1D32 /* WorkoutDetailView.swift */; };
 		4617C3991496BF5F71843607 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4306C7DB4E7DCC17E7F3A0B /* MainTabView.swift */; };
+		485AFBD3870AACB18EB5FE30 /* WorkoutRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF7E06FC9E44F8B4D82E3BBD /* WorkoutRecordingTests.swift */; };
 		487022E2F9AD1AE6D374FF39 /* Pods_UnitTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C56A574B3F5BFCBF50DB5368 /* Pods_UnitTests.framework */; };
 		4D8B5240FC34BAF8C25CBCDE /* WorkoutChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56ADDB0F5CB98B5EB80070A0 /* WorkoutChartView.swift */; };
 		50A16B63C6F23E2D1E6210BA /* Pods_OutRun.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D2DC1601B9458B3FC1788F0E /* Pods_OutRun.framework */; };
@@ -165,6 +167,7 @@
 		8DB05FA4C477D845B356A362 /* WorkoutTypePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFB0012623EFF66649CF5C9A /* WorkoutTypePicker.swift */; };
 		949984BC2E23B3FA644411E8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1619907F20929272C858E68F /* SettingsView.swift */; };
 		9E1C6D994CA42B0877A98260 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB48091500089EB9A034F1E /* SettingsViewModel.swift */; };
+		A48328BF79BF30DE5B9B773A /* WorkoutPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25199EABCBA0B2DCEEA9E95A /* WorkoutPersistenceTests.swift */; };
 		B0BBB3C65C471885EED00009 /* NewWorkoutViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1EFC1EC4ED892630312AA6 /* NewWorkoutViewModel.swift */; };
 		E44858EBBF702E920A18FE07 /* WorkoutListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F77FDA67D59D3958A4BE45 /* WorkoutListViewModel.swift */; };
 /* End PBXBuildFile section */
@@ -368,10 +371,12 @@
 		22FEA0AC24CDD4CA0007CA9C /* FileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileManager.swift; sourceTree = "<group>"; };
 		22FEA0AE24CDD7B50007CA9C /* DiskStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskStorage.swift; sourceTree = "<group>"; };
 		22FEA0B024CDDFF80007CA9C /* CustomByteFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomByteFormatting.swift; sourceTree = "<group>"; };
+		25199EABCBA0B2DCEEA9E95A /* WorkoutPersistenceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutPersistenceTests.swift; sourceTree = "<group>"; };
 		4FD2FAF965D9CEEA4D135C13 /* ShareSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		5611251BF9C6AD22DFBDA71B /* StepProgressView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepProgressView.swift; sourceTree = "<group>"; };
 		56ADDB0F5CB98B5EB80070A0 /* WorkoutChartView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutChartView.swift; sourceTree = "<group>"; };
 		77B25F6243E7541F3DA75891 /* RouteMapView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RouteMapView.swift; sourceTree = "<group>"; };
+		77E8F3154468F82D2D5CCEAF /* TestHelpers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestHelpers.swift; sourceTree = "<group>"; };
 		8BB48091500089EB9A034F1E /* SettingsViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		8C0699EE439FF3DC5E16B8E0 /* Pods-OutRun.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OutRun.debug.xcconfig"; path = "Pods/Target Support Files/Pods-OutRun/Pods-OutRun.debug.xcconfig"; sourceTree = "<group>"; };
 		980407DB8189D982A61A73F9 /* Pods-UnitTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-UnitTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-UnitTests/Pods-UnitTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -385,6 +390,7 @@
 		D2DC1601B9458B3FC1788F0E /* Pods_OutRun.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_OutRun.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E4306C7DB4E7DCC17E7F3A0B /* MainTabView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		E52D341D492FD3A641A08F2C /* WorkoutListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutListView.swift; sourceTree = "<group>"; };
+		EF7E06FC9E44F8B4D82E3BBD /* WorkoutRecordingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutRecordingTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -846,6 +852,9 @@
 			isa = PBXGroup;
 			children = (
 				22DD158B280C5BB4002CDB45 /* MigrationTests.swift */,
+				77E8F3154468F82D2D5CCEAF /* TestHelpers.swift */,
+				EF7E06FC9E44F8B4D82E3BBD /* WorkoutRecordingTests.swift */,
+				25199EABCBA0B2DCEEA9E95A /* WorkoutPersistenceTests.swift */,
 			);
 			path = UnitTests;
 			sourceTree = "<group>";
@@ -1294,6 +1303,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				22DD158C280C5BB4002CDB45 /* MigrationTests.swift in Sources */,
+				17F71290CC21A297644C38E9 /* TestHelpers.swift in Sources */,
+				485AFBD3870AACB18EB5FE30 /* WorkoutRecordingTests.swift in Sources */,
+				A48328BF79BF30DE5B9B773A /* WorkoutPersistenceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

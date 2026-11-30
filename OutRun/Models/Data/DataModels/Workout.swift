@@ -251,11 +251,11 @@ extension Workout: ORWorkoutInterface {
     public var activeDuration: Double { threadSafeSyncReturn(for: self) { self._activeDuration.value } }
     public var pauseDuration: Double { threadSafeSyncReturn(for: self) { self._pauseDuration.value } }
     public var dayIdentifier: String { threadSafeSyncReturn(for: self) { self._dayIdentifier.value } }
-    public var heartRates: [ORWorkoutHeartRateDataSampleInterface] { self._heartRates.value }
-    public var routeData: [ORWorkoutRouteDataSampleInterface] { self._routeData.value }
-    public var pauses: [ORWorkoutPauseInterface] { self._pauses.value }
-    public var workoutEvents: [ORWorkoutEventInterface] { self._workoutEvents.value }
-    public var events: [OREventInterface] {  Array(self._events.value) }
+    public var heartRates: [ORWorkoutHeartRateDataSampleInterface] { threadSafeSyncReturn(for: self) { self._heartRates.value } }
+    public var routeData: [ORWorkoutRouteDataSampleInterface] { threadSafeSyncReturn(for: self) { self._routeData.value } }
+    public var pauses: [ORWorkoutPauseInterface] { threadSafeSyncReturn(for: self) { self._pauses.value } }
+    public var workoutEvents: [ORWorkoutEventInterface] { threadSafeSyncReturn(for: self) { self._workoutEvents.value } }
+    public var events: [OREventInterface] { threadSafeSyncReturn(for: self) { Array(self._events.value) } }
     
 }
 
@@ -282,10 +282,10 @@ extension Workout: TempValueConvertible {
             activeDuration: activeDuration,
             pauseDuration: pauseDuration,
             dayIdentifier: dayIdentifier,
-            heartRates: _heartRates.value.map { $0.asTemp },
-            routeData: _routeData.value.map { $0.asTemp },
-            pauses: _pauses.value.map { $0.asTemp },
-            workoutEvents: _workoutEvents.value.map { $0.asTemp }
+            heartRates: threadSafeSyncReturn(for: self) { self._heartRates.value }.map { $0.asTemp },
+            routeData: threadSafeSyncReturn(for: self) { self._routeData.value }.map { $0.asTemp },
+            pauses: threadSafeSyncReturn(for: self) { self._pauses.value }.map { $0.asTemp },
+            workoutEvents: threadSafeSyncReturn(for: self) { self._workoutEvents.value }.map { $0.asTemp }
         )
     }
     

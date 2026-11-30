@@ -74,7 +74,7 @@ extension WorkoutPause: ORWorkoutPauseInterface {
     public var startDate: Date { threadSafeSyncReturn(for: self) { self._startDate.value } }
     public var endDate: Date { threadSafeSyncReturn(for: self) { self._endDate.value } }
     public var pauseType: WorkoutPauseType { threadSafeSyncReturn(for: self) { self._pauseType.value } }
-    public var workout: ORWorkoutInterface? { self._workout.value }
+    public var workout: ORWorkoutInterface? { threadSafeSyncReturn(for: self) { self._workout.value } }
     
 }
 

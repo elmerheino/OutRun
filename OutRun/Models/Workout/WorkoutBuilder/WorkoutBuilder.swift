@@ -363,6 +363,7 @@ public class WorkoutBuilder: ApplicationStateObserver {
         stepsRelay.accept(nil)
         startDateRelay.accept(nil)
         endDateRelay.accept(nil)
+        endDateRelay.accept(nil)
         pausesRelay.accept([])
         resetRelay.accept(nil)
     }

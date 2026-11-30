@@ -46,7 +46,7 @@ extension WorkoutHeartRateDataSample: ORWorkoutHeartRateDataSampleInterface {
     public var uuid: UUID? { threadSafeSyncReturn(for: self) { self._uuid.value } }
     public var heartRate: Int { threadSafeSyncReturn(for: self) { self._heartRate.value } }
     public var timestamp: Date { threadSafeSyncReturn(for: self) { self._timestamp.value } }
-    public var workout: ORWorkoutInterface? { self._workout.value }
+    public var workout: ORWorkoutInterface? { threadSafeSyncReturn(for: self) { self._workout.value } }
     
 }
 

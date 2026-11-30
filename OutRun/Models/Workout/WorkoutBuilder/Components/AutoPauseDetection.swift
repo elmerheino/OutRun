@@ -29,6 +29,15 @@ public class AutoPauseDetection: WorkoutBuilderComponent {
     private var currentStatus: WorkoutBuilder.Status = .waiting
     /// The current predicted start date for an automatic pause.
     private var currentPredictedStartDate: Date?
+    /// The timestamp of the first location of an uninterrupted series of locations below the pause speed threshold.
+    private var slowSince: Date?
+    
+    /// The speed in meters per second below which the user is considered to be standing still.
+    static let pauseSpeedThreshold: Double = 0.25
+    /// The speed in meters per second above which an automatic pause is ended.
+    static let resumeSpeedThreshold: Double = 0.5
+    /// How long the user needs to stand still before the workout is paused automatically.
+    static let pauseDelay: TimeInterval = 5
     
     // MARK: - Dataflow
     
@@ -47,6 +56,7 @@ public class AutoPauseDetection: WorkoutBuilderComponent {
             self.currentStatus = newStatus
             if newStatus == .recording {
                 self.currentPredictedStartDate = nil
+                self.slowSince = nil
             }
         }
     }
@@ -60,13 +70,20 @@ public class AutoPauseDetection: WorkoutBuilderComponent {
             
             // looking for end date
             ifStatement: if self.currentPredictedStartDate != nil {
-                guard location.speed >= 0.5 else { break ifStatement }
+                guard location.speed >= AutoPauseDetection.resumeSpeedThreshold else { break ifStatement }
                 self.statusSuggestionRelay.accept(.recording)
                 
             // looking for start date
             } else {
-                guard location.speed <= 0.25 else { break ifStatement }
-                self.currentPredictedStartDate = location.timestamp
+                guard location.speed <= AutoPauseDetection.pauseSpeedThreshold else {
+                    self.slowSince = nil
+                    break ifStatement
+                }
+                // a single slow location (e.g. right after starting or at a crossing) should not pause the workout
+                let slowSince = self.slowSince ?? location.timestamp
+                self.slowSince = slowSince
+                guard slowSince.distance(to: location.timestamp) >= AutoPauseDetection.pauseDelay else { break ifStatement }
+                self.currentPredictedStartDate = slowSince
                 self.statusSuggestionRelay.accept(.autoPaused)
             }
         }
