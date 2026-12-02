@@ -37,6 +37,7 @@ struct WorkoutMapScene: View {
     @State private var sectionedHeartRates: CategorizedArray<Bool, any WorkoutHeartRateDataSampleProtocol>?
     @State private var sectionedAltitudes: Calculation.SectionedValues<Float>?
     @State private var sectionedSpeeds: Calculation.SectionedValues<Float>?
+    @State private var sectionedPaces: Calculation.SectionedValues<Float>?
     @State private var dateRange: ClosedRange<Date>?
     @State private var selectedTimestamp: Date?
     @State private var selectedChartType: WorkoutChartMetric
@@ -69,6 +70,7 @@ struct WorkoutMapScene: View {
         guard let dateRange, dateRange.lowerBound < dateRange.upperBound else { return [] }
         var available: [WorkoutChartMetric] = []
         if sectionedSpeeds != nil { available.append(.speed) }
+        if sectionedPaces != nil { available.append(.pace) }
         if sectionedAltitudes != nil { available.append(.altitude) }
         if let hr = sectionedHeartRates, !hr.flatMap(\.elements).isEmpty { available.append(.heartRate) }
         return available
@@ -190,6 +192,18 @@ struct WorkoutMapScene: View {
                         selection: $selectedTimestamp
                     )
                 }
+            case .pace:
+                if let sectionedPaces {
+                    SampleChart(
+                        "pace",
+                        unit: UnitDuration.seconds,
+                        valueAxis: .pace(per: userPreferences.safeDistanceUnit()),
+                        sectionedSamples: sectionedPaces,
+                        dateRange: dateRange,
+                        zoomLevel: zoomLevel,
+                        selection: $selectedTimestamp
+                    )
+                }
             case .altitude:
                 if let sectionedAltitudes {
                     SampleChart(
@@ -260,6 +274,12 @@ struct WorkoutMapScene: View {
                 sourceUnit: .metersPerSecond,
                 destinationUnit: userPreferences.safeSpeedUnit()
             )
+            sectionedPaces = workout.type.showsPaceChart ? Calculation.calculateSectionedPaces(
+                from: sectionedRoute,
+                speed: \.validatedSpeed,
+                timestamp: \.timestamp,
+                distanceUnit: userPreferences.safeDistanceUnit()
+            ) : nil
         } catch {
             self.error = error
         }

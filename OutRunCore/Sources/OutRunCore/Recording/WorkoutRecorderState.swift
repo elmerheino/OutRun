@@ -77,7 +77,14 @@ class WorkoutRecorderState {
         return .init(value: distance, unit: .meters)
     }
     
-    var energy: Double? { Calculation.calculateBurnedEnergy(weight: user.weight, distance: distance, workoutType: workoutType) }
+    var energy: Double? {
+        Calculation.calculateBurnedEnergy(
+            weight: user.weight,
+            distance: distance,
+            activeDuration: activeDuration.timeInterval(for: .now),
+            workoutType: workoutType
+        )
+    }
     var energyMeasurement: Measurement<UnitEnergy> {
         guard let energy else { return .init(value: 0, unit: .joules) }
         return .init(value: energy, unit: .joules)
@@ -180,7 +187,9 @@ class WorkoutRecorderState {
         with altitude: AltitudeService.AltitudeSample?
     ) throws -> (sample: RawWorkoutRouteDataSample?, pause: RawWorkoutPause?) {
         lastLocation = location
+        // indoor workouts have no meaningful route, the locations would only add distance through inaccuracies
         guard status.isCollectingData,
+              !workoutType.isIndoor,
               let location,
               location.timestamp > lastRecordedLocation?.timestamp ?? .distantPast,
               location.horizontalAccuracy >= .zero,

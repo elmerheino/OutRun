@@ -34,6 +34,26 @@ public enum Calculation {
         return UnitEnergy.kilocalories.converter.baseUnitValue(fromValue: kcalValue)
     }
     
+    /// Estimates the burned energy in a way suitable for the workout type: by distance for most workout types and by the active duration
+    /// and the metabolic equivalent of the sport for those with ``WorkoutType/usesDurationBasedEnergy``.
+    /// - parameter activeDuration: The active duration in seconds, required for duration based estimations.
+    /// - returns: The calculated energy in joules.
+    public static func calculateBurnedEnergy(
+        weight: Double?,
+        distance: Double,
+        activeDuration: TimeInterval?,
+        workoutType: WorkoutType
+    ) -> Double? {
+        guard workoutType.usesDurationBasedEnergy else {
+            return calculateBurnedEnergy(weight: weight, distance: distance, workoutType: workoutType)
+        }
+        guard let weight, let activeDuration, activeDuration > 0 else { return nil }
+        let averageSpeed = distance > 0 ? distance / activeDuration : nil
+        // kilocalories == MET * weight (kg) * hours
+        let kcalValue = workoutType.estimatedMET(averageSpeed: averageSpeed) * weight * activeDuration / 3600
+        return UnitEnergy.kilocalories.converter.baseUnitValue(fromValue: kcalValue)
+    }
+    
     static func calculateBaseSpeedUnitValue(kilometersPerHour: Double) -> Double {
         UnitSpeed.kilometersPerHour.converter.baseUnitValue(fromValue: kilometersPerHour)
     }
@@ -321,6 +341,75 @@ public enum Calculation {
             }
         }
         return distance
+    }
+    
+    // MARK: Sport Specific
+    
+    /// Estimates the power of a rowing workout in watts from its average speed the way rowing machines calculate it from the pace:
+    /// `watts = 2.8 / (seconds per metre)³`.
+    static func calculateRowingPower(averageSpeed: Measurement<UnitSpeed>) -> Measurement<UnitPower>? {
+        let metresPerSecond = averageSpeed.converted(to: .metersPerSecond).value
+        guard metresPerSecond.isFinite, metresPerSecond > 0 else { return nil }
+        return .init(value: 2.8 * pow(metresPerSecond, 3), unit: .watts)
+    }
+    
+    /// - returns: The average number of repetitions per active minute, e.g. the stroke rate while rowing.
+    static func calculateRepetitionsPerMinute(repetitions: Int?, activeDuration: TimeInterval?) -> Double? {
+        guard let repetitions, repetitions > 0, let activeDuration, activeDuration > 0 else { return nil }
+        return Double(repetitions) / (activeDuration / 60)
+    }
+    
+    /// - returns: The distance covered per repetition, e.g. per stroke while rowing or swimming.
+    static func calculateDistancePerRepetition(distance: Double, repetitions: Int?) -> Measurement<UnitLength>? {
+        guard let repetitions, repetitions > 0, distance > 0 else { return nil }
+        return .init(value: distance / Double(repetitions), unit: .meters)
+    }
+    
+    /// Counts the runs of a skiing workout as the descents in altitude of at least the provided minimum descent.
+    /// - parameter altitudes: The altitudes of the route in chronological order.
+    /// - parameter minimumDescent: The descent in metres needed for a descent to count as a run.
+    /// - parameter hysteresis: The change in metres needed to switch between ascending and descending, to filter out measurement noise
+    ///   and short counter slopes.
+    /// - returns: The number of runs or `nil` if not enough altitudes were provided.
+    static func calculateSkiRuns(from altitudes: [Float], minimumDescent: Float = 30, hysteresis: Float = 10) -> Int? {
+        guard altitudes.count > 1 else { return nil }
+        // smoothing the altitudes in the same way as for the elevation data
+        let smoothedAltitudes = altitudes.indices.map { index in
+            let window = altitudes[max(index - 5, altitudes.startIndex)...min(index + 5, altitudes.endIndex - 1)]
+            return window.reduce(0, +) / Float(window.count)
+        }
+        var runs = 0
+        var isDescending = false
+        var peak = smoothedAltitudes[0]
+        var trough = smoothedAltitudes[0]
+        for altitude in smoothedAltitudes {
+            if isDescending {
+                if altitude < trough {
+                    trough = altitude
+                } else if altitude - trough >= hysteresis {
+                    if peak - trough >= minimumDescent { runs += 1 }
+                    isDescending = false
+                    peak = altitude
+                    trough = altitude
+                }
+            } else {
+                if altitude > peak {
+                    peak = altitude
+                } else if peak - altitude >= hysteresis {
+                    isDescending = true
+                    trough = altitude
+                }
+            }
+        }
+        if isDescending, peak - trough >= minimumDescent { runs += 1 }
+        return runs
+    }
+    
+    static func calculateSkiRuns(from route: [any WorkoutRouteDataSampleProtocol]) -> Int? {
+        let altitudes = route
+            .sorted(using: KeyPathComparator(\.timestamp))
+            .compactMap { $0.altitude > 0 ? $0.altitude : nil }
+        return calculateSkiRuns(from: altitudes)
     }
     
     // MARK: Types

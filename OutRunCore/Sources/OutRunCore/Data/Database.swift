@@ -24,6 +24,9 @@ import SwiftData
 
 actor Database: ModelActor {
     
+    /// The active duration an indoor workout needs to be kept when it is finalized, as it records no distance.
+    static let minimumIndoorWorkoutDuration: TimeInterval = 60
+    
     public nonisolated let modelContainer: ModelContainer
     public nonisolated let modelExecutor: any ModelExecutor
     
@@ -103,13 +106,25 @@ actor Database: ModelActor {
     }
     
     /// Finalizes a workout currently being recorded and saves or discards it based on the recorded distance.
-    /// - returns: A `RawWorkout` representing the final recorded workout if the recorded distance is larger than zero, `nil` otherwise.
+    /// - returns: A `RawWorkout` representing the final recorded workout if the recorded distance is larger than zero or, for indoor
+    /// workouts which record no distance, if it was active for at least ``minimumIndoorWorkoutDuration``; `nil` otherwise.
     /// - throws: Throws if the workout cannot be found, is already finished or saving it fails.
     func finalizeWorkout(with identifier: UUID, endDate: Date) throws -> RawWorkout? {
         let workout = try fetchWorkout(with: identifier)
         guard workout.endDate == nil else { throw DatabaseError.workoutAlreadyFinished }
-        if workout.distance > .zero {
+        let activeDuration = Calculation.calculateActiveDuration(startDate: workout.startDate, endDate: endDate, pauses: workout.pauses) ?? .zero
+        let isActiveIndoorWorkout = workout.type.isIndoor && activeDuration >= Self.minimumIndoorWorkoutDuration
+        if workout.distance > .zero || isActiveIndoorWorkout {
             workout.endDate = endDate
+            if workout.type.usesDurationBasedEnergy {
+                // the estimation depends on the active duration, which is only final now
+                workout.energy = Calculation.calculateBurnedEnergy(
+                    weight: (try? fetchOptionalUser())?.weight,
+                    distance: workout.distance,
+                    activeDuration: activeDuration,
+                    workoutType: workout.type
+                )
+            }
             workout.lastEditDate = .now
             try modelContext.save()
             return RawWorkout(workout: workout)

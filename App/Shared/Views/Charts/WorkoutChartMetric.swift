@@ -20,12 +20,13 @@ import SwiftUI
 
 enum WorkoutChartMetric: CaseIterable, Hashable {
     
-    case speed, altitude, heartRate
+    case speed, pace, altitude, heartRate
     
     var stringKey: LocalizedStringKey {
         switch self {
         case .altitude: "altitude"
         case .speed: "speed"
+        case .pace: "pace"
         case .heartRate: "heart_rate"
         }
     }

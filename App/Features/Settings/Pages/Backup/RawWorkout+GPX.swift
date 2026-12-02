@@ -113,6 +113,10 @@ extension WorkoutType {
         case .cycling: "cycling"
         case .skating: "skating"
         case .hiking: "hiking"
+        case .downhillSkiing: "downhill_skiing"
+        case .crossCountrySkiing: "cross_country_skiing"
+        case .indoorRowing: "indoor_rowing"
+        case .poolSwimming: "pool_swimming"
         case .unknown(let rawValue): rawValue
         }
     }
@@ -124,6 +128,10 @@ extension WorkoutType {
         case "cycling", "cycle", "biking", "bike": self = .cycling
         case "skating", "skate": self = .skating
         case "hiking", "hike": self = .hiking
+        case "downhill_skiing", "alpine_skiing", "skiing", "ski": self = .downhillSkiing
+        case "cross_country_skiing", "nordic_skiing", "xc_skiing": self = .crossCountrySkiing
+        case "indoor_rowing", "rowing", "row": self = .indoorRowing
+        case "pool_swimming", "swimming", "swim": self = .poolSwimming
         default: self = .running
         }
     }

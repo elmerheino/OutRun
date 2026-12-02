@@ -47,6 +47,8 @@ struct WorkoutEditScene: View {
     @State private var distance: Double?
     @State private var energy: Double?
     @State private var repetitions: Int?
+    @State private var poolLength: PoolLength = .twentyFiveMetres
+    @State private var poolLengths: Int?
     @State private var editablePauses: [EditablePause]
     @State private var comment: String
     
@@ -61,7 +63,19 @@ struct WorkoutEditScene: View {
 
     private var calculatedEnergy: Double? {
         guard let distance, let type else { return nil }
-        return Calculation.calculateBurnedEnergy(weight: core.user?.weight, distance: distance, workoutType: type)
+        let pauseDuration = sortedValidPauses.reduce(TimeInterval.zero) { $0 + $1.duration }
+        let activeDuration = startDate.distance(to: endDate) - pauseDuration
+        return Calculation.calculateBurnedEnergy(
+            weight: core.user?.weight,
+            distance: distance,
+            activeDuration: activeDuration,
+            workoutType: type
+        )
+    }
+    
+    /// The energy can be estimated from the route or, for workout types with a duration based estimation, from the duration alone.
+    private var canRecalculateEnergy: Bool {
+        (workout != nil && !sortedRoute.isEmpty) || type?.usesDurationBasedEnergy == true
     }
 
     private var distanceMeasurement: Binding<Measurement<UnitLength>?> {
@@ -152,10 +166,21 @@ struct WorkoutEditScene: View {
         )
     }
 
+    private var sectionedPaces: Calculation.SectionedValues<Float>? {
+        guard type?.showsPaceChart == true else { return nil }
+        return Calculation.calculateSectionedPaces(
+            from: sectionedRoute,
+            speed: \.validatedSpeed,
+            timestamp: \.timestamp,
+            distanceUnit: userPreferences.safeDistanceUnit(for: locale)
+        )
+    }
+
     private var availableChartTypes: [WorkoutChartMetric] {
         guard startDate < endDate else { return [] }
         var available: [WorkoutChartMetric] = []
         if sectionedSpeeds != nil { available.append(.speed) }
+        if sectionedPaces != nil { available.append(.pace) }
         if sectionedAltitudes != nil { available.append(.altitude) }
         if let hr = sectionedHeartRates, !hr.flatMap(\.elements).isEmpty { available.append(.heartRate) }
         return available
@@ -245,6 +270,28 @@ struct WorkoutEditScene: View {
             }
             .multilineTextAlignment(.trailing)
         }
+        if type == .poolSwimming {
+            poolSection
+        }
+    }
+    
+    /// Calculates the distance of a swimming workout from the length of the pool and the number of lengths swum.
+    @ViewBuilder private var poolSection: some View {
+        Section {
+            Picker("workout_edit_pool_length", selection: $poolLength) {
+                ForEach(PoolLength.allCases) { poolLength in
+                    Text(poolLength.measurement.formatted(.measurement(width: .abbreviated, usage: .asProvided))).tag(poolLength)
+                }
+            }
+            LabeledContent("workout_edit_pool_lengths") {
+                TextField("optional", value: $poolLengths, format: .number.precision(.fractionLength(0)))
+                    .multilineTextAlignment(.trailing)
+            }
+        } footer: {
+            Text("workout_edit_pool_footer")
+        }
+        .onChange(of: poolLength) { updateDistanceFromPoolLengths() }
+        .onChange(of: poolLengths) { updateDistanceFromPoolLengths() }
     }
 
     @ViewBuilder private var pausesSection: some View {
@@ -284,6 +331,18 @@ struct WorkoutEditScene: View {
                                         zoomLevel: zoomLevel
                                     )
                                 }
+                            case .pace:
+                                if let sectionedPaces {
+                                    SampleChart(
+                                        "pace",
+                                        unit: UnitDuration.seconds,
+                                        valueAxis: .pace(per: userPreferences.safeDistanceUnit(for: locale)),
+                                        sectionedSamples: sectionedPaces,
+                                        dateRange: startDate...endDate,
+                                        pauses: sortedValidPauses,
+                                        zoomLevel: zoomLevel
+                                    )
+                                }
                             case .heartRate:
                                 if let sectionedHeartRates {
                                     HeartRateChart(sectionedSamples: sectionedHeartRates, dateRange: startDate...endDate, zoomLevel: zoomLevel)
@@ -300,7 +359,7 @@ struct WorkoutEditScene: View {
                 if let workout, !sortedRoute.isEmpty, pausesChanged || workout.distance != distance {
                     Button("workout_edit_recalculate_distance", systemImage: "arrow.clockwise", action: recalculateDistance)
                 }
-                if let workout, !sortedRoute.isEmpty, pausesChanged || workout.energy != energy || calculatedEnergy != energy {
+                if canRecalculateEnergy, pausesChanged || workout?.energy != energy || calculatedEnergy != energy {
                     Button("workout_edit_recalculate_energy", systemImage: "arrow.clockwise", action: recalculateEnergy)
                 }
             }
@@ -417,6 +476,11 @@ struct WorkoutEditScene: View {
     private func recalculateEnergy() {
         energy = calculatedEnergy
     }
+    
+    private func updateDistanceFromPoolLengths() {
+        guard let poolLengths, poolLengths > 0 else { return }
+        distance = poolLength.measurement.converted(to: .meters).value * Double(poolLengths)
+    }
 
     private func updateSectionedData() {
         guard let workout else { return }
@@ -520,6 +584,22 @@ struct WorkoutEditScene: View {
             dismiss()
         } catch {
             self.error = error
+        }
+    }
+
+    private enum PoolLength: Double, CaseIterable, Identifiable {
+        case twentyFiveMetres = 25
+        case fiftyMetres = 50
+        case thirtyThreeMetres = 33.33
+        case twentyFiveYards = 22.86
+        
+        var id: Double { rawValue }
+        
+        var measurement: Measurement<UnitLength> {
+            switch self {
+            case .twentyFiveYards: .init(value: 25, unit: .yards)
+            case .twentyFiveMetres, .fiftyMetres, .thirtyThreeMetres: .init(value: rawValue, unit: .meters)
+            }
         }
     }
 

@@ -27,6 +27,10 @@ extension WorkoutType {
         case .cycling: .blue
         case .skating: .purple
         case .hiking: .brown
+        case .downhillSkiing: .indigo
+        case .crossCountrySkiing: .teal
+        case .indoorRowing: .red
+        case .poolSwimming: .cyan
         case .unknown: .gray
         }
     }

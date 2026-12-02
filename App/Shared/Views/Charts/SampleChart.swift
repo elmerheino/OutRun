@@ -36,6 +36,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
     private let valueLabelKey: LocalizedStringKey
     private let valueFormatter: MeasurementFormatter
     private let unit: Unit
+    private let valueAxis: ValueAxis
     private let zoomLevel: ChartZoomLevel
     private let selection: Binding<Date?>?
     private let onTap: (() -> Void)?
@@ -48,14 +49,15 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
             dateRange: dateRange,
             sections: ChartSectionsKey(sectionedSamples, timestamp: \.timestamp),
             pauses: pauses.map { $0.startDate...$0.endDate },
-            unit: unit
+            unit: unit,
+            valueAxis: valueAxis
         )
     }
     /// - note: Derived from the samples once per change of the input data instead of on every view update, e.g. while scrubbing
     ///   updates the selection of a parent.
     private var prepared: Prepared {
         preparedMemo.value(for: preparedKey) {
-            Prepared(sectionedSamples: sectionedSamples, dateRange: dateRange, pauses: pauses)
+            Prepared(sectionedSamples: sectionedSamples, dateRange: dateRange, pauses: pauses, valueAxis: valueAxis)
         }
     }
     private var renderedWindow: ClosedRange<Date> {
@@ -122,7 +124,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
                     if let selectedItem {
                         ChartSelectionBubble(
                             time: ChartTimeAxis.preciseLabel(for: selectedItem.timestamp, in: dateRange),
-                            value: valueFormatter.string(from: Measurement(value: Double(selectedItem.value), unit: unit))
+                            value: valueText(for: selectedItem.value)
                         )
                     }
                 }
@@ -154,8 +156,24 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
     
     @ViewBuilder private var chart: some View {
         if let yDomain = prepared.yDomain {
-            Chart(content: chartContent)
-                .chartYScale(domain: yDomain)
+            if let yAxisValues = prepared.yAxisValues {
+                Chart(content: chartContent)
+                    .chartYScale(domain: yDomain)
+                    .chartYAxis {
+                        AxisMarks(values: yAxisValues) { value in
+                            AxisGridLine()
+                            AxisTick()
+                            if let plottedValue = value.as(Value.self) {
+                                AxisValueLabel {
+                                    Text(verbatim: axisLabel(for: plottedValue))
+                                }
+                            }
+                        }
+                    }
+            } else {
+                Chart(content: chartContent)
+                    .chartYScale(domain: yDomain)
+            }
         } else {
             Chart(content: chartContent)
         }
@@ -265,12 +283,14 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
     
     /// - Parameters:
     ///   - unit: The unit the sample values are expressed in, used to format the selected value.
+    ///   - valueAxis: How the values are plotted and labelled.
     ///   - zoomLevel: Any level narrower than the whole date range makes the chart scroll horizontally.
     ///   - selection: Defaults to selection state internal to the chart.
     ///   - onTap: Called when the chart is tapped without scrubbing. Only available while the chart shows the whole date range.
     init(
         _ valueLabelKey: LocalizedStringKey,
         unit: Unit,
+        valueAxis: ValueAxis = .standard,
         sectionedSamples: CategorizedArray<Bool, Sample>,
         dateRange: ClosedRange<Date>,
         pauses: [any WorkoutPauseProtocol] = [],
@@ -282,6 +302,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
         self.onTap = onTap
         self.zoomLevel = zoomLevel
         self.unit = unit
+        self.valueAxis = valueAxis
         let valueFormatter = MeasurementFormatter()
         valueFormatter.unitOptions = .providedUnit
         valueFormatter.unitStyle = .medium
@@ -297,6 +318,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
     init(
         _ valueLabelKey: LocalizedStringKey,
         unit: Unit,
+        valueAxis: ValueAxis = .standard,
         samples: [Sample],
         dateRange: ClosedRange<Date>,
         pauses: [any WorkoutPauseProtocol] = [],
@@ -307,6 +329,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
         self.init(
             valueLabelKey,
             unit: unit,
+            valueAxis: valueAxis,
             sectionedSamples: [(true, samples)],
             dateRange: dateRange,
             pauses: pauses,
@@ -316,33 +339,107 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
         )
     }
     
+    // MARK: Value Axis
+    
+    enum ValueAxis: Equatable {
+        /// The values are plotted as provided, larger values higher up.
+        case standard
+        /// The values are paces in seconds per the provided distance unit. As a smaller pace means faster, they are plotted inverted so a
+        /// faster pace is shown higher up, and labelled as minutes and seconds. Since the pace grows towards infinity when slowing down, the
+        /// value range is based on the bulk of the paces instead of the extremes, which are clamped to the edge of the chart.
+        case pace(per: UnitLength)
+        
+        var isInverted: Bool {
+            if case .pace = self { true } else { false }
+        }
+    }
+    
+    /// Formats a plotted value for the selection.
+    private func valueText(for plottedValue: Value) -> String {
+        switch valueAxis {
+        case .standard:
+            valueFormatter.string(from: Measurement(value: Double(plottedValue), unit: unit))
+        case .pace(let distanceUnit):
+            "\(Self.formattedDuration(Double(-plottedValue))) /\(distanceUnit.symbol)"
+        }
+    }
+    
+    /// Formats a plotted value for the labels of the value axis.
+    private func axisLabel(for plottedValue: Value) -> String {
+        switch valueAxis {
+        case .standard:
+            valueFormatter.numberFormatter.string(from: NSNumber(value: Double(plottedValue))) ?? ""
+        case .pace:
+            Self.formattedDuration(Double(-plottedValue))
+        }
+    }
+    
+    private static func formattedDuration(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds >= 0 else { return "--" }
+        let totalSeconds = Int(seconds.rounded())
+        let remainingSeconds = totalSeconds % 60
+        return "\(totalSeconds / 60):\(remainingSeconds < 10 ? "0" : "")\(remainingSeconds)"
+    }
+    
     private struct Prepared {
         
         static var inactiveSeriesID: Int { 0 }
+        /// The smallest value range of a chart with a value range based on the bulk of the values, e.g. 20 seconds of pace.
+        static var minimumBulkRange: Value { 20 }
         
         let series: [Series]
         let allItems: [Item]
         let pauseIndicators: [PauseIndicator]
         let yDomain: ClosedRange<Value>?
+        /// The values to mark on the value axis, `nil` to let the chart determine them.
+        let yAxisValues: [Value]?
         let pauseIndicatorYRange: ClosedRange<Value>?
         
-        init(sectionedSamples: CategorizedArray<Bool, Sample>, dateRange: ClosedRange<Date>, pauses: [any WorkoutPauseProtocol]) {
+        init(
+            sectionedSamples: CategorizedArray<Bool, Sample>,
+            dateRange: ClosedRange<Date>,
+            pauses: [any WorkoutPauseProtocol],
+            valueAxis: ValueAxis
+        ) {
+            let isInverted = valueAxis.isInverted
+            /// - returns: The value as plotted on the chart, `nil` for invalid values.
+            func plotted(_ value: Value) -> Value? {
+                guard value >= Value.zero else { return nil }
+                return isInverted ? -value : value
+            }
             // we add all samples to an inactive series to have a continuous line in the background
             let allSamples = sectionedSamples.flatMap { $0.elements }.sorted(using: KeyPathComparator(\.timestamp))
-            let validItems: [Item] = allSamples.enumerated().compactMap { index, sample in
-                let value = sample.value
-                guard value >= Value.zero else { return nil }
+            let plottedItems: [Item] = allSamples.enumerated().compactMap { index, sample in
+                guard let value = plotted(sample.value) else { return nil }
                 return .init(id: index, timestamp: sample.timestamp, value: value)
             }
-            let inactiveSeries: Series = .init(id: Self.inactiveSeriesID, active: false, items: validItems)
-            var activeSeries: [Series] = []
+            var plottedActiveSections: [[Item]] = []
             for (active, samples) in sectionedSamples where active {
                 let items: [Item] = samples.enumerated().compactMap { index, sample in
-                    let value = sample.value
-                    guard value >= Value.zero else { return nil }
+                    guard let value = plotted(sample.value) else { return nil }
                     return .init(id: index, timestamp: sample.timestamp, value: value)
                 }
-                activeSeries.append(.init(id: activeSeries.count + 1, active: true, items: items))
+                plottedActiveSections.append(items)
+            }
+            
+            // inverted values are paces, which need a range based on the bulk of the values
+            let activeValues = plottedActiveSections.flatMap { items in items.map(\.value) }
+            let bulkRange: ClosedRange<Value>? = if isInverted {
+                Self.bulkRange(of: activeValues.isEmpty ? plottedItems.map(\.value) : activeValues)
+            } else {
+                nil
+            }
+            func clamped(_ items: [Item]) -> [Item] {
+                guard let bulkRange else { return items }
+                return items.map { item in
+                    .init(id: item.id, timestamp: item.timestamp, value: min(max(item.value, bulkRange.lowerBound), bulkRange.upperBound))
+                }
+            }
+            
+            let validItems = clamped(plottedItems)
+            let inactiveSeries: Series = .init(id: Self.inactiveSeriesID, active: false, items: validItems)
+            let activeSeries: [Series] = plottedActiveSections.enumerated().map { index, items in
+                .init(id: index + 1, active: true, items: clamped(items))
             }
             self.series = [inactiveSeries] + activeSeries
             self.allItems = validItems
@@ -361,11 +458,14 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
             self.pauseIndicators = numberedPauses
             
             let values = validItems.map(\.value)
-            if var minValue = values.min(), var maxValue = values.max(), maxValue > minValue {
+            let lowestValue = bulkRange?.lowerBound ?? values.min()
+            let highestValue = bulkRange?.upperBound ?? values.max()
+            if var minValue = lowestValue, var maxValue = highestValue, maxValue > minValue {
                 var dataRange = maxValue - minValue
                 minValue -= dataRange * 0.10
                 maxValue += dataRange * 0.10
                 dataRange = maxValue - minValue
+                self.yAxisValues = isInverted ? Self.durationAxisValues(in: minValue...maxValue) : nil
                 if numberedPauses.isEmpty {
                     self.yDomain = minValue...maxValue
                     self.pauseIndicatorYRange = nil
@@ -379,8 +479,33 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
                 }
             } else {
                 self.yDomain = nil
+                self.yAxisValues = nil
                 self.pauseIndicatorYRange = nil
             }
+        }
+        
+        /// - returns: The range between the 5th and the 95th percentile of the values, widened to ``minimumBulkRange`` if needed.
+        private static func bulkRange(of values: [Value]) -> ClosedRange<Value>? {
+            guard !values.isEmpty else { return nil }
+            let sortedValues = values.sorted()
+            let lastIndex = Double(sortedValues.count - 1)
+            var lowerBound = sortedValues[Int((lastIndex * 0.05).rounded())]
+            var upperBound = sortedValues[Int((lastIndex * 0.95).rounded())]
+            if upperBound - lowerBound < minimumBulkRange {
+                let center = (lowerBound + upperBound) / 2
+                lowerBound = center - minimumBulkRange / 2
+                upperBound = center + minimumBulkRange / 2
+            }
+            return lowerBound...upperBound
+        }
+        
+        /// - returns: Values in seconds on round durations (e.g. every 15 seconds or every minute), at most five in the provided range.
+        private static func durationAxisValues(in range: ClosedRange<Value>) -> [Value] {
+            let length = Double(range.upperBound - range.lowerBound)
+            let steps: [Double] = [5, 10, 15, 20, 30, 60, 120, 300, 600, 1200]
+            let step = steps.first { length / $0 <= 4 } ?? 1800
+            let firstValue = (Double(range.lowerBound) / step).rounded(.up) * step
+            return stride(from: firstValue, through: Double(range.upperBound), by: step).map { Value($0) }
         }
     }
     
@@ -389,6 +514,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
         let sections: ChartSectionsKey
         let pauses: [ClosedRange<Date>]
         let unit: Unit
+        let valueAxis: ValueAxis
     }
     
     private struct RenderedSeriesKey: Equatable {

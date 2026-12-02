@@ -37,6 +37,11 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
     case topSpeed
     case energy
     case energyPerMinute
+    case split
+    case strokeRate
+    case averagePower
+    case distancePerStroke
+    case skiRuns
     
     public var description: String {
         switch self {
@@ -57,15 +62,27 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
         case .topSpeed: .init(localized: "workout_metric_top_speed", bundle: .module)
         case .energy: .init(localized: "workout_metric_energy", bundle: .module)
         case .energyPerMinute: .init(localized: "workout_metric_energy_per_minute", bundle: .module)
+        case .split: .init(localized: "workout_metric_split", bundle: .module)
+        case .strokeRate: .init(localized: "workout_metric_stroke_rate", bundle: .module)
+        case .averagePower: .init(localized: "workout_metric_average_power", bundle: .module)
+        case .distancePerStroke: .init(localized: "workout_metric_distance_per_stroke", bundle: .module)
+        case .skiRuns: .init(localized: "workout_metric_ski_runs", bundle: .module)
         }
     }
     
     public func description(for workoutType: WorkoutType) -> String {
-        if self == .repetitions, workoutType == .cycling {
-            .init(localized: "workout_metric_repetitions_cycle_strokes", bundle: .module)
-        } else if self == .repetitions {
-            .init(localized: "workout_metric_repetitions_steps", bundle: .module)
-        } else {
+        switch self {
+        case .repetitions:
+            switch workoutType.repetitionKind {
+            case .steps: .init(localized: "workout_metric_repetitions_steps", bundle: .module)
+            case .cycleStrokes: .init(localized: "workout_metric_repetitions_cycle_strokes", bundle: .module)
+            case .strokes: .init(localized: "workout_metric_repetitions_strokes", bundle: .module)
+            }
+        case .split where workoutType == .indoorRowing:
+            .init(localized: "workout_metric_split_rowing", bundle: .module)
+        case .split where workoutType == .poolSwimming:
+            .init(localized: "workout_metric_split_swimming", bundle: .module)
+        default:
             description
         }
     }
@@ -151,6 +168,38 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
             } else {
                 nil
             }
+        case .split:
+            if let splitDistance = workout.type.splitDistance, workout.distance > 0 {
+                .split(averageSpeed(for: workout), distance: splitDistance)
+            } else {
+                nil
+            }
+        case .strokeRate:
+            if workout.type.repetitionKind == .strokes,
+               let strokeRate = Calculation.calculateRepetitionsPerMinute(repetitions: workout.repetitions, activeDuration: activeDuration(for: workout)) {
+                .ratePerMinute(strokeRate)
+            } else {
+                nil
+            }
+        case .averagePower:
+            if workout.type == .indoorRowing, let power = Calculation.calculateRowingPower(averageSpeed: averageSpeed(for: workout)) {
+                .power(power)
+            } else {
+                nil
+            }
+        case .distancePerStroke:
+            if workout.type.repetitionKind == .strokes,
+               let distancePerStroke = Calculation.calculateDistancePerRepetition(distance: workout.distance, repetitions: workout.repetitions) {
+                .shortDistanceMeasurement(distancePerStroke)
+            } else {
+                nil
+            }
+        case .skiRuns:
+            if workout.type == .downhillSkiing, let runs = Calculation.calculateSkiRuns(from: workout.route) {
+                .integerValue(runs)
+            } else {
+                nil
+            }
         }
     }
     
@@ -223,5 +272,11 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
         case energyMeasurement(Measurement<UnitEnergy>)
         /// Represents a heart rate.
         case heartRate(UInt8)
+        /// Represents a speed that should be formatted as the duration needed for the provided distance, e.g. the split per 500 m.
+        case split(Measurement<UnitSpeed>, distance: Measurement<UnitLength>)
+        /// Represents a frequency per minute, such as the stroke rate.
+        case ratePerMinute(Double)
+        /// Represents a power output.
+        case power(Measurement<UnitPower>)
     }
 }
