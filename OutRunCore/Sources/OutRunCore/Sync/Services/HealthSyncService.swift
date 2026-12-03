@@ -142,7 +142,12 @@ public class HealthSyncService: SyncService {
         case sampleDistanceWalkingRunning
         case sampleDistanceCycling
         case sampleDistanceSkatingSports
+        case sampleDistanceDownhillSnowSports
+        case sampleDistanceCrossCountrySkiing
+        case sampleDistanceRowing
+        case sampleDistanceSwimming
         case sampleStepCount
+        case sampleSwimmingStrokeCount
         
         fileprivate var sampleType: HKSampleType {
             switch self {
@@ -160,8 +165,18 @@ public class HealthSyncService: SyncService {
                 HKQuantityType(.distanceCycling)
             case .sampleDistanceSkatingSports:
                 HKQuantityType(.distanceSkatingSports)
+            case .sampleDistanceDownhillSnowSports:
+                HKQuantityType(.distanceDownhillSnowSports)
+            case .sampleDistanceCrossCountrySkiing:
+                HKQuantityType(.distanceCrossCountrySkiing)
+            case .sampleDistanceRowing:
+                HKQuantityType(.distanceRowing)
+            case .sampleDistanceSwimming:
+                HKQuantityType(.distanceSwimming)
             case .sampleStepCount:
                 HKQuantityType(.stepCount)
+            case .sampleSwimmingStrokeCount:
+                HKQuantityType(.swimmingStrokeCount)
             }
         }
         
@@ -175,9 +190,15 @@ public class HealthSyncService: SyncService {
                 .joule()
             case .sampleHeartRate:
                 .count().unitDivided(by: .minute())
-            case .sampleDistanceWalkingRunning, .sampleDistanceCycling, .sampleDistanceSkatingSports:
+            case .sampleDistanceWalkingRunning,
+                 .sampleDistanceCycling,
+                 .sampleDistanceSkatingSports,
+                 .sampleDistanceDownhillSnowSports,
+                 .sampleDistanceCrossCountrySkiing,
+                 .sampleDistanceRowing,
+                 .sampleDistanceSwimming:
                 .meter()
-            case .sampleStepCount:
+            case .sampleStepCount, .sampleSwimmingStrokeCount:
                 .count()
             default:
                 .none
@@ -190,7 +211,12 @@ public class HealthSyncService: SyncService {
                  .sampleDistanceWalkingRunning,
                  .sampleDistanceCycling,
                  .sampleDistanceSkatingSports,
-                 .sampleStepCount:
+                 .sampleDistanceDownhillSnowSports,
+                 .sampleDistanceCrossCountrySkiing,
+                 .sampleDistanceRowing,
+                 .sampleDistanceSwimming,
+                 .sampleStepCount,
+                 .sampleSwimmingStrokeCount:
                 true
             case .workout, .workoutRoute, .sampleHeartRate:
                 false
@@ -551,9 +577,16 @@ public class HealthSyncService: SyncService {
     
     // MARK: Insert
     
-    private func config(for activityType: HKWorkoutActivityType) -> HKWorkoutConfiguration {
+    private func config(for workoutType: WorkoutType) -> HKWorkoutConfiguration {
         let config = HKWorkoutConfiguration()
-        config.activityType = activityType
+        config.activityType = workoutType.healthKitType
+        if workoutType.isIndoor {
+            config.locationType = .indoor
+        }
+        if workoutType == .poolSwimming {
+            // swimming workouts can not be saved without a swimming location type
+            config.swimmingLocationType = .pool
+        }
         return config
     }
     
@@ -647,7 +680,7 @@ public class HealthSyncService: SyncService {
     /// Inserts the workout and associated objects into HealthKit.
     private func insertHKWorkout(from workout: RawWorkout) async throws -> HKWorkout {
         guard let endDate = workout.endDate else { throw SyncError.unknown }
-        let config = config(for: workout.type.healthKitType)
+        let config = config(for: workout.type)
         let workoutBuilder = initializeWorkoutBuilder(for: config)
         let routeBuilder = await initializeRouteBuilder(for: workout, from: workoutBuilder)
         try await workoutBuilder.beginCollection(at: workout.startDate)
@@ -670,6 +703,8 @@ public class HealthSyncService: SyncService {
     private func deleteHKWorkout(_ hkWorkout: HKWorkout) async throws {
         let associatedObjectPredicate = HKQuery.predicateForObjects(from: hkWorkout)
         for type in SupportedHealthKitType.allCases where type != .workout {
+            // types added in later versions might not be authorized yet, objects of those can not have been saved by the app either
+            guard await isAuthorizedToWrite(type) else { continue }
             try await healthStore.deleteObjects(of: type.sampleType, predicate: associatedObjectPredicate)
         }
         try await healthStore.delete(hkWorkout)

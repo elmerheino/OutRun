@@ -174,7 +174,7 @@ public class WorkoutRecorder {
                             toWorkoutWith: identifier,
                             updatedDistance: state.distance,
                             updatedEnergy: state.energy,
-                            updatedRepetitions: stepService?.stepCount
+                            updatedRepetitions: state.workoutType.countsSteps ? stepService?.stepCount : nil
                         )
                         let formattedTimestamp = sample.timestamp.formatted(dateFormat)
                         logger.info("Added sample for \(formattedTimestamp) to route.")
@@ -261,7 +261,8 @@ public class WorkoutRecorder {
     @BackgroundActor
     private func checkStartingConditions() async throws(WorkoutRecorderError) {
         let locationAuthorizationSufficient = await MainActor.run { locationService.status.authorizationSufficient }
-        guard locationAuthorizationSufficient else { throw WorkoutRecorderError.locationAuthorizationInsufficient }
+        // indoor workouts do not use the location
+        guard locationAuthorizationSufficient || state.workoutType.isIndoor else { throw WorkoutRecorderError.locationAuthorizationInsufficient }
         guard state.status == .idle else { throw WorkoutRecorderError.alreadyRecording }
     }
     

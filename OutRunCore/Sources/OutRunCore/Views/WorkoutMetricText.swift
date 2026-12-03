@@ -78,6 +78,16 @@ public struct WorkoutMetricText: View {
             MeasurementText(measurement, unit: energyUnit, fractionLength: 0...0)
         case .heartRate(let heartRate):
             HeartRateText(heartRate)
+        case .split(let speed, let distance):
+            let duration = distance.converted(to: .meters).value / speed.converted(to: .metersPerSecond).value
+            if let formattedSplit = format(duration, using: [.minute, .second]) {
+                let formattedDistance = distance.formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(locale))
+                Text(verbatim: "\(formattedSplit) /\(formattedDistance)")
+            }
+        case .ratePerMinute(let rate):
+            Text(verbatim: "\(rate.formatted(.number.precision(.fractionLength(0)).locale(locale))) /min")
+        case .power(let measurement):
+            MeasurementText(measurement, unit: .watts, fractionLength: 0...0)
         case .none:
             EmptyView()
         }

@@ -174,29 +174,31 @@ struct RecordingScene: View {
             .bold()
             
             LazyVGrid(columns: [.init(), .init()], alignment: .leading, spacing: .regular) {
-                WorkoutMetricLabeledContent(
-                    verbatim: WorkoutMetric.distance.description,
-                    metricValue: .longDistanceMeasurement(recorder.distance)
-                )
+                // indoor workouts record no distance, it is entered after the workout
+                if !recorder.workoutType.isIndoor {
+                    WorkoutMetricLabeledContent(
+                        verbatim: WorkoutMetric.distance.description,
+                        metricValue: .longDistanceMeasurement(recorder.distance)
+                    )
+                }
                 WorkoutMetricLabeledContent(
                     verbatim: WorkoutMetric.activeDuration.description,
                     metricValue: duration
                 )
-                if recorder.workoutType == .cycling || recorder.workoutType == .skating {
-                    WorkoutMetricLabeledContent(
-                        verbatim: .init(localized: "speed"),
-                        metricValue: .speedMeasurement(recorder.speed)
-                    )
-                } else {
-                    WorkoutMetricLabeledContent(
-                        verbatim: WorkoutMetric.pace.description,
-                        metricValue: .paceMeasurement(recorder.speed)
-                    )
+                if !recorder.workoutType.isIndoor {
+                    if recorder.workoutType.prefersSpeed {
+                        WorkoutMetricLabeledContent(
+                            verbatim: .init(localized: "speed"),
+                            metricValue: .speedMeasurement(recorder.speed)
+                        )
+                    } else {
+                        WorkoutMetricLabeledContent(
+                            verbatim: WorkoutMetric.pace.description,
+                            metricValue: .paceMeasurement(recorder.speed)
+                        )
+                    }
                 }
-                WorkoutMetricLabeledContent(
-                    verbatim: WorkoutMetric.energy.description,
-                    metricValue: .energyMeasurement(recorder.energy)
-                )
+                energyMetric
             }
             .monospacedDigit()
             .labeledContentStyle(.metric)
@@ -214,6 +216,33 @@ struct RecordingScene: View {
         .padding(.horizontal, .large)
         .padding(.vertical, verticalPadding)
         .background { MapOverlayBackground() }
+    }
+    
+    @ViewBuilder private var energyMetric: some View {
+        if recorder.workoutType.usesDurationBasedEnergy {
+            // the estimation depends on the active duration, so it has to be updated continuously instead of with each location
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                WorkoutMetricLabeledContent(
+                    verbatim: WorkoutMetric.energy.description,
+                    metricValue: .energyMeasurement(estimatedEnergy(at: context.date))
+                )
+            }
+        } else {
+            WorkoutMetricLabeledContent(
+                verbatim: WorkoutMetric.energy.description,
+                metricValue: .energyMeasurement(recorder.energy)
+            )
+        }
+    }
+    
+    private func estimatedEnergy(at date: Date) -> Measurement<UnitEnergy> {
+        let energy = Calculation.calculateBurnedEnergy(
+            weight: core.user?.weight,
+            distance: recorder.distance.converted(to: .meters).value,
+            activeDuration: recorder.duration.timeInterval(for: date),
+            workoutType: recorder.workoutType
+        )
+        return .init(value: energy ?? .zero, unit: .joules)
     }
     
     @ToolbarContentBuilder

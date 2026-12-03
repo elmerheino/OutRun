@@ -30,12 +30,15 @@ struct WorkoutDetailScene: View {
     @Environment(RouterNode.self) private var node
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.locale) private var locale
     @State private var error: Error?
     @State private var confirmDelete: Bool = false
     @State private var sectionedRoute: CategorizedArray<Bool, any WorkoutRouteDataSampleProtocol>?
     @State private var sectionedHeartRates: CategorizedArray<Bool, any WorkoutHeartRateDataSampleProtocol>?
     @State private var sectionedAltitudes: Calculation.SectionedValues<Float>?
     @State private var sectionedSpeeds: Calculation.SectionedValues<Float>?
+    @State private var sectionedPaces: Calculation.SectionedValues<Float>?
+    @State private var impact: WorkoutImpact?
     @State private var routeCoordinates: [CLLocationCoordinate2D] = []
     @State private var metrics: SceneMetrics = SceneMetrics()
     @State private var resolvedTintColor: CGColor?
@@ -51,7 +54,7 @@ struct WorkoutDetailScene: View {
     private var overlapHeight: CGFloat { mapHeight / 3 }
     /// Identifies the workout revision and unit preferences the derived chart values were calculated for, so they can be recalculated when they change.
     private var derivedValuesSignature: String {
-        "\(workout.lastEditDate.timeIntervalSinceReferenceDate)|\(userPreferences.safeAltitudeUnit().symbol)|\(userPreferences.safeSpeedUnit().symbol)"
+        "\(workout.lastEditDate.timeIntervalSinceReferenceDate)|\(userPreferences.safeAltitudeUnit().symbol)|\(userPreferences.safeSpeedUnit().symbol)|\(userPreferences.safeDistanceUnit(for: locale).symbol)"
     }
     /// Identifies the workout state the sync options were determined for, so they can be determined again when it changes.
     private var syncOptionsSignature: String {
@@ -83,9 +86,11 @@ struct WorkoutDetailScene: View {
                         header
                         distanceSection
                         timeSection
+                        sportSection
                         heartRateSection
                         speedSection
                         energySection
+                        impactSection
                     }
                     .labeledContentStyle(.metric)
                     commentSection
@@ -152,6 +157,13 @@ struct WorkoutDetailScene: View {
                 sourceUnit: .metersPerSecond,
                 destinationUnit: userPreferences.safeSpeedUnit()
             )
+            self.sectionedPaces = workout.type.showsPaceChart ? Calculation.calculateSectionedPaces(
+                from: sectionedRoute,
+                speed: \.validatedSpeed,
+                timestamp: \.timestamp,
+                distanceUnit: userPreferences.safeDistanceUnit(for: locale)
+            ) : nil
+            self.impact = Calculation.calculateImpact(for: workout, user: core.user)
         }
     }
     
@@ -276,7 +288,9 @@ struct WorkoutDetailScene: View {
     
     @ViewBuilder private var timeSection: some View {
         section("workout_detail_section_time") {
-            metricGrid(with: [.activeDuration, .pauseDuration, .pace, .startTime, .endTime])
+            // workouts with a split show their pace per split distance in their sport section instead
+            let paceMetrics: [WorkoutMetric] = workout.type.splitDistance == nil ? [.pace] : []
+            metricGrid(with: [.activeDuration, .pauseDuration] + paceMetrics + [.startTime, .endTime])
         }
     }
     
@@ -308,6 +322,50 @@ struct WorkoutDetailScene: View {
                         onTap: { openMap(metric: .speed) }
                     )
                 }
+            }
+            if let endDate = workout.endDate, let sectionedPaces {
+                chart(.pace) {
+                    SampleChart(
+                        "pace",
+                        unit: UnitDuration.seconds,
+                        valueAxis: .pace(per: userPreferences.safeDistanceUnit(for: locale)),
+                        sectionedSamples: sectionedPaces,
+                        dateRange: workout.startDate...endDate,
+                        onTap: { openMap(metric: .pace) }
+                    )
+                }
+            }
+        }
+    }
+    
+    @ViewBuilder private var sportSection: some View {
+        let metrics = workout.type.sportSpecificMetrics
+        if metrics.contains(where: { $0.value(for: workout) != nil }) {
+            section(verbatim: workout.type.description) {
+                metricGrid(with: metrics)
+            }
+        }
+    }
+    
+    @ViewBuilder private var impactSection: some View {
+        if let impact {
+            section("workout_detail_section_impact") {
+                LazyVGrid(columns: [.init(alignment: .leading), .init(alignment: .leading)], alignment: .leading, spacing: .regular) {
+                    LabeledContent("workout_impact_load") {
+                        Text(impact.load, format: .number)
+                    }
+                    LabeledContent("workout_impact_intensity") {
+                        Text(impact.intensity.description)
+                    }
+                    LabeledContent("workout_impact_joint_impact") {
+                        Text(impact.jointImpact.description)
+                    }
+                }
+                WorkoutImpactScale(intensity: impact.intensity)
+                Text(impact.method.description)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
