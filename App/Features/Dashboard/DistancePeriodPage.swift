@@ -70,7 +70,7 @@ struct DistancePeriodPage: View {
                 dayGrid(days: period.days(in: calendar), leadingPlaceholders: leadingPlaceholders(for: period.interval.start))
             }
         case .year:
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: .regular), count: 3), spacing: .regular) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.regular.rawValue), count: 3), spacing: .regular) {
                 ForEach(months, id: \.self) { month in
                     Button {
                         selectMonth(month.start)
