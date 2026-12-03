@@ -33,6 +33,7 @@ struct DashboardScene: View {
                 if let year = calendar.dateInterval(of: .year, for: .now) {
                     YearDistanceWidget(year: year, action: showDistanceCalendar)
                 }
+                RoutesMapWidget(action: showRoutesMap)
             }
             .padding(.horizontal, .regular)
             .padding(.vertical, .regular)
@@ -46,6 +47,10 @@ struct DashboardScene: View {
     
     private func showDistanceCalendar() {
         node.route(DistanceCalendarRoute())
+    }
+    
+    private func showRoutesMap() {
+        node.route(RoutesMapRoute())
     }
 }
 

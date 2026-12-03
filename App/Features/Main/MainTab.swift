@@ -62,6 +62,7 @@ struct MainTabRoutingScope: RoutingScope {
     func decide(_ route: any RouteProtocol, in node: RouterNodeSnapshot) -> RoutingDecision {
         switch (tab, route) {
         case (.dashboard, is DistanceCalendarRoute),
+            (.dashboard, is RoutesMapRoute),
             (.dashboard, is WorkoutSelectionRoute):
                 .present(.push)
         default:
