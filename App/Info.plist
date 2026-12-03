@@ -18,7 +18,7 @@
 			<key>UTTypeIconFiles</key>
 			<array/>
 			<key>UTTypeIdentifier</key>
-			<string>fi.elmerheino.orbup</string>
+			<string>fi.elmerheino.joesworkoutapp.backup</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -63,7 +63,7 @@
 			<key>UTTypeIconFiles</key>
 			<array/>
 			<key>UTTypeIdentifier</key>
-			<string>fi.elmerheino.orbup</string>
+			<string>fi.elmerheino.joesworkoutapp.backup</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

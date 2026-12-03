@@ -1,0 +1,956 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 100;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2211B403302C61C6001B6DFF /* Glur in Frameworks */ = {isa = PBXBuildFile; productRef = 2211B402302C61C6001B6DFF /* Glur */; };
+		225C9DDB3077D8A400BB8942 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 225C9DDA3077D8A400BB8942 /* WidgetKit.framework */; };
+		225C9DDD3077D8A400BB8942 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 225C9DDC3077D8A400BB8942 /* SwiftUI.framework */; };
+		225C9DEA3077D8A500BB8942 /* JoesWorkoutAppWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 225C9DD83077D8A400BB8942 /* JoesWorkoutAppWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		225C9DF53077E8D300BB8942 /* JoesWorkoutAppCore in Frameworks */ = {isa = PBXBuildFile; productRef = 225C9DF43077E8D300BB8942 /* JoesWorkoutAppCore */; };
+		225E0A0B2FC219AD0074232C /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = 225E0A0A2FC219AD0074232C /* Perception */; };
+		225E0A102FC219B50074232C /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 225E0A0F2FC219B50074232C /* ZIPFoundation */; };
+		225E0A162FC219D60074232C /* CoreStore in Frameworks */ = {isa = PBXBuildFile; productRef = 225E0A152FC219D60074232C /* CoreStore */; };
+		225E0B412FC21E370074232C /* JoesWorkoutAppCore in Frameworks */ = {isa = PBXBuildFile; productRef = 225E0B402FC21E370074232C /* JoesWorkoutAppCore */; };
+		22645EE82FD1C39F0025F234 /* GPXKit in Frameworks */ = {isa = PBXBuildFile; productRef = 22645EE72FD1C39F0025F234 /* GPXKit */; };
+		22C8C24B30504E9000ABEAF4 /* TFRouting in Frameworks */ = {isa = PBXBuildFile; productRef = 22C8C24A30504E9000ABEAF4 /* TFRouting */; };
+		22D1A0112FD0000000000001 /* TFMarkdown in Frameworks */ = {isa = PBXBuildFile; productRef = 22D1A0122FD0000000000001 /* TFMarkdown */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		225C9DE83077D8A500BB8942 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 225E08EF2FC219050074232C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 225C9DD73077D8A400BB8942;
+			remoteInfo = WidgetsExtension;
+		};
+		225E0B282FC21B2A0074232C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 225E08EF2FC219050074232C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 225E08F62FC219050074232C;
+			remoteInfo = "orca-app";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		225C9DEB3077D8A500BB8942 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				225C9DEA3077D8A500BB8942 /* JoesWorkoutAppWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		225C9DD83077D8A400BB8942 /* JoesWorkoutAppWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JoesWorkoutAppWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		225C9DDA3077D8A400BB8942 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		225C9DDC3077D8A400BB8942 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		225E0B3E2FC21E210074232C /* JoesWorkoutAppCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = JoesWorkoutAppCore; sourceTree = "<group>"; };
+		228049D63084D6BE003EDB7A /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
+		228049D73084D6D6003EDB7A /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		22A6666330486C6C00581894 /* JoesWorkoutAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JoesWorkoutAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		22E36E4C3073B6AF00A0C2CF /* JoesWorkoutApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JoesWorkoutApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		225C9DEF3077D8A500BB8942 /* Exceptions for "Widgets" folder in "JoesWorkoutAppWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 225C9DD73077D8A400BB8942 /* JoesWorkoutAppWidgets */;
+		};
+		225E0B382FC21B9A0074232C /* Exceptions for "App" folder in "JoesWorkoutApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				JoesWorkoutApp.storekit,
+			);
+			target = 225E08F62FC219050074232C /* JoesWorkoutApp */;
+		};
+		22AC52B33081134B00620D5F /* Exceptions for "Widgets" folder in "JoesWorkoutApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				WorkoutLiveActivity/WorkoutAttributes.swift,
+			);
+			target = 225E08F62FC219050074232C /* JoesWorkoutApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		225C9DDE3077D8A400BB8942 /* Widgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				22AC52B33081134B00620D5F /* Exceptions for "Widgets" folder in "JoesWorkoutApp" target */,
+				225C9DEF3077D8A500BB8942 /* Exceptions for "Widgets" folder in "JoesWorkoutAppWidgets" target */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		225E098D2FC219630074232C /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				225E0B382FC21B9A0074232C /* Exceptions for "App" folder in "JoesWorkoutApp" target */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		225E099B2FC219630074232C /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		225C9DD53077D8A400BB8942 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				225C9DF53077E8D300BB8942 /* JoesWorkoutAppCore in Frameworks */,
+				225C9DDD3077D8A400BB8942 /* SwiftUI.framework in Frameworks */,
+				225C9DDB3077D8A400BB8942 /* WidgetKit.framework in Frameworks */,
+			);
+		};
+		225E08F42FC219050074232C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				22645EE82FD1C39F0025F234 /* GPXKit in Frameworks */,
+				225E0A162FC219D60074232C /* CoreStore in Frameworks */,
+				22C8C24B30504E9000ABEAF4 /* TFRouting in Frameworks */,
+				22D1A0112FD0000000000001 /* TFMarkdown in Frameworks */,
+				2211B403302C61C6001B6DFF /* Glur in Frameworks */,
+				225E0B412FC21E370074232C /* JoesWorkoutAppCore in Frameworks */,
+				225E0A0B2FC219AD0074232C /* Perception in Frameworks */,
+				225E0A102FC219B50074232C /* ZIPFoundation in Frameworks */,
+			);
+		};
+		225E0B212FC21B2A0074232C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		225C9DD93077D8A400BB8942 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				225C9DDA3077D8A400BB8942 /* WidgetKit.framework */,
+				225C9DDC3077D8A400BB8942 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		225C9DF03077D8EF00BB8942 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				22E36E4C3073B6AF00A0C2CF /* JoesWorkoutApp.app */,
+				22A6666330486C6C00581894 /* JoesWorkoutAppTests.xctest */,
+				225C9DD83077D8A400BB8942 /* JoesWorkoutAppWidgets.appex */,
+			);
+			path = Products;
+			sourceTree = "<group>";
+		};
+		225E08EE2FC219050074232C = {
+			isa = PBXGroup;
+			children = (
+				228049D73084D6D6003EDB7A /* README.md */,
+				228049D63084D6BE003EDB7A /* LICENSE.md */,
+				225E098D2FC219630074232C /* App */,
+				225E099B2FC219630074232C /* Tests */,
+				225C9DDE3077D8A400BB8942 /* Widgets */,
+				225C9DF03077D8EF00BB8942 /* Products */,
+				225C9DD93077D8A400BB8942 /* Frameworks */,
+				225E0B3E2FC21E210074232C /* JoesWorkoutAppCore */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		225C9DD73077D8A400BB8942 /* JoesWorkoutAppWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 225C9DEE3077D8A500BB8942 /* Build configuration list for PBXNativeTarget "JoesWorkoutAppWidgets" */;
+			buildPhases = (
+				225C9DD43077D8A400BB8942 /* Sources */,
+				225C9DD53077D8A400BB8942 /* Frameworks */,
+				225C9DD63077D8A400BB8942 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				225C9DDE3077D8A400BB8942 /* Widgets */,
+			);
+			name = JoesWorkoutAppWidgets;
+			packageProductDependencies = (
+				225C9DF43077E8D300BB8942 /* JoesWorkoutAppCore */,
+			);
+			productName = WidgetsExtension;
+			productReference = 225C9DD83077D8A400BB8942 /* JoesWorkoutAppWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		225E08F62FC219050074232C /* JoesWorkoutApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 225E09022FC219050074232C /* Build configuration list for PBXNativeTarget "JoesWorkoutApp" */;
+			buildPhases = (
+				225E08F32FC219050074232C /* Sources */,
+				225E08F42FC219050074232C /* Frameworks */,
+				225E08F52FC219050074232C /* Resources */,
+				225E0B3C2FC21D050074232C /* Copy Acknowledgements */,
+				225E0B3D2FC21D880074232C /* Set Version in Settings */,
+				225C9DEB3077D8A500BB8942 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				225E0B3B2FC21CE80074232C /* PBXTargetDependency */,
+				225C9DE93077D8A500BB8942 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				225E098D2FC219630074232C /* App */,
+			);
+			name = JoesWorkoutApp;
+			packageProductDependencies = (
+				225E0A0A2FC219AD0074232C /* Perception */,
+				225E0A0F2FC219B50074232C /* ZIPFoundation */,
+				225E0A152FC219D60074232C /* CoreStore */,
+				225E0B402FC21E370074232C /* JoesWorkoutAppCore */,
+				22645EE72FD1C39F0025F234 /* GPXKit */,
+				2211B402302C61C6001B6DFF /* Glur */,
+				22C8C24A30504E9000ABEAF4 /* TFRouting */,
+				22D1A0122FD0000000000001 /* TFMarkdown */,
+			);
+			productName = joesworkoutapp;
+			productReference = 22E36E4C3073B6AF00A0C2CF /* JoesWorkoutApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		225E0B232FC21B2A0074232C /* JoesWorkoutAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 225E0B2A2FC21B2A0074232C /* Build configuration list for PBXNativeTarget "JoesWorkoutAppTests" */;
+			buildPhases = (
+				225E0B202FC21B2A0074232C /* Sources */,
+				225E0B212FC21B2A0074232C /* Frameworks */,
+				225E0B222FC21B2A0074232C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				225E0B292FC21B2A0074232C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				225E099B2FC219630074232C /* Tests */,
+			);
+			name = JoesWorkoutAppTests;
+			productName = "orca-tests";
+			productReference = 22A6666330486C6C00581894 /* JoesWorkoutAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		225E08EF2FC219050074232C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					225C9DD73077D8A400BB8942 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					225E08F62FC219050074232C = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					225E0B232FC21B2A0074232C = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 225E08F62FC219050074232C;
+					};
+				};
+			};
+			buildConfigurationList = 225E08F22FC219050074232C /* Build configuration list for PBXProject "JoesWorkoutApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				nl,
+				"en-GB",
+				es,
+				de,
+				fr,
+			);
+			mainGroup = 225E08EE2FC219050074232C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				225E0A092FC219AD0074232C /* XCRemoteSwiftPackageReference "swift-perception" */,
+				225E0A0E2FC219B50074232C /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				225E0A142FC219D60074232C /* XCRemoteSwiftPackageReference "CoreStore" */,
+				225E0B392FC21CDF0074232C /* XCRemoteSwiftPackageReference "LicensePlist" */,
+				225E0B3F2FC21E370074232C /* XCLocalSwiftPackageReference "JoesWorkoutAppCore" */,
+				22645EE62FD1C39F0025F234 /* XCRemoteSwiftPackageReference "GPXKit" */,
+				2211B401302C61C6001B6DFF /* XCRemoteSwiftPackageReference "Glur" */,
+				22C8C24930504E9000ABEAF4 /* XCRemoteSwiftPackageReference "TFRouting" */,
+				22D1A0132FD0000000000001 /* XCRemoteSwiftPackageReference "TFMarkdown" */,
+			);
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 225E08EE2FC219050074232C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				225E08F62FC219050074232C /* JoesWorkoutApp */,
+				225C9DD73077D8A400BB8942 /* JoesWorkoutAppWidgets */,
+				225E0B232FC21B2A0074232C /* JoesWorkoutAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		225C9DD63077D8A400BB8942 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		225E08F52FC219050074232C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		225E0B222FC21B2A0074232C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		225E0B3C2FC21D050074232C /* Copy Acknowledgements */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			name = "Copy Acknowledgements";
+			shellPath = /bin/sh;
+			shellScript = (
+				"echo \"Will copy acknowledgements\"",
+				"",
+				"ACKNOWLEDGEMENTS_DIR=${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/com.mono0926.LicensePlist.Output",
+				"DESTINATION_PATH=${BUILT_PRODUCTS_DIR}/${CONTENTS_FOLDER_PATH}/Settings.bundle/",
+				"",
+				"cp -r \"${ACKNOWLEDGEMENTS_DIR}\"/* \"${DESTINATION_PATH}\"",
+				"rm -rf \"${ACKNOWLEDGEMENTS_DIR}\"",
+				"",
+			);
+		};
+		225E0B3D2FC21D880074232C /* Set Version in Settings */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			name = "Set Version in Settings";
+			shellPath = /bin/sh;
+			shellScript = (
+				"cd \"${BUILT_PRODUCTS_DIR}\"",
+				"MARKETING_VERSION=$(/usr/libexec/PlistBuddy -c \"Print CFBundleShortVersionString\" \"${INFOPLIST_PATH}\" )",
+				"BUILD_VERSION=$(/usr/libexec/PlistBuddy -c \"Print CFBundleVersion\" \"${INFOPLIST_PATH}\" )",
+				"/usr/libexec/PlistBuddy -c \"Set PreferenceSpecifiers:0:DefaultValue $MARKETING_VERSION ($BUILD_VERSION)\" \"${CONTENTS_FOLDER_PATH}/Settings.bundle/Root.plist\"",
+				"",
+			);
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		225C9DD43077D8A400BB8942 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		225E08F32FC219050074232C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		225E0B202FC21B2A0074232C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		225C9DE93077D8A500BB8942 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 225C9DD73077D8A400BB8942 /* JoesWorkoutAppWidgets */;
+			targetProxy = 225C9DE83077D8A500BB8942 /* PBXContainerItemProxy */;
+		};
+		225E0B292FC21B2A0074232C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 225E08F62FC219050074232C /* JoesWorkoutApp */;
+			targetProxy = 225E0B282FC21B2A0074232C /* PBXContainerItemProxy */;
+		};
+		225E0B3B2FC21CE80074232C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 225E0B3A2FC21CE80074232C /* LicensePlistBuildTool */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		225C9DEC3077D8A500BB8942 /* Debug configuration for PBXNativeTarget "JoesWorkoutAppWidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(inherited)";
+				DEVELOPMENT_TEAM = 8833CLSM4K;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Widgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(inherited)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = "$(inherited)";
+				MARKETING_VERSION = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = fi.elmerheino.joesworkoutapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TVOS_DEPLOYMENT_TARGET = "$(inherited)";
+				WATCHOS_DEPLOYMENT_TARGET = "$(inherited)";
+				XROS_DEPLOYMENT_TARGET = "$(inherited)";
+			};
+			name = Debug;
+		};
+		225C9DED3077D8A500BB8942 /* Release configuration for PBXNativeTarget "JoesWorkoutAppWidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(inherited)";
+				DEVELOPMENT_TEAM = 8833CLSM4K;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Widgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(inherited)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = "$(inherited)";
+				MARKETING_VERSION = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = fi.elmerheino.joesworkoutapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TVOS_DEPLOYMENT_TARGET = "$(inherited)";
+				WATCHOS_DEPLOYMENT_TARGET = "$(inherited)";
+				XROS_DEPLOYMENT_TARGET = "$(inherited)";
+			};
+			name = Release;
+		};
+		225E09002FC219050074232C /* Debug configuration for PBXProject "JoesWorkoutApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = QT27QDFZ7N;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		225E09012FC219050074232C /* Release configuration for PBXProject "JoesWorkoutApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = QT27QDFZ7N;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = RELEASE;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		225E09032FC219050074232C /* Debug configuration for PBXNativeTarget "JoesWorkoutApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = DebugAppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(inherited)";
+				DEVELOPMENT_TEAM = 8833CLSM4K;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "joe's workout app";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "joe's workout app uses the camera to take a photo you can share with the route and key figures of a workout drawn onto it.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "joe's workout app reads your workouts from the Health app to import workouts recorded with other apps and devices and to keep synced workouts up to date.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "joe's workout app saves your recorded workouts to the Health app so they are available there and in other apps.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "joe's workout app uses your location to record your workouts and their routes.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "joe's workout app uses your location to record your workouts and their routes.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "joe's workout app uses your location to record your workouts and their routes.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "joe's workout app uses motion data to make your recorded workouts more accurate and detailed.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "joe's workout app saves the workout images you choose to share to your photo library.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = armv7;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = "";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(inherited)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = "$(inherited)";
+				MARKETING_VERSION = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = fi.elmerheino.joesworkoutapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TVOS_DEPLOYMENT_TARGET = "$(inherited)";
+				WATCHOS_DEPLOYMENT_TARGET = "$(inherited)";
+				XROS_DEPLOYMENT_TARGET = "$(inherited)";
+			};
+			name = Debug;
+		};
+		225E09042FC219050074232C /* Release configuration for PBXNativeTarget "JoesWorkoutApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(inherited)";
+				DEVELOPMENT_TEAM = 8833CLSM4K;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "joe's workout app";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "joe's workout app uses the camera to take a photo you can share with the route and key figures of a workout drawn onto it.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "joe's workout app reads your workouts from the Health app to import workouts recorded with other apps and devices and to keep synced workouts up to date.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "joe's workout app saves your recorded workouts to the Health app so they are available there and in other apps.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "joe's workout app uses your location to record your workouts and their routes.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "joe's workout app uses your location to record your workouts and their routes.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "joe's workout app uses your location to record your workouts and their routes.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "joe's workout app uses motion data to make your recorded workouts more accurate and detailed.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "joe's workout app saves the workout images you choose to share to your photo library.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = armv7;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = "";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(inherited)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = "$(inherited)";
+				MARKETING_VERSION = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = fi.elmerheino.joesworkoutapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TVOS_DEPLOYMENT_TARGET = "$(inherited)";
+				WATCHOS_DEPLOYMENT_TARGET = "$(inherited)";
+				XROS_DEPLOYMENT_TARGET = "$(inherited)";
+			};
+			name = Release;
+		};
+		225E0B2B2FC21B2A0074232C /* Debug configuration for PBXNativeTarget "JoesWorkoutAppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(inherited)";
+				DEVELOPMENT_TEAM = QT27QDFZ7N;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(inherited)";
+				MACOSX_DEPLOYMENT_TARGET = "$(inherited)";
+				MARKETING_VERSION = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = fi.elmerheino.joesworkoutapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JoesWorkoutApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JoesWorkoutApp";
+				TVOS_DEPLOYMENT_TARGET = "$(inherited)";
+				WATCHOS_DEPLOYMENT_TARGET = "$(inherited)";
+				XROS_DEPLOYMENT_TARGET = "$(inherited)";
+			};
+			name = Debug;
+		};
+		225E0B2C2FC21B2A0074232C /* Release configuration for PBXNativeTarget "JoesWorkoutAppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(inherited)";
+				DEVELOPMENT_TEAM = QT27QDFZ7N;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(inherited)";
+				MACOSX_DEPLOYMENT_TARGET = "$(inherited)";
+				MARKETING_VERSION = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = fi.elmerheino.joesworkoutapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JoesWorkoutApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JoesWorkoutApp";
+				TVOS_DEPLOYMENT_TARGET = "$(inherited)";
+				WATCHOS_DEPLOYMENT_TARGET = "$(inherited)";
+				XROS_DEPLOYMENT_TARGET = "$(inherited)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		225C9DEE3077D8A500BB8942 /* Build configuration list for PBXNativeTarget "JoesWorkoutAppWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				225C9DEC3077D8A500BB8942 /* Debug configuration for PBXNativeTarget "JoesWorkoutAppWidgets" */,
+				225C9DED3077D8A500BB8942 /* Release configuration for PBXNativeTarget "JoesWorkoutAppWidgets" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		225E08F22FC219050074232C /* Build configuration list for PBXProject "JoesWorkoutApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				225E09002FC219050074232C /* Debug configuration for PBXProject "JoesWorkoutApp" */,
+				225E09012FC219050074232C /* Release configuration for PBXProject "JoesWorkoutApp" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		225E09022FC219050074232C /* Build configuration list for PBXNativeTarget "JoesWorkoutApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				225E09032FC219050074232C /* Debug configuration for PBXNativeTarget "JoesWorkoutApp" */,
+				225E09042FC219050074232C /* Release configuration for PBXNativeTarget "JoesWorkoutApp" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		225E0B2A2FC21B2A0074232C /* Build configuration list for PBXNativeTarget "JoesWorkoutAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				225E0B2B2FC21B2A0074232C /* Debug configuration for PBXNativeTarget "JoesWorkoutAppTests" */,
+				225E0B2C2FC21B2A0074232C /* Release configuration for PBXNativeTarget "JoesWorkoutAppTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		225E0B3F2FC21E370074232C /* XCLocalSwiftPackageReference "JoesWorkoutAppCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = JoesWorkoutAppCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2211B401302C61C6001B6DFF /* XCRemoteSwiftPackageReference "Glur" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/joogps/Glur";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		225E0A092FC219AD0074232C /* XCRemoteSwiftPackageReference "swift-perception" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-perception";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.10;
+			};
+		};
+		225E0A0E2FC219B50074232C /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.20;
+			};
+		};
+		225E0A142FC219D60074232C /* XCRemoteSwiftPackageReference "CoreStore" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/JohnEstropia/CoreStore";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.3.1;
+			};
+		};
+		225E0B392FC21CDF0074232C /* XCRemoteSwiftPackageReference "LicensePlist" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mono0926/LicensePlist";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.27.8;
+			};
+		};
+		22645EE62FD1C39F0025F234 /* XCRemoteSwiftPackageReference "GPXKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://codeberg.org/mmllr/GPXKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.4.0;
+			};
+		};
+		22C8C24930504E9000ABEAF4 /* XCRemoteSwiftPackageReference "TFRouting" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/timfraedrich/TFRouting";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+		22D1A0132FD0000000000001 /* XCRemoteSwiftPackageReference "TFMarkdown" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/timfraedrich/TFMarkdown";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2211B402302C61C6001B6DFF /* Glur */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2211B401302C61C6001B6DFF /* XCRemoteSwiftPackageReference "Glur" */;
+			productName = Glur;
+		};
+		225C9DF43077E8D300BB8942 /* JoesWorkoutAppCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JoesWorkoutAppCore;
+		};
+		225E0A0A2FC219AD0074232C /* Perception */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 225E0A092FC219AD0074232C /* XCRemoteSwiftPackageReference "swift-perception" */;
+			productName = Perception;
+		};
+		225E0A0F2FC219B50074232C /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 225E0A0E2FC219B50074232C /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		225E0A152FC219D60074232C /* CoreStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 225E0A142FC219D60074232C /* XCRemoteSwiftPackageReference "CoreStore" */;
+			productName = CoreStore;
+		};
+		225E0B3A2FC21CE80074232C /* LicensePlistBuildTool */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 225E0B392FC21CDF0074232C /* XCRemoteSwiftPackageReference "LicensePlist" */;
+			productName = "plugin:LicensePlistBuildTool";
+		};
+		225E0B402FC21E370074232C /* JoesWorkoutAppCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JoesWorkoutAppCore;
+		};
+		22645EE72FD1C39F0025F234 /* GPXKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 22645EE62FD1C39F0025F234 /* XCRemoteSwiftPackageReference "GPXKit" */;
+			productName = GPXKit;
+		};
+		22C8C24A30504E9000ABEAF4 /* TFRouting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 22C8C24930504E9000ABEAF4 /* XCRemoteSwiftPackageReference "TFRouting" */;
+			productName = TFRouting;
+		};
+		22D1A0122FD0000000000001 /* TFMarkdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 22D1A0132FD0000000000001 /* XCRemoteSwiftPackageReference "TFMarkdown" */;
+			productName = TFMarkdown;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 225E08EF2FC219050074232C /* Project object */;
+}

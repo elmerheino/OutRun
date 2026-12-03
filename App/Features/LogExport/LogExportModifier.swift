@@ -27,7 +27,7 @@ private struct LogExportModifier: ViewModifier {
     @State private var error: Error?
 
     private var filename: String {
-        "OutRun-Logs-" + Date.now.formatted(.iso8601.year().month().day())
+        "joesworkoutapp-logs-" + Date.now.formatted(.iso8601.year().month().day())
     }
 
     func body(content: Content) -> some View {

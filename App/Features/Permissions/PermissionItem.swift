@@ -16,7 +16,7 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// Everything needed to present a single system permission and its current status to the user.

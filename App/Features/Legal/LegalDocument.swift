@@ -22,7 +22,7 @@ enum LegalDocument: Identifiable {
     
     case termsOfService
     case privacyPolicy
-    case imprint
+    case about
     
     var id: Self { self }
     
@@ -30,7 +30,7 @@ enum LegalDocument: Identifiable {
         switch self {
         case .termsOfService: "legal_terms_of_service"
         case .privacyPolicy: "legal_privacy_policy"
-        case .imprint: "legal_imprint"
+        case .about: "legal_about"
         }
     }
     
@@ -38,7 +38,7 @@ enum LegalDocument: Identifiable {
         let resource = switch self {
         case .termsOfService: "terms_of_service"
         case .privacyPolicy: "privacy_policy"
-        case .imprint: "imprint"
+        case .about: "about"
         }
         return Bundle.main.url(forResource: resource, withExtension: "md")
     }

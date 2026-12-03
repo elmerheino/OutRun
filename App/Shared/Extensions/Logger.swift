@@ -21,6 +21,6 @@ import OSLog
 extension Logger {
 
     init(category: String) {
-        self.init(subsystem: OutRun.identifier, category: category)
+        self.init(subsystem: JoesWorkoutApp.identifier, category: category)
     }
 }

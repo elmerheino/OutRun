@@ -17,7 +17,7 @@
 //
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 extension RawWorkoutEvent {
     

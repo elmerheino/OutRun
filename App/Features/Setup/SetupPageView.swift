@@ -123,7 +123,7 @@ struct SetupPageView<Symbol: View, Content: View>: View {
         title: "Example Title",
         message: "This is an example setup page",
     ) {
-        Image(.oLogo)
+        Image(.appLogo)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(height: 100)

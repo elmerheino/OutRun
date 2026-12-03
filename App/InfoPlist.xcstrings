@@ -7,37 +7,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         }
       }
@@ -48,37 +48,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun"
+            "value" : "joe's workout app"
           }
         }
       }
@@ -126,43 +126,43 @@
       }
     },
     "file_type_description_orbup" : {
-      "comment" : "Description of the legacy OutRun backup file type",
+      "comment" : "Description of the backup file type",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun-Backup"
+            "value" : "joe's workout app Backup"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun Backup"
+            "value" : "joe's workout app backup"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun Backup"
+            "value" : "joe's workout app backup"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia de seguridad de OutRun"
+            "value" : "Copia de seguridad de joe's workout app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauvegarde OutRun"
+            "value" : "Sauvegarde joe's workout app"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun-back-up"
+            "value" : "joe's workout app back-up"
           }
         }
       }
@@ -173,37 +173,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun liest deine Workouts aus der Health-App, um Workouts anderer Apps und Geräte zu importieren und synchronisierte Workouts aktuell zu halten."
+            "value" : "joe's workout app liest deine Workouts aus der Health-App, um Workouts anderer Apps und Geräte zu importieren und synchronisierte Workouts aktuell zu halten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun reads your workouts from the Health app to import workouts recorded with other apps and devices and to keep synced workouts up to date."
+            "value" : "joe's workout app reads your workouts from the Health app to import workouts recorded with other apps and devices and to keep synced workouts up to date."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun reads your workouts from the Health app to import workouts recorded with other apps and devices and to keep synced workouts up to date."
+            "value" : "joe's workout app reads your workouts from the Health app to import workouts recorded with other apps and devices and to keep synced workouts up to date."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun lee tus entrenamientos de la app Salud para importar los registrados con otras apps y dispositivos y mantener actualizados los sincronizados."
+            "value" : "joe's workout app lee tus entrenamientos de la app Salud para importar los registrados con otras apps y dispositivos y mantener actualizados los sincronizados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun lit tes entraînements dans l’app Santé afin d’importer ceux enregistrés par d’autres apps et appareils et de maintenir à jour les entraînements synchronisés."
+            "value" : "joe's workout app lit tes entraînements dans l’app Santé afin d’importer ceux enregistrés par d’autres apps et appareils et de maintenir à jour les entraînements synchronisés."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun leest je trainingen uit de Gezondheid-app om trainingen van andere apps en apparaten te importeren en gesynchroniseerde trainingen actueel te houden."
+            "value" : "joe's workout app leest je trainingen uit de Gezondheid-app om trainingen van andere apps en apparaten te importeren en gesynchroniseerde trainingen actueel te houden."
           }
         }
       }
@@ -214,37 +214,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun speichert deine aufgezeichneten Workouts in der Health-App, damit sie dort und in anderen Apps verfügbar sind."
+            "value" : "joe's workout app speichert deine aufgezeichneten Workouts in der Health-App, damit sie dort und in anderen Apps verfügbar sind."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun saves your recorded workouts to the Health app so they are available there and in other apps."
+            "value" : "joe's workout app saves your recorded workouts to the Health app so they are available there and in other apps."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun saves your recorded workouts to the Health app so they are available there and in other apps."
+            "value" : "joe's workout app saves your recorded workouts to the Health app so they are available there and in other apps."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun guarda tus entrenamientos registrados en la app Salud para que estén disponibles allí y en otras apps."
+            "value" : "joe's workout app guarda tus entrenamientos registrados en la app Salud para que estén disponibles allí y en otras apps."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun enregistre tes entraînements dans l’app Santé afin qu’ils y soient disponibles ainsi que dans d’autres apps."
+            "value" : "joe's workout app enregistre tes entraînements dans l’app Santé afin qu’ils y soient disponibles ainsi que dans d’autres apps."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun bewaart je opgenomen trainingen in de Gezondheid-app, zodat ze daar en in andere apps beschikbaar zijn."
+            "value" : "joe's workout app bewaart je opgenomen trainingen in de Gezondheid-app, zodat ze daar en in andere apps beschikbaar zijn."
           }
         }
       }
@@ -255,37 +255,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun verwendet deinen Standort, um deine Workouts samt Route aufzuzeichnen."
+            "value" : "joe's workout app verwendet deinen Standort, um deine Workouts samt Route aufzuzeichnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses your location to record your workouts and their routes."
+            "value" : "joe's workout app uses your location to record your workouts and their routes."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses your location to record your workouts and their routes."
+            "value" : "joe's workout app uses your location to record your workouts and their routes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun usa tu ubicación para registrar tus entrenamientos y sus rutas."
+            "value" : "joe's workout app usa tu ubicación para registrar tus entrenamientos y sus rutas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun utilise ta position pour enregistrer tes entraînements et leurs itinéraires."
+            "value" : "joe's workout app utilise ta position pour enregistrer tes entraînements et leurs itinéraires."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun gebruikt je locatie om je trainingen en hun routes op te nemen."
+            "value" : "joe's workout app gebruikt je locatie om je trainingen en hun routes op te nemen."
           }
         }
       }
@@ -296,37 +296,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun verwendet deinen Standort, um deine Workouts samt Route aufzuzeichnen."
+            "value" : "joe's workout app verwendet deinen Standort, um deine Workouts samt Route aufzuzeichnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses your location to record your workouts and their routes."
+            "value" : "joe's workout app uses your location to record your workouts and their routes."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses your location to record your workouts and their routes."
+            "value" : "joe's workout app uses your location to record your workouts and their routes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun usa tu ubicación para registrar tus entrenamientos y sus rutas."
+            "value" : "joe's workout app usa tu ubicación para registrar tus entrenamientos y sus rutas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun utilise ta position pour enregistrer tes entraînements et leurs itinéraires."
+            "value" : "joe's workout app utilise ta position pour enregistrer tes entraînements et leurs itinéraires."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun gebruikt je locatie om je trainingen en hun routes op te nemen."
+            "value" : "joe's workout app gebruikt je locatie om je trainingen en hun routes op te nemen."
           }
         }
       }
@@ -337,37 +337,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun verwendet deinen Standort, um deine Workouts samt Route aufzuzeichnen."
+            "value" : "joe's workout app verwendet deinen Standort, um deine Workouts samt Route aufzuzeichnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses your location to record your workouts and their routes."
+            "value" : "joe's workout app uses your location to record your workouts and their routes."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses your location to record your workouts and their routes."
+            "value" : "joe's workout app uses your location to record your workouts and their routes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun usa tu ubicación para registrar tus entrenamientos y sus rutas."
+            "value" : "joe's workout app usa tu ubicación para registrar tus entrenamientos y sus rutas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun utilise ta position pour enregistrer tes entraînements et leurs itinéraires."
+            "value" : "joe's workout app utilise ta position pour enregistrer tes entraînements et leurs itinéraires."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun gebruikt je locatie om je trainingen en hun routes op te nemen."
+            "value" : "joe's workout app gebruikt je locatie om je trainingen en hun routes op te nemen."
           }
         }
       }
@@ -378,37 +378,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun verwendet Bewegungsdaten, um deine aufgezeichneten Workouts genauer und detaillierter zu machen."
+            "value" : "joe's workout app verwendet Bewegungsdaten, um deine aufgezeichneten Workouts genauer und detaillierter zu machen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses motion data to make your recorded workouts more accurate and detailed."
+            "value" : "joe's workout app uses motion data to make your recorded workouts more accurate and detailed."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun uses motion data to make your recorded workouts more accurate and detailed."
+            "value" : "joe's workout app uses motion data to make your recorded workouts more accurate and detailed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun usa datos de movimiento para que tus entrenamientos registrados sean más precisos y detallados."
+            "value" : "joe's workout app usa datos de movimiento para que tus entrenamientos registrados sean más precisos y detallados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun utilise les données de mouvement pour rendre tes entraînements enregistrés plus précis et détaillés."
+            "value" : "joe's workout app utilise les données de mouvement pour rendre tes entraînements enregistrés plus précis et détaillés."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OutRun gebruikt bewegingsgegevens om je opgenomen trainingen nauwkeuriger en gedetailleerder te maken."
+            "value" : "joe's workout app gebruikt bewegingsgegevens om je opgenomen trainingen nauwkeuriger en gedetailleerder te maken."
           }
         }
       }

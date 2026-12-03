@@ -17,7 +17,7 @@
 //
 
 import ActivityKit
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 import WidgetKit
 

@@ -17,7 +17,7 @@
 //
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 /// The revision of the terms of service and privacy policy the app currently presents.
 ///

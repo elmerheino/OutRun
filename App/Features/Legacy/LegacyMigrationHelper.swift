@@ -20,7 +20,7 @@ import CoreData
 import CoreLocation
 import Foundation
 import HealthKit
-import OutRunCore
+import JoesWorkoutAppCore
 import OSLog
 import SwiftData
 import Perception
@@ -30,7 +30,7 @@ enum LegacyMigrationHelper {
 
     typealias WorkoutExtraction = @Sendable (LegacyDatabase<LegacyDataModelV3>, NSManagedObjectID) -> LegacyRawDataModelV3.Workout?
     
-    private static var defaultLegacyStorageFileName: String { "OutRun.sqlite" }
+    private static var defaultLegacyStorageFileName: String { "JoesWorkoutApp.sqlite" }
     private static let logger = Logger(category: "LegacyMigrationHelper")
 
     private static var legacyExportsToHealth: Bool { legacyUserPreference(for: "savesToAppleHealth", defaultValue: false) }
@@ -48,7 +48,7 @@ enum LegacyMigrationHelper {
     /// - parameter legalAcceptanceDate: The date the user accepted the current legal documents, recorded on the migrated user.
     static func performLegacyMigration(
         for legacyStorageFileName: String = defaultLegacyStorageFileName,
-        core: OutRunCore,
+        core: JoesWorkoutAppCore,
         legalAcceptanceDate: Date,
         userDefaults: UserDefaults = .standard,
         extractWorkout: @escaping WorkoutExtraction = { $0.extractWorkout(with: $1) }
@@ -74,7 +74,7 @@ enum LegacyMigrationHelper {
     /// - warning: This function should only be called after the legacy migration was finished successfully and the user was asked to
     /// provide renewed authorisation to health types. If the user chose to not sync with health anymore, this function can also be skipped.
     /// - parameter continueHealthSync: Indicates whether the sync configuration active before the legacy migration should be kept.
-    static func migrateHealthConfiguration(in core: OutRunCore, continueHealthSync: Bool) async {
+    static func migrateHealthConfiguration(in core: JoesWorkoutAppCore, continueHealthSync: Bool) async {
         guard continueHealthSync, let healthSyncService = await core.syncService(HealthSyncService.self) else { return }
         let syncMode = SyncMode.enabledFrom(date: .now)
         if legacyExportsToHealth { await healthSyncService.setOutwardSyncMode(syncMode) }
@@ -83,7 +83,7 @@ enum LegacyMigrationHelper {
 
     private static func startMigrationTask(
         for legacyStorageFileName: String,
-        core: OutRunCore,
+        core: JoesWorkoutAppCore,
         legalAcceptanceDate: Date,
         userDefaults: UserDefaults,
         extractWorkout: @escaping WorkoutExtraction,
@@ -108,7 +108,7 @@ enum LegacyMigrationHelper {
     
     private static func migrationOperation(
         for legacyStorageFileName: String,
-        core: OutRunCore,
+        core: JoesWorkoutAppCore,
         legalAcceptanceDate: Date,
         userDefaults: UserDefaults,
         extractWorkout: @escaping WorkoutExtraction,
@@ -255,7 +255,7 @@ enum LegacyMigrationHelper {
         ]
     }
 
-    /// Fetches the HKHealthStore for the provided HKWorkout UUID and returns whether the workout source is OutRun.
+    /// Fetches the HKHealthStore for the provided HKWorkout UUID and returns whether the workout source is joe's workout app.
     ///
     /// - note: The default return value, if the health workout cannot be found is `false`.
     ///
@@ -264,7 +264,7 @@ enum LegacyMigrationHelper {
     ///
     /// The event that a workout cannot be found in Health can only happen in two cases:
     ///   - **The workout was deleted** - Here we can distinguish into two further cases:
-    ///     - **The workout was created in OutRun** - The assumption is false. We prevent the user from exporting this natively recorded
+    ///     - **The workout was created in joe's workout app** - The assumption is false. We prevent the user from exporting this natively recorded
     ///     workout to Health in the future. This compromise was accepted since the user decided to delete the workout in Health on their
     ///     own accord and assuming a native workout would lead to more significant problems in the other cases.
     ///     - **The workout was imported from Health** - In this case the assumption was correct. If the user attempts to import the workout

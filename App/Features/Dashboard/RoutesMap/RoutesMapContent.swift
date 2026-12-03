@@ -18,7 +18,7 @@
 
 
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// The routes of many workouts drawn on a map in the colours of their sports, with an optionally highlighted route on top.

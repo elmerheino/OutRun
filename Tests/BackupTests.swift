@@ -17,8 +17,8 @@
 //
 
 import Foundation
-@testable import OutRun
-@testable import OutRunCore
+@testable import JoesWorkoutApp
+@testable import JoesWorkoutAppCore
 import Testing
 import ZIPFoundation
 
@@ -27,7 +27,7 @@ class BackupTests {
     
     @Test("Full Backup And Full Restore")
     func checkExampleData() async throws {
-        let exampleWorkouts: [RawWorkout] = try TestUtil.readJSON(with: "ExpectationOutRunV3")
+        let exampleWorkouts: [RawWorkout] = try TestUtil.readJSON(with: "ExpectationLegacyV3")
         let (core, backupService) = try await initializeAndSetUpCoreAndBackupService()
         try await core.insert(exampleWorkouts)
         let fileManager = FileManager.default
@@ -46,23 +46,23 @@ class BackupTests {
     
     @Test("V1 Legacy Backup Restore")
     func restoreV1LegacyBackup() async throws {
-        try await restoreLegacyBackup(with: "OutRunV1", andCompareWithWorkoutsWith: "ExpectationOutRunV1")
+        try await restoreLegacyBackup(with: "LegacyV1", andCompareWithWorkoutsWith: "ExpectationLegacyV1")
     }
     
     @Test("V2 Legacy Backup Restore")
     func restoreV2LegacyBackup() async throws {
-        try await restoreLegacyBackup(with: "OutRunV2", andCompareWithWorkoutsWith: "ExpectationOutRunV2")
+        try await restoreLegacyBackup(with: "LegacyV2", andCompareWithWorkoutsWith: "ExpectationLegacyV2")
     }
     
     @Test("V3 Legacy Backup Restore")
     func restoreV3LegacyBackup() async throws {
-        try await restoreLegacyBackup(with: "OutRunV3", andCompareWithWorkoutsWith: "ExpectationOutRunV3")
+        try await restoreLegacyBackup(with: "LegacyV3", andCompareWithWorkoutsWith: "ExpectationLegacyV3")
     }
     
     @Test("Restore Zip With Mixed File Types")
     func restoreZipWithMixedFileTypes() async throws {
-        let legacyBackupURL = try TestUtil.orbupFileURL(forResource: "OutRunV3")
-        let expectedLegacyWorkouts: [RawWorkout] = try TestUtil.readJSON(with: "ExpectationOutRunV3")
+        let legacyBackupURL = try TestUtil.orbupFileURL(forResource: "LegacyV3")
+        let expectedLegacyWorkouts: [RawWorkout] = try TestUtil.readJSON(with: "ExpectationLegacyV3")
         guard let gpxWorkout = expectedLegacyWorkouts.first else { throw "No example workout available." }
         let (core, backupService) = try await initializeAndSetUpCoreAndBackupService()
         try await core.insert([gpxWorkout])
@@ -104,9 +104,9 @@ class BackupTests {
     
     // MARK: Helper
     
-    private func initializeAndSetUpCoreAndBackupService() async throws -> (OutRunCore, BackupService) {
+    private func initializeAndSetUpCoreAndBackupService() async throws -> (JoesWorkoutAppCore, BackupService) {
         let user = RawUser(name: "User", creationDate: .distantPast)
-        let core = await OutRunCore(config: .init(isStoredInMemoryOnly: true))
+        let core = await JoesWorkoutAppCore(config: .init(isStoredInMemoryOnly: true))
         await core.wait(for: .needsSetup)
         try await core.setup(for: user)
         let backupService = BackupService(core: core)

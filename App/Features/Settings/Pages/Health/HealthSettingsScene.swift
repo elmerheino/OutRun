@@ -16,12 +16,12 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct HealthSettingsScene: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(\.scenePhase) private var scenePhase
     @State private var outwardSyncDate: Date?
     @State private var inwardSyncDate: Date?

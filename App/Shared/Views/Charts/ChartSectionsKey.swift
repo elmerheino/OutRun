@@ -17,7 +17,7 @@
 //
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 /// Cheap identity of sectioned chart data, derived from the section boundaries instead of every sample.
 struct ChartSectionsKey: Equatable {

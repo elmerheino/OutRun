@@ -56,18 +56,6 @@ struct TipJarSettingsScene: View {
                 }
             }
             .productViewStyle(.compact)
-            Section {
-                SettingsOpenURLButton(ExternalURL.appStoreReview) {
-                    Text("tip_jar_leave_review")
-                }
-                SettingsOpenURLButton(ExternalURL.support) {
-                    LabeledContent("tip_jar_say_thanks", value: ExternalURL.supportAddress)
-                }
-            } header: {
-                Text("tip_jar_other_ways_header")
-            } footer: {
-                Text("tip_jar_other_ways_footer")
-            }
         }
         .safeAreaPadding(.vertical, .regular)
         .navigationTitle("tip_jar")

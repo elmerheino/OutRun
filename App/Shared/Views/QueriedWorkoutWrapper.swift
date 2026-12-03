@@ -16,14 +16,14 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftData
 import SwiftUI
 
 struct QueriedWorkoutWrapper<Content: View>: View {
     
     @Environment(\.modelContext) private var modelContext
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @State private var result: Result<RawWorkout, Error>?
     
     private let id: Workout.ID

@@ -17,7 +17,7 @@
 //
 
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// Summarises the workouts visible on the routes map with their distance per sport.

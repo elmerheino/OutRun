@@ -21,8 +21,8 @@ import Foundation
 /// The external web and mail addresses referenced throughout the app.
 enum ExternalURL {
 
-    static let supportAddress = "outrun@timfraedrich.me"
-    static let support = "mailto:" + supportAddress
-    static let repository = "https://github.com/timfraedrich/OutRun"
-    static let appStoreReview = "https://apps.apple.com/app/id1477511092?action=write-review"
+    /// The source code of this modified version, which the GPL-3.0 requires to be offered.
+    static let repository = "https://github.com/elmerheino/OutRun"
+    /// Where to report problems with this version; the original author does not support it.
+    static let support = repository + "/issues"
 }

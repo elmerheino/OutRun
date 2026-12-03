@@ -1,6 +1,7 @@
-name: Build and Test
+name: Build
 
-# Runs for pull requests and changes to dev only, to keep the use of macOS runners modest.
+# Only checks that the app compiles; tests are run locally. Runs for pull requests and changes to dev, to keep the use of macOS
+# runners modest.
 on:
   pull_request:
   push:
@@ -13,59 +14,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  build:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
       - name: Select Xcode
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
-          xcodebuild -version
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
 
       - name: Cache Swift packages
         uses: actions/cache@v4
         with:
           path: SourcePackages
-          key: spm-${{ hashFiles('OutRun.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'OutRunCore/Package.resolved') }}
+          key: spm-${{ hashFiles('JoesWorkoutApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'JoesWorkoutAppCore/Package.resolved') }}
           restore-keys: spm-
 
-      - name: Install xcbeautify
-        run: command -v xcbeautify || brew install xcbeautify
-
-      - name: Pick simulator
-        run: |
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,v in sorted(d.items(), reverse=True) if 'iOS' in r for x in v if x['name'].startswith('iPhone')))")
-          echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
-
-      # The app is signed ad hoc ("Sign to Run Locally") instead of not at all, as the database lives in the app group container, which
-      # is only available with the entitlements applied.
-      - name: Build app and run app tests
+      - name: Build
         run: |
           set -o pipefail
-          xcodebuild test \
-            -project OutRun.xcodeproj \
-            -scheme OutRun \
-            -destination "id=$SIMULATOR_ID" \
+          xcodebuild build \
+            -project JoesWorkoutApp.xcodeproj \
+            -scheme JoesWorkoutApp \
+            -destination "generic/platform=iOS Simulator" \
             -clonedSourcePackagesDirPath SourcePackages \
             -skipPackagePluginValidation \
             -skipMacroValidation \
-            CODE_SIGN_IDENTITY=- \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM= \
-            PROVISIONING_PROFILE_SPECIFIER= \
-            | xcbeautify --renderer github-actions
-
-      - name: Run OutRunCore tests
-        if: success() || failure()
-        working-directory: OutRunCore
-        run: |
-          set -o pipefail
-          xcodebuild test \
-            -scheme OutRunCore \
-            -destination "id=$SIMULATOR_ID" \
-            -clonedSourcePackagesDirPath ../SourcePackages \
-            -skipPackagePluginValidation \
-            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions

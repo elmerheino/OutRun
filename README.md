@@ -1,48 +1,35 @@
-# OutRun: my personal fork
+# joe's workout app
 
-This is my fork of the open source app OutRun, with some added features (vibe coded) that I need for my personal use. Notable additions compared to the original are multiple sports such as skiing, and a more detailed dashboard for viewing an analyzing workouts including a nice heatmap showing which routes you have taken.
-
-Also includes a script which allows you to convert wokrouts from an other famous sport tracking app into importable format for this app facilitating transition and eliminating opportunity cost for users of other apps.
-
-OutRun is an iOS app for recording and viewing your outdoor workouts. Despite the name it supports not just running, but also walking, hiking, cycling and skating.
-
-This project is fully open-source and ad-free.
-
-<a href="https://apps.apple.com/app/id1477511092">
-    <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" height="40">
-</a>
+joe's workout app is an iOS app for recording and viewing your workouts. It is a personal fork of the open-source app [OutRun](https://github.com/timfraedrich/OutRun) by Tim Fraedrich, with features added for my own use. It is not affiliated with or endorsed by the author of OutRun.
 
 ## Features
 
-OutRun has a rich feature set centered around customisation and privacy. The list of features includes:
-
 - Keep full control over your data: everything stays on your device, without accounts, ads or tracking
-- Record your outdoor workouts (Running, Walking, Hiking, Cycling and Skating)
+- Record running, walking, hiking, cycling, skating, skiing, swimming and indoor rowing, with sport-specific figures and an estimate of each workout's training impact
+- An inverted pace chart, so faster sections are shown higher
+- A dashboard with your distance per sport, a distance calendar by day, week, month and year, and a map of all your routes
+- Share a workout as an image: a square card with the route on a map, or a photo with the route drawn onto it
 - Follow an active recording on the lock screen and in the Dynamic Island with Live Activities
-- View detailed statistics, charts and maps of your routes
 - Browse your workouts in a calendar and edit them afterwards
 - Synchronise with Apple Health in both directions
-- Export and import your workouts as GPX or JSON-backups
-- Customise the recording process and units
+- Export and import your workouts as GPX or JSON backups
 
-## Contribution
+### Importing workouts from other apps
 
-OutRun is free, open source and has no ads. If you enjoy using it and would like to support it, there are lots of ways to help:
+[`Scripts/convert_fit_gpx_to_joesworkoutapp.py`](Scripts/convert_fit_gpx_to_joesworkoutapp.py) converts a folder of `.fit` and `.gpx` files, one pair per workout, into a backup archive that the app can import:
 
-1. **Share the app.** The simplest way of contributing is telling your friends and family about OutRun. A [review on the App Store](https://apps.apple.com/app/id1477511092?action=write-review) also helps others discover it.
-2. **Report issues.** If parts of the app are not working as expected, if you have feedback or just a question, you can submit an issue on the [issue page](https://github.com/timfraedrich/OutRun/issues) of this project.
-3. **Join the beta.** Beta testers receive early and sometimes unstable versions of the app and help to make sure that everyone else gets a more polished product. You can join [here](https://testflight.apple.com/join/kDqNWBAi).
-4. **Say thank you.** A short [thank-you message](mailto:outrun@timfraedrich.me) always makes my day.
-
-OutRun does not accept any other kind of contributions, such as code or translations, at the moment.
+```bash
+python3 Scripts/convert_fit_gpx_to_joesworkoutapp.py <folder with .fit/.gpx files> <output.zip>
+```
 
 ## License
 
-The source code of OutRun is published under the GNU General Public License, version 3 (GPL-3.0). The full license text can be found in [LICENSE.md](LICENSE.md).
+joe's workout app is a modified version of OutRun and, like the original, is published under the GNU General Public License, version 3 or later (GPL-3.0). The full license text can be found in [LICENSE.md](LICENSE.md).
 
 ```
-OutRun
-Copyright (C) 2026 Tim Fraedrich
+joe's workout app, a modified version of OutRun
+Copyright (C) 2026 Tim Fraedrich (original work)
+Modified in this fork since December 2026.
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -58,8 +45,10 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see https://www.gnu.org/licenses/.
 ```
 
-Third-party libraries used by OutRun are licensed under their own terms, which are listed in the acknowledgements in the app's settings.
+The copyright and license notices at the top of the source files belong to the original work and are kept as the license requires. Files may have been changed in this fork; the git history shows every change and when it was made.
+
+Third-party libraries used by the app are licensed under their own terms, which are listed in the acknowledgements in the app's settings.
 
 ### Name and branding
 
-In accordance with section 7(e) of the GPL-3.0, the name "OutRun", the OutRun logo and the app icon are **not** licensed under the GPL-3.0. You may not use them for modified or redistributed versions of the app, or in any way that suggests endorsement by, or affiliation with, the author.
+The original work states that, in accordance with section 7(e) of the GPL-3.0, the name "OutRun", the OutRun logo and the app icon are not licensed for modified or redistributed versions. This fork therefore uses its own name, a placeholder logo and a placeholder app icon, and does not suggest any endorsement by, or affiliation with, the author of OutRun.

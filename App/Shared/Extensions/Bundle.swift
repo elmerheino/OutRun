@@ -17,8 +17,8 @@
 //
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 extension Bundle {
-    static var coreModule: Bundle { .init(for: OutRunCore.self) }
+    static var coreModule: Bundle { .init(for: JoesWorkoutAppCore.self) }
 }

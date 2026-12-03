@@ -17,7 +17,7 @@
 //
 
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// Lists the distance per sport, each with the colour used for the sport in the calendar.

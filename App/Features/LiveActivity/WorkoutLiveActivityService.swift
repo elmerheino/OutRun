@@ -18,7 +18,7 @@
 
 import ActivityKit
 import OSLog
-import OutRunCore
+import JoesWorkoutAppCore
 import Perception
 
 /// Keeps a live activity in sync with the workout recorded by the ``WorkoutRecorder`` of the core.
@@ -30,11 +30,11 @@ final class WorkoutLiveActivityService {
     private static let minimumUpdateInterval: Duration = .seconds(1)
     private nonisolated static let logger = Logger(category: "WorkoutLiveActivityService")
 
-    private let core: OutRunCore
+    private let core: JoesWorkoutAppCore
     private var activityID: Activity<WorkoutAttributes>.ID?
 
     /// Starts monitoring the recorder of the provided core for as long as the app is running, independent of any UI being loaded.
-    init(core: OutRunCore) {
+    init(core: JoesWorkoutAppCore) {
         self.core = core
         Task { await monitorRecorders() }
     }

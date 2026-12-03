@@ -18,7 +18,7 @@
 
 import Charts
 import CoreLocation
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftData
 import SwiftUI
 
@@ -27,7 +27,7 @@ struct WorkoutEditScene: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var modelContext
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(UserPreferences.self) private var userPreferences
     @Query private var lastWorkout: [Workout]
     
