@@ -21,6 +21,8 @@ import TFRouting
 struct MainRoutingScope: RoutingScope {
     func decide(_ route: any RouteProtocol, in node: RouterNodeSnapshot) -> RoutingDecision {
         switch route {
+        case is MainTab:
+                .present(.selection)
         case is CalendarRoute,
             is WorkoutEditRoute,
             is SettingsRoute:

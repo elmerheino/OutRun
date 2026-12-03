@@ -34,6 +34,7 @@ struct RecordingScene: View {
     @Environment(WorkoutRecorder.self) private var recorder
     @Environment(UserPreferences.self) private var userPreferences
     @Environment(Router.self) private var router
+    @Environment(RouterNode.self) private var node
 
     @State private var keepUserCentered: Bool = true
     @State private var error: Error?
@@ -209,7 +210,8 @@ struct RecordingScene: View {
                 startAction: startAction,
                 endAction: endAction,
                 pauseAction: pauseAction,
-                resumeAction: resumeAction
+                resumeAction: resumeAction,
+                addManuallyAction: addManually
             )
             .padding(recordingButtonPadding?.rawValue ?? .zero)
         }
@@ -349,6 +351,11 @@ struct RecordingScene: View {
 #endif
         guard count > Self.reviewRequestWorkoutThreshold else { return }
         requestReview()
+    }
+    
+    /// Opens the form to enter a workout manually, pushed onto the recording scene so saving it returns here.
+    private func addManually() {
+        node.route(WorkoutEditRoute(id: nil))
     }
     
     private func pauseAction() {
