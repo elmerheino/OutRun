@@ -38,10 +38,16 @@ struct WorkoutRouteOverview: Identifiable, Sendable {
     let id: Workout.ID
     let type: WorkoutType
     let startDate: Date
+    /// The distance of the workout in metres.
+    let distance: Double
+    /// The duration of the workout without its pauses.
+    let activeDuration: TimeInterval
     /// The route thinned out to points at least a few metres apart.
     let points: [RoutePoint]
     /// The bounds of the route in map points, as minimum x, minimum y, maximum x and maximum y.
     private let bounds: (minX: Double, minY: Double, maxX: Double, maxY: Double)
+    /// The northernmost point of the route, where a callout above the route is attached.
+    let topPoint: RoutePoint
     
     var coordinates: [CLLocationCoordinate2D] { points.map(\.coordinate) }
     
@@ -49,11 +55,14 @@ struct WorkoutRouteOverview: Identifiable, Sendable {
         MKMapRect(x: bounds.minX, y: bounds.minY, width: bounds.maxX - bounds.minX, height: bounds.maxY - bounds.minY)
     }
     
-    init(id: Workout.ID, type: WorkoutType, startDate: Date, points: [RoutePoint]) {
+    init(id: Workout.ID, type: WorkoutType, startDate: Date, distance: Double, activeDuration: TimeInterval, points: [RoutePoint]) {
         self.id = id
         self.type = type
         self.startDate = startDate
+        self.distance = distance
+        self.activeDuration = activeDuration
         self.points = points
+        self.topPoint = points.max { $0.latitude < $1.latitude } ?? RoutePoint(latitude: 0, longitude: 0)
         let mapPoints = points.map(\.mapPoint)
         self.bounds = (
             minX: mapPoints.map(\.x).min() ?? 0,
@@ -136,7 +145,7 @@ final class WorkoutRouteOverviewStore {
             predicate: #Predicate<Workout> { $0.endDate != nil },
             sortBy: [SortDescriptor(\.startDate, order: .forward)]
         )
-        workoutDescriptor.propertiesToFetch = [\.id, \.rawType, \.startDate]
+        workoutDescriptor.propertiesToFetch = [\.id, \.rawType, \.startDate, \.endDate, \.distance]
         guard let workouts = try? context.fetch(workoutDescriptor) else { return [] }
         var overviews: [WorkoutRouteOverview] = []
         for workout in workouts {
@@ -150,7 +159,16 @@ final class WorkoutRouteOverviewStore {
             guard let samples = try? context.fetch(sampleDescriptor), samples.count > 1 else { continue }
             let points = thinned(samples.map { RoutePoint(latitude: $0.latitude, longitude: $0.longitude) })
             guard points.count > 1 else { continue }
-            overviews.append(.init(id: id, type: workout.type, startDate: workout.startDate, points: points))
+            let pausedDuration = workout.pauses.reduce(0) { $0 + $1.endDate.timeIntervalSince($1.startDate) }
+            let activeDuration = max((workout.endDate ?? workout.startDate).timeIntervalSince(workout.startDate) - pausedDuration, 0)
+            overviews.append(.init(
+                id: id,
+                type: workout.type,
+                startDate: workout.startDate,
+                distance: workout.distance,
+                activeDuration: activeDuration,
+                points: points
+            ))
         }
         return overviews
     }
