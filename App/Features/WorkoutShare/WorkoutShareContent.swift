@@ -102,7 +102,9 @@ struct WorkoutShareContent {
         guard let minX = xs.min(), let maxX = xs.max(), let minY = ys.min(), let maxY = ys.max() else { return ([], 1) }
         let width = max(maxX - minX, 1)
         let height = max(maxY - minY, 1)
-        let points = mapPoints.map { CGPoint(x: ($0.x - minX) / width, y: ($0.y - minY) / height) }
+        let points: [CGPoint] = mapPoints.map { (point: MKMapPoint) -> CGPoint in
+            CGPoint(x: (point.x - minX) / width, y: (point.y - minY) / height)
+        }
         return (points, CGFloat(width / height))
     }
 
@@ -119,19 +121,25 @@ struct WorkoutShareContent {
             sums[index] += speed
             counts[index] += 1
         }
-        let averages = (0..<sliceCount).compactMap { index -> (TimeInterval, Double)? in
-            guard counts[index] > 0 else { return nil }
-            return ((Double(index) + 0.5) * sliceLength, sums[index] / Double(counts[index]))
+        var averages: [(offset: TimeInterval, speed: Double)] = []
+        for index in 0..<sliceCount where counts[index] > 0 {
+            let offset: TimeInterval = (Double(index) + 0.5) * sliceLength
+            let speed: Double = sums[index] / Double(counts[index])
+            averages.append((offset, speed))
         }
         guard averages.count > 2 else { return [] }
-        let sortedSpeeds = averages.map(\.1).sorted()
-        let low = sortedSpeeds[Int(Double(sortedSpeeds.count - 1) * 0.05)]
-        let high = sortedSpeeds[Int(Double(sortedSpeeds.count - 1) * 0.95)]
-        return averages.enumerated().map { index, average in
-            let speed = min(max(average.1, low), high)
+        let sortedSpeeds: [Double] = averages.map(\.speed).sorted()
+        let lastIndex = Double(sortedSpeeds.count - 1)
+        let low: Double = sortedSpeeds[Int(lastIndex * 0.05)]
+        let high: Double = sortedSpeeds[Int(lastIndex * 0.95)]
+        var samples: [ChartSample] = []
+        for (index, average) in averages.enumerated() {
+            let speed: Double = min(max(average.speed, low), high)
             // seconds per kilometre; the unit doesn't matter as the chart has no axes
-            return ChartSample(id: index, offset: average.0, value: asPace ? -1000 / speed : speed)
+            let value: Double = asPace ? -1000 / speed : speed
+            samples.append(ChartSample(id: index, offset: average.offset, value: value))
         }
+        return samples
     }
 }
 
@@ -160,26 +168,43 @@ struct WorkoutShareChart: View {
     let color: Color
 
     var body: some View {
-        if let minimum = samples.map(\.value).min(), let maximum = samples.map(\.value).max(), maximum > minimum {
-            Chart(samples) { sample in
+        if let domains = Self.domains(of: samples) {
+            let baseline: Double = domains.y.lowerBound
+            let fill = LinearGradient(colors: [color.opacity(0.7), color.opacity(0.05)], startPoint: .top, endPoint: .bottom)
+            Chart(samples) { (sample: WorkoutShareContent.ChartSample) in
                 AreaMark(
                     x: .value("time", sample.offset),
-                    yStart: .value("baseline", minimum),
+                    yStart: .value("baseline", baseline),
                     yEnd: .value("value", sample.value)
                 )
                 .interpolationMethod(.catmullRom)
-                .foregroundStyle(.linearGradient(colors: [color.opacity(0.7), color.opacity(0.05)], startPoint: .top, endPoint: .bottom))
-                LineMark(x: .value("time", sample.offset), y: .value("value", sample.value))
-                    .interpolationMethod(.catmullRom)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(color)
+                .foregroundStyle(fill)
+                LineMark(
+                    x: .value("time", sample.offset),
+                    y: .value("value", sample.value)
+                )
+                .interpolationMethod(.catmullRom)
+                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .foregroundStyle(color)
             }
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
             .chartLegend(.hidden)
-            .chartYScale(domain: minimum - (maximum - minimum) * 0.1...maximum)
-            .chartXScale(domain: 0...(samples.last?.offset ?? 1) + (samples.first?.offset ?? 0))
+            .chartYScale(domain: domains.y)
+            .chartXScale(domain: domains.x)
         }
+    }
+    
+    /// The time and value ranges of the chart, with a little room below the lowest value; `nil` if there is nothing to show.
+    private static func domains(of samples: [WorkoutShareContent.ChartSample]) -> (x: ClosedRange<Double>, y: ClosedRange<Double>)? {
+        let values: [Double] = samples.map(\.value)
+        guard let minimum: Double = values.min(), let maximum: Double = values.max(), maximum > minimum else { return nil }
+        let padding: Double = (maximum - minimum) * 0.1
+        let firstOffset: Double = samples.first?.offset ?? 0
+        let lastOffset: Double = samples.last?.offset ?? 1
+        // the samples sit in the middle of their time slices, so the full time span reaches half a slice past the last one
+        let end: Double = max(lastOffset + firstOffset, 1)
+        return (x: 0...end, y: (minimum - padding)...maximum)
     }
 }
 
