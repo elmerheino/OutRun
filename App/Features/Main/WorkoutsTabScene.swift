@@ -58,7 +58,7 @@ struct WorkoutsTabScene: View {
         }
         .backgroundStyle(Color(.secondarySystemGroupedBackground))
         .background(Color(.systemGroupedBackground))
-        .customBottomSafeAreaBar(blackoutBackground: true, content: RecordingBar.init)
+        .recordingBubble()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: toolbarContent)
     }

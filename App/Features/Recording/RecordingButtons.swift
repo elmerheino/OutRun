@@ -26,11 +26,14 @@ struct RecordingButtons: View {
     private let endAction: () -> Void
     private let pauseAction: () -> Void
     private let resumeAction: () -> Void
+    private let addManuallyAction: (() -> Void)?
     
     var body: some View {
         HStack(spacing: .regular) {
             if isRecording {
                 pauseResumeButton
+            } else if let addManuallyAction {
+                ActionButton("recording_add_manually", systemImage: "square.and.pencil", prominent: false, maxWidth: nil, action: addManuallyAction)
             }
             startEndButton
         }
@@ -53,7 +56,8 @@ struct RecordingButtons: View {
         startAction: @escaping () -> Void,
         endAction: @escaping () -> Void,
         pauseAction: @escaping () -> Void,
-        resumeAction: @escaping () -> Void
+        resumeAction: @escaping () -> Void,
+        addManuallyAction: (() -> Void)? = nil
     ) {
         self.isRecording = isRecording
         self.isPaused = isPaused
@@ -61,6 +65,7 @@ struct RecordingButtons: View {
         self.endAction = endAction
         self.pauseAction = pauseAction
         self.resumeAction = resumeAction
+        self.addManuallyAction = addManuallyAction
     }
     
     private func startEndAction() {

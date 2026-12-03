@@ -39,7 +39,7 @@ struct DashboardScene: View {
         }
         .backgroundStyle(Color(.secondarySystemGroupedBackground))
         .background(Color(.systemGroupedBackground))
-        .customBottomSafeAreaBar(blackoutBackground: true, content: RecordingBar.init)
+        .recordingBubble()
         .navigationTitle("dashboard")
         .navigationBarTitleDisplayMode(.large)
     }
