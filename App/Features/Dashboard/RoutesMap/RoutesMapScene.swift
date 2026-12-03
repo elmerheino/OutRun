@@ -31,6 +31,8 @@ struct RoutesMapScene: View {
     /// The closest the camera may get to the ground in meters, which allows zooming in to street level. There is no maximum
     /// distance, so the map can be zoomed out to the whole globe.
     private static let minimumCameraDistance: Double = 50
+    /// The summary of the workouts in view is shown once the visible area is at most this wide in metres.
+    private static let summaryMaximumVisibleWidth: CLLocationDistance = 50_000
     
     @Environment(\.modelContext) private var modelContext
     @Environment(RouterNode.self) private var node
@@ -42,14 +44,20 @@ struct RoutesMapScene: View {
     @State private var mapWidth: CGFloat = 0
     /// The number of map points per point on screen at the end of the last camera change.
     @State private var mapPointsPerPoint: Double?
+    /// The visible area and its width in metres at the end of the last camera change.
+    @State private var visibleArea: (rect: MKMapRect, width: CLLocationDistance)?
+    @State private var isSummaryExpanded = false
+    /// The workout currently browsed to in the summary card.
+    @State private var scrubbedID: WorkoutRouteOverview.ID?
     
     private let store = WorkoutRouteOverviewStore.shared
     
     var body: some View {
         let currentLayout = layout
+        let visibleWorkouts = workoutsInView(of: currentLayout)
         MapReader { proxy in
             Map(position: $position, bounds: MapCameraBounds(minimumDistance: Self.minimumCameraDistance)) {
-                RoutesMapContent(overviews: currentLayout.routes, selectedID: selectedWorkout?.id)
+                RoutesMapContent(overviews: currentLayout.routes, selectedID: highlightedID)
                 ForEach(currentLayout.clusters) { cluster in
                     Annotation("", coordinate: cluster.coordinate, anchor: .center) {
                         Button {
@@ -58,6 +66,12 @@ struct RoutesMapScene: View {
                             RouteClusterBubble(count: cluster.count, color: cluster.type.color)
                         }
                         .buttonStyle(.plain)
+                    }
+                    .annotationTitles(.hidden)
+                }
+                if let scrubbed = visibleWorkouts.first(where: { $0.id == scrubbedID }) {
+                    Annotation("", coordinate: scrubbed.topPoint.coordinate, anchor: .bottom) {
+                        WorkoutRouteCallout(workout: scrubbed)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -77,6 +91,7 @@ struct RoutesMapScene: View {
             .onMapCameraChange(frequency: .onEnd) { context in
                 guard mapWidth > 0 else { return }
                 mapPointsPerPoint = context.rect.width / mapWidth
+                visibleArea = (context.rect, context.rect.width / MKMapPointsPerMeterAtLatitude(context.region.center.latitude))
             }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.width } action: { mapWidth = $0 }
@@ -86,9 +101,21 @@ struct RoutesMapScene: View {
             }
         }
         .overlay(alignment: .bottom) {
-            selectedWorkoutCard
+            if selectedWorkout != nil {
+                selectedWorkoutCard
+            } else if !visibleWorkouts.isEmpty {
+                RoutesMapSummaryCard(
+                    workouts: visibleWorkouts,
+                    isExpanded: $isSummaryExpanded,
+                    scrubbedID: $scrubbedID,
+                    select: { select($0) }
+                )
+                .padding(.regular)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         .animation(.default, value: selectedWorkout?.id)
+        .animation(.default, value: visibleWorkouts.isEmpty)
         .navigationTitle("routes_map_title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
@@ -125,9 +152,22 @@ struct RoutesMapScene: View {
     
     // MARK: Clusters
     
+    /// The workout whose route is highlighted: the one browsed to in the summary, otherwise the selected one.
+    private var highlightedID: WorkoutRouteOverview.ID? {
+        scrubbedID ?? selectedWorkout?.id
+    }
+    
     /// The routes to draw and the bubbles for routes too small to see at the current zoom level.
     private var layout: RoutesMapLayout {
-        RoutesMapLayout(overviews: store.overviews, mapPointsPerPoint: mapPointsPerPoint, keeping: selectedWorkout?.id)
+        RoutesMapLayout(overviews: store.overviews, mapPointsPerPoint: mapPointsPerPoint, keeping: highlightedID)
+    }
+    
+    /// The workouts whose routes are drawn in the visible area, oldest first, once the map is zoomed in far enough.
+    private func workoutsInView(of layout: RoutesMapLayout) -> [WorkoutRouteOverview] {
+        guard let visibleArea, visibleArea.width <= Self.summaryMaximumVisibleWidth else { return [] }
+        return layout.routes
+            .filter { $0.boundingRect.intersects(visibleArea.rect) }
+            .sorted { $0.startDate < $1.startDate }
     }
     
     /// Zooms the map so the routes in the cluster become visible.
@@ -161,6 +201,13 @@ struct RoutesMapScene: View {
             selectedWorkout = nil
             return
         }
+        select(id)
+    }
+    
+    /// Selects the workout, which highlights its route and shows its card.
+    private func select(_ id: Workout.ID) {
+        scrubbedID = nil
+        isSummaryExpanded = false
         var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         selectedWorkout = try? modelContext.fetch(descriptor).first
