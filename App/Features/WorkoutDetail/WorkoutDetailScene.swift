@@ -45,6 +45,7 @@ struct WorkoutDetailScene: View {
     @State private var backupTypeToShare: BackupType?
     @State private var exportProcess: BackupProcess?
     @State private var syncOptions: [WorkoutSyncOption] = []
+    @State private var shareImageMode: WorkoutShareScene.Mode?
     private let workout: any WorkoutProtocol
     private let addCloseButton: Bool
     private let chartHeight: CGFloat = 125
@@ -124,6 +125,9 @@ struct WorkoutDetailScene: View {
         .compatibleScrollEffectHidden(for: .top)
         .backupExport([workout.id], of: $backupTypeToShare, process: $exportProcess)
         .backupProcessSheet(for: $exportProcess)
+        .sheet(item: $shareImageMode) { mode in
+            WorkoutShareScene(workout: workout, mode: mode)
+        }
         .task(id: syncOptionsSignature) {
             await loadSyncOptions()
         }
@@ -463,9 +467,19 @@ struct WorkoutDetailScene: View {
     private func toolbarContent() -> some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             Menu("share", systemImage: "square.and.arrow.up") {
-                ForEach(BackupType.exportableCases) { type in 
-                    Button("\(Text(type.titleKey)) (.\(type.fileExtension))") {
-                        backupTypeToShare = type
+                Section("share_image_section") {
+                    Button("share_image_menu_map", systemImage: "map") {
+                        shareImageMode = .map
+                    }
+                    Button("share_image_menu_photo", systemImage: "camera") {
+                        shareImageMode = .photo
+                    }
+                }
+                Section("share_file_section") {
+                    ForEach(BackupType.exportableCases) { type in
+                        Button("\(Text(type.titleKey)) (.\(type.fileExtension))") {
+                            backupTypeToShare = type
+                        }
                     }
                 }
             }
