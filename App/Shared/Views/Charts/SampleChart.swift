@@ -163,9 +163,11 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
                         AxisMarks(values: yAxisValues) { value in
                             AxisGridLine()
                             AxisTick()
+                            // custom axis values are only used for paces, which are plotted negated
                             if let plottedValue = value.as(Value.self) {
+                                let seconds = -Double(plottedValue)
                                 AxisValueLabel {
-                                    Text(verbatim: axisLabel(for: plottedValue))
+                                    Text(verbatim: Self.formattedDuration(seconds))
                                 }
                             }
                         }
@@ -364,17 +366,7 @@ struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {
         }
     }
     
-    /// Formats a plotted value for the labels of the value axis.
-    private func axisLabel(for plottedValue: Value) -> String {
-        switch valueAxis {
-        case .standard:
-            valueFormatter.numberFormatter.string(from: NSNumber(value: Double(plottedValue))) ?? ""
-        case .pace:
-            Self.formattedDuration(Double(-plottedValue))
-        }
-    }
-    
-    private static func formattedDuration(_ seconds: Double) -> String {
+    private nonisolated static func formattedDuration(_ seconds: Double) -> String {
         guard seconds.isFinite, seconds >= 0 else { return "--" }
         let totalSeconds = Int(seconds.rounded())
         let remainingSeconds = totalSeconds % 60
