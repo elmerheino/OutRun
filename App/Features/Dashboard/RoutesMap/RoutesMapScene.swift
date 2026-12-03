@@ -28,6 +28,9 @@ struct RoutesMapScene: View {
     
     /// The distance in points around a tap within which a route is selected.
     private static let tapTolerance: CGFloat = 24
+    /// The closest the camera may get to the ground in meters, which allows zooming in to street level. There is no maximum
+    /// distance, so the map can be zoomed out to the whole globe.
+    private static let minimumCameraDistance: Double = 50
     
     @Environment(\.modelContext) private var modelContext
     @Environment(RouterNode.self) private var node
@@ -36,23 +39,47 @@ struct RoutesMapScene: View {
     @State private var position: MapCameraPosition = .automatic
     @State private var didPositionCamera = false
     @State private var selectedWorkout: Workout?
+    @State private var mapWidth: CGFloat = 0
+    /// The number of map points per point on screen at the end of the last camera change.
+    @State private var mapPointsPerPoint: Double?
     
     private let store = WorkoutRouteOverviewStore.shared
     
     var body: some View {
+        let currentLayout = layout
         MapReader { proxy in
-            Map(position: $position) {
-                RoutesMapContent(overviews: store.overviews, selectedID: selectedWorkout?.id)
+            Map(position: $position, bounds: MapCameraBounds(minimumDistance: Self.minimumCameraDistance)) {
+                RoutesMapContent(overviews: currentLayout.routes, selectedID: selectedWorkout?.id)
+                ForEach(currentLayout.clusters) { cluster in
+                    Annotation("", coordinate: cluster.coordinate, anchor: .center) {
+                        Button {
+                            zoom(to: cluster)
+                        } label: {
+                            RouteClusterBubble(count: cluster.count, color: cluster.type.color)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .annotationTitles(.hidden)
+                }
+                UserAnnotation()
             }
-            .mapStyle(.standard(pointsOfInterest: .excludingAll))
+            // Realistic elevation turns the map into a 3D globe when zoomed out far enough.
+            .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
             .mapControls {
+                MapUserLocationButton()
                 MapCompass()
+                MapPitchToggle()
                 MapScaleView()
             }
             .onTapGesture { location in
                 selectRoute(at: location, with: proxy)
             }
+            .onMapCameraChange(frequency: .onEnd) { context in
+                guard mapWidth > 0 else { return }
+                mapPointsPerPoint = context.rect.width / mapWidth
+            }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.width } action: { mapWidth = $0 }
         .overlay {
             if store.isLoading, store.overviews.isEmpty {
                 ProgressView()
@@ -96,6 +123,21 @@ struct RoutesMapScene: View {
         _workouts = Query(descriptor)
     }
     
+    // MARK: Clusters
+    
+    /// The routes to draw and the bubbles for routes too small to see at the current zoom level.
+    private var layout: RoutesMapLayout {
+        RoutesMapLayout(overviews: store.overviews, mapPointsPerPoint: mapPointsPerPoint, keeping: selectedWorkout?.id)
+    }
+    
+    /// Zooms the map so the routes in the cluster become visible.
+    private func zoom(to cluster: RouteCluster) {
+        let padding = max(cluster.rect.width, cluster.rect.height) * 0.2
+        withAnimation {
+            position = .rect(cluster.rect.insetBy(dx: -padding, dy: -padding))
+        }
+    }
+    
     // MARK: Selection
     
     /// Selects the route closest to the tapped location if it lies within ``tapTolerance``, otherwise clears the selection.
@@ -106,7 +148,7 @@ struct RoutesMapScene: View {
         let tapPoint = MKMapPoint(coordinate)
         let tolerance = tapPoint.distance(to: MKMapPoint(toleranceCoordinate)) * MKMapPointsPerMeterAtLatitude(coordinate.latitude)
         var closest: (id: Workout.ID, distance: Double)?
-        for overview in store.overviews {
+        for overview in layout.routes {
             guard overview.boundingRect.insetBy(dx: -tolerance, dy: -tolerance).contains(tapPoint) else { continue }
             for (start, end) in zip(overview.points, overview.points.dropFirst()) {
                 let distance = Self.distance(from: tapPoint, toSegmentFrom: start.mapPoint, to: end.mapPoint)
