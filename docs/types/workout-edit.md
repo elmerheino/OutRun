@@ -1,0 +1,103 @@
+# Workout editing
+
+Editing a workout and adding one manually.
+
+[← All areas](README.md)
+
+```mermaid
+classDiagram
+    direction LR
+    class QueriedWorkoutEditScene["QueriedWorkoutEditScene"] {
+        <<struct>>
+        id: Workout.ID
+        addCloseButton: Bool
+    }
+    class WorkoutEditRoute["WorkoutEditRoute"] {
+        <<struct>>
+        id: Workout.ID?
+    }
+    class WorkoutEditScene["WorkoutEditScene"] {
+        <<struct>>
+        dismiss
+        modelContext
+        userPreferences: UserPreferences
+        selectedChartType: WorkoutChartMetric
+        zoomLevel: ChartZoomLevel
+        expandedPauseIds: Set~UUID~
+        confirmRouteTruncation: Bool
+        error: Error?
+        sectionedRoute: CategorizedArray~Bool, any WorkoutRouteDataSampleProtocol~?
+        sectionedHeartRates: CategorizedArray~Bool, any WorkoutHeartRateDataSampleProtocol~?
+        name: String
+        type: WorkoutType?
+        isRace: Bool
+        startDate: Date
+        … 30 more
+    }
+    class WorkoutEditScene_EditablePause["WorkoutEditScene.EditablePause"] {
+        <<struct>>
+        id
+        startDate: Date
+        endDate: Date
+        userInitiated: Bool
+        duration: TimeInterval
+    }
+    class WorkoutEditScene_PoolLength["WorkoutEditScene.PoolLength"] {
+        <<enum>>
+        id: Double
+        measurement: Measurement~UnitLength~
+        case twentyFiveMetres
+        case fiftyMetres
+        case thirtyThreeMetres
+        case twentyFiveYards
+    }
+    class RouteCluster_ID["RouteCluster.ID"] {
+        <<Dashboard>>
+    }
+    class UserPreferences["UserPreferences"] {
+        <<Core: preferences>>
+    }
+    class WorkoutChartMetric["WorkoutChartMetric"] {
+        <<Shared views>>
+    }
+    class ChartZoomLevel["ChartZoomLevel"] {
+        <<Shared views>>
+    }
+    class WorkoutRouteDataSampleProtocol["WorkoutRouteDataSampleProtocol"] {
+        <<Core: model>>
+    }
+    class WorkoutHeartRateDataSampleProtocol["WorkoutHeartRateDataSampleProtocol"] {
+        <<Core: model>>
+    }
+    class WorkoutType["WorkoutType"] {
+        <<Core: model>>
+    }
+    class WorkoutProtocol["WorkoutProtocol"] {
+        <<Core: model>>
+    }
+    class WorkoutPauseProtocol["WorkoutPauseProtocol"] {
+        <<Core: model>>
+    }
+    QueriedWorkoutEditScene --> RouteCluster_ID : id
+    WorkoutEditRoute --> RouteCluster_ID : id
+    WorkoutEditScene --> UserPreferences : userPreferences
+    WorkoutEditScene --> WorkoutChartMetric : selectedChartType
+    WorkoutEditScene --> ChartZoomLevel : zoomLevel
+    WorkoutEditScene --> WorkoutRouteDataSampleProtocol : sectionedRoute
+    WorkoutEditScene --> WorkoutHeartRateDataSampleProtocol : sectionedHeartRates
+    WorkoutEditScene --> WorkoutType : type
+    WorkoutEditScene --> WorkoutEditScene_PoolLength : poolLength
+    WorkoutEditScene --> WorkoutEditScene_EditablePause : editablePauses
+    WorkoutEditScene --> WorkoutProtocol : workout
+    WorkoutEditScene_EditablePause ..|> WorkoutPauseProtocol
+    WorkoutEditScene *-- WorkoutEditScene_EditablePause
+    WorkoutEditScene *-- WorkoutEditScene_PoolLength
+```
+
+| Type | Kind | Conforms to | Description |
+| --- | --- | --- | --- |
+| [`QueriedWorkoutEditScene`](../../App/Features/WorkoutEdit/QueriedWorkoutEditScene.swift) | struct | View | – |
+| [`WorkoutEditRoute`](../../App/Features/WorkoutEdit/WorkoutEditRoute.swift) | struct | RouteProtocol | – |
+| [`WorkoutEditScene`](../../App/Features/WorkoutEdit/WorkoutEditScene.swift) | struct | View | – |
+| [`WorkoutEditScene.EditablePause`](../../App/Features/WorkoutEdit/WorkoutEditScene.swift) | struct | Identifiable, WorkoutPauseProtocol | – |
+| [`WorkoutEditScene.PoolLength`](../../App/Features/WorkoutEdit/WorkoutEditScene.swift) | enum | Double, CaseIterable, Identifiable | – |

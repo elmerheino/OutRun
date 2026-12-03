@@ -22,6 +22,10 @@ joe's workout app is an iOS app for recording and viewing your workouts. It is a
 python3 Scripts/convert_fit_gpx_to_joesworkoutapp.py <folder with .fit/.gpx files> <output.zip>
 ```
 
+## Documentation
+
+The [docs](docs/README.md) folder has diagrams of the [views and navigation](docs/views.md) and of [every type in the code](docs/types/README.md), which GitHub shows directly.
+
 ## License
 
 joe's workout app is a modified version of OutRun and, like the original, is published under the GNU General Public License, version 3 or later (GPL-3.0). The full license text can be found in [LICENSE.md](LICENSE.md).
