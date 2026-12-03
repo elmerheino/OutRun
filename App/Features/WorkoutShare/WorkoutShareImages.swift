@@ -36,8 +36,8 @@ struct WorkoutMapShareCard: View {
     var body: some View {
         ZStack {
             background
-            LinearGradient(colors: [.black.opacity(0.65), .clear], startPoint: .top, endPoint: .init(x: 0.5, y: 0.28))
-            LinearGradient(colors: [.clear, .black.opacity(0.55), .black.opacity(0.9)], startPoint: .init(x: 0.5, y: 0.5), endPoint: .bottom)
+            LinearGradient(colors: [.black.opacity(0.65), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.28))
+            LinearGradient(colors: [.clear, .black.opacity(0.55), .black.opacity(0.9)], startPoint: UnitPoint(x: 0.5, y: 0.5), endPoint: .bottom)
             WorkoutShareChart(samples: content.chartSamples, color: content.type.color)
                 .frame(height: 72)
                 .opacity(0.4)
@@ -106,8 +106,9 @@ struct WorkoutPhotoShareImage: View {
 
     /// The height matching the photo's proportions, limited to between square and 9:16.
     static func height(for photo: UIImage) -> CGFloat {
-        let aspectRatio = photo.size.height / max(photo.size.width, 1)
-        return width * min(max(aspectRatio, 1), 16 / 9)
+        let aspectRatio: CGFloat = photo.size.height / max(photo.size.width, 1)
+        let maximumAspectRatio: CGFloat = 16.0 / 9.0
+        return width * min(max(aspectRatio, 1), maximumAspectRatio)
     }
 
     var body: some View {
@@ -118,8 +119,8 @@ struct WorkoutPhotoShareImage: View {
                 .scaledToFill()
                 .frame(width: Self.width, height: height)
                 .clipped()
-            LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .init(x: 0.5, y: 0.2))
-            LinearGradient(colors: [.clear, .black.opacity(0.35), .black.opacity(0.75)], startPoint: .init(x: 0.5, y: 0.35), endPoint: .bottom)
+            LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.2))
+            LinearGradient(colors: [.clear, .black.opacity(0.35), .black.opacity(0.75)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom)
             VStack(spacing: 18) {
                 HStack(alignment: .top) {
                     WorkoutShareTitle(content: content)
@@ -179,8 +180,8 @@ extension UIImage {
 
     /// The image redrawn upright and no larger than `maxDimension` pixels on its longer side.
     func preparedForSharing(maxDimension: CGFloat = 1800) -> UIImage {
-        let longerSide = max(size.width, size.height)
-        let factor = min(1, maxDimension / max(longerSide, 1))
+        let longerSide: CGFloat = max(size.width, size.height)
+        let factor: CGFloat = min(1, maxDimension / max(longerSide, 1))
         let targetSize = CGSize(width: (size.width * factor).rounded(), height: (size.height * factor).rounded())
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
