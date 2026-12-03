@@ -17,8 +17,8 @@
 //
 
 import Foundation
-@testable import OutRun
-@testable import OutRunCore
+@testable import JoesWorkoutApp
+@testable import JoesWorkoutAppCore
 import Testing
 import Combine
 import Perception
@@ -31,8 +31,8 @@ class LegacyMigrationTests {
     @Test("Migrate From Legacy Database V1")
     func migrateFromLegacyV1() async throws {
         try await performLegacyMigration(
-            legacyBackupName: "OutRunV1",
-            expectedWorkoutsName: "ExpectationOutRunV1"
+            legacyBackupName: "LegacyV1",
+            expectedWorkoutsName: "ExpectationLegacyV1"
         ) { (database: LegacyDatabase<LegacyDataModelV1>, legacyWorkouts: [LegacyRawDataModelV1.Workout]) in
             try await database.insert(legacyWorkouts)
         }
@@ -41,8 +41,8 @@ class LegacyMigrationTests {
     @Test("Migrate From Legacy Database V2")
     func migrateFromLegacyV2() async throws {
         try await performLegacyMigration(
-            legacyBackupName: "OutRunV2",
-            expectedWorkoutsName: "ExpectationOutRunV2"
+            legacyBackupName: "LegacyV2",
+            expectedWorkoutsName: "ExpectationLegacyV2"
         ) { (database: LegacyDatabase<LegacyDataModelV2>, legacyWorkouts: [LegacyRawDataModelV2.Workout]) in
             try await database.insert(legacyWorkouts)
         }
@@ -51,8 +51,8 @@ class LegacyMigrationTests {
     @Test("Migrate From Legacy Database V3")
     func migrateFromLegacyV3() async throws {
         try await performLegacyMigration(
-            legacyBackupName: "OutRunV3",
-            expectedWorkoutsName: "ExpectationOutRunV3"
+            legacyBackupName: "LegacyV3",
+            expectedWorkoutsName: "ExpectationLegacyV3"
         ) { (database: LegacyDatabase<LegacyDataModelV3>, legacyWorkouts: [LegacyRawDataModelV3.Workout]) in
             try await database.insert(legacyWorkouts)
         }
@@ -75,7 +75,7 @@ class LegacyMigrationTests {
     func setupRejectsWhitespaceOnlyName(name: String) async throws {
         let core = try await makeCore()
         let user = RawUser(name: name, birthday: nil, weight: nil, sex: nil, preferences: [:], creationDate: .now)
-        await #expect(throws: OutRunCoreError.invalidNameProvided) {
+        await #expect(throws: JoesWorkoutAppCoreError.invalidNameProvided) {
             try await core.setup(for: user)
         }
     }
@@ -114,7 +114,7 @@ class LegacyMigrationTests {
         let (userDefaults, suiteName) = try makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
         let storageFileName = "UnreadableWorkoutMigration"
-        let legacyBackup: LegacyBackup<LegacyRawDataModelV3.Workout> = try TestUtil.readORBUP(with: "OutRunV3")
+        let legacyBackup: LegacyBackup<LegacyRawDataModelV3.Workout> = try TestUtil.readORBUP(with: "LegacyV3")
         try #require(legacyBackup.workoutData.count > 1)
         let unreadableWorkoutID = try #require(legacyBackup.workoutData.compactMap(\.uuid).first)
         try await prepareLegacyV3Storage(named: storageFileName)
@@ -201,8 +201,8 @@ class LegacyMigrationTests {
         return (userDefaults, suiteName)
     }
 
-    private func makeCore() async throws -> OutRunCore {
-        let core = await OutRunCore(config: .init(isStoredInMemoryOnly: true, recordableDataTypes: [.location]))
+    private func makeCore() async throws -> JoesWorkoutAppCore {
+        let core = await JoesWorkoutAppCore(config: .init(isStoredInMemoryOnly: true, recordableDataTypes: [.location]))
         let statusSequence = await MainActor.run { Perceptions { core.status } }.buffer(policy: .unbounded)
         for await status in statusSequence where status != .initializing { break }
         #expect(await core.status == .needsSetup)
@@ -210,13 +210,13 @@ class LegacyMigrationTests {
     }
 
     private func prepareLegacyV3Storage(named storageFileName: String) async throws {
-        let legacyBackup: LegacyBackup<LegacyRawDataModelV3.Workout> = try TestUtil.readORBUP(with: "OutRunV3")
+        let legacyBackup: LegacyBackup<LegacyRawDataModelV3.Workout> = try TestUtil.readORBUP(with: "LegacyV3")
         let manager: LegacyDatabase<LegacyDataModelV3> = try await prepareLegacyDataManager(legacyStorageFileName: storageFileName)
         try await manager.insert(legacyBackup.workoutData)
         await manager.close()
     }
 
-    private func migrateLegacyV3Storage(named storageFileName: String, userDefaults: UserDefaults) async throws -> OutRunCore {
+    private func migrateLegacyV3Storage(named storageFileName: String, userDefaults: UserDefaults) async throws -> JoesWorkoutAppCore {
         try await prepareLegacyV3Storage(named: storageFileName)
         let core = try await makeCore()
         try await runMigration(for: storageFileName, core: core, userDefaults: userDefaults)
@@ -225,7 +225,7 @@ class LegacyMigrationTests {
 
     private func runMigration(
         for storageFileName: String,
-        core: OutRunCore,
+        core: JoesWorkoutAppCore,
         userDefaults: UserDefaults,
         extractWorkout: @escaping LegacyMigrationHelper.WorkoutExtraction = { $0.extractWorkout(with: $1) }
     ) async throws {
@@ -251,7 +251,7 @@ class LegacyMigrationTests {
     }
     
     private func migrateAndCheckResults(for legacyStorageFileName: String, and expectedResults: [RawWorkout]) async throws {
-        let core = await OutRunCore(config: .init(isStoredInMemoryOnly: true, recordableDataTypes: [.location]))
+        let core = await JoesWorkoutAppCore(config: .init(isStoredInMemoryOnly: true, recordableDataTypes: [.location]))
         let statusSequence = await MainActor.run { Perceptions { core.status } }.buffer(policy: .unbounded)
         for await status in statusSequence where status != .initializing { break }
         #expect(await core.status == .needsSetup)

@@ -16,7 +16,7 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 import WidgetKit
 
@@ -30,7 +30,7 @@ struct WorkoutLiveActivitySmallContent: View {
     var body: some View {
         VStack {
             HStack {
-                Image(.oLogo)
+                Image(.appLogo)
                     .resizable()
                     .scaledToFit()
                     .frame(height: iconHeight)

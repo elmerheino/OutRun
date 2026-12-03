@@ -17,7 +17,7 @@
 //
 
 
-import OutRunCore
+import JoesWorkoutAppCore
 import PhotosUI
 import SwiftUI
 

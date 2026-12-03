@@ -21,7 +21,7 @@ import SwiftData
 import Cache
 import Foundation
 import GPXKit
-import OutRunCore
+import JoesWorkoutAppCore
 import ZIPFoundation
 
 @Observable
@@ -31,9 +31,9 @@ class BackupService {
     typealias JobResult<ReturnType> = (task: Task<ReturnType, Error>, progressStream: ProgressStream)
     private typealias WorkoutStream = AsyncThrowingStream<RawWorkout, Error>
     
-    private let core: OutRunCore
+    private let core: JoesWorkoutAppCore
     
-    init(core: OutRunCore) {
+    init(core: JoesWorkoutAppCore) {
         self.core = core
     }
     
@@ -90,7 +90,7 @@ class BackupService {
         case .model:
             return try encoder.encode(workout)
         case .gpx:
-            let xml = GPXExporter(track: GPXTrack(from: workout), creatorName: "OutRun").xmlString
+            let xml = GPXExporter(track: GPXTrack(from: workout), creatorName: "joe's workout app").xmlString
             guard let data = xml.data(using: .utf8) else { throw BackupServiceError.couldNotEncodeData }
             return data
         case .legacy:
@@ -128,7 +128,7 @@ class BackupService {
                 
                 let archive: Archive?
                 if type.useZipCompression, workoutIds?.count != 1 {
-                    let archiveName = "outrun_" + type.rawValue + "_" + BackupService.timestampFormatter.string(from: timestamp) + ".zip"
+                    let archiveName = "joesworkoutapp_" + type.rawValue + "_" + BackupService.timestampFormatter.string(from: timestamp) + ".zip"
                     archive = try Archive(url: url.appending(component: archiveName), accessMode: .create, pathEncoding: .utf8)
                 } else {
                     archive = .none
@@ -331,7 +331,7 @@ class BackupService {
     /// - throws: Throws if upserting fails as a whole, but not if a single item cannot be read or a single workout cannot be upserted.
     private static nonisolated func restore<Payload: Sendable>(
         _ itemCount: Int,
-        into core: OutRunCore,
+        into core: JoesWorkoutAppCore,
         reportingProgressTo continuation: ProgressStream.Continuation,
         load: (Int) throws -> Payload,
         decode: @escaping @Sendable (Payload) throws -> [RawWorkout]
@@ -407,14 +407,14 @@ class BackupService {
         
         private static let size = 25
         
-        private let core: OutRunCore
+        private let core: JoesWorkoutAppCore
         private let itemCount: Int
         private let continuation: ProgressStream.Continuation
         private(set) var result = RestoreBackupResult()
         private var pendingWorkouts: [RawWorkout] = []
         private var addedItemCount = 0
         
-        init(core: OutRunCore, itemCount: Int, continuation: ProgressStream.Continuation) {
+        init(core: JoesWorkoutAppCore, itemCount: Int, continuation: ProgressStream.Continuation) {
             self.core = core
             self.itemCount = itemCount
             self.continuation = continuation
@@ -437,7 +437,7 @@ class BackupService {
                 for upsertResult in try await core.upsert(workouts) {
                     switch upsertResult {
                     case .success: result.upserted += 1
-                    case .failure(OutRunCoreError.newerWorkoutVersionExists): result.skipped += 1
+                    case .failure(JoesWorkoutAppCoreError.newerWorkoutVersionExists): result.skipped += 1
                     case .failure: result.failed += 1
                     }
                 }

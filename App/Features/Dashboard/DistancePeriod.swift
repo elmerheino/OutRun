@@ -18,7 +18,7 @@
 
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// The length of the periods the distance calendar shows.

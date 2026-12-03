@@ -21,9 +21,9 @@ import Foundation
 /// The consumable In-App Purchase products offered in the tip jar, ordered by price.
 enum TipProduct: String, CaseIterable, Identifiable {
     
-    case small = "fi.elmerheino.OutRun.iap.tip.small"
-    case medium = "fi.elmerheino.OutRun.iap.tip.medium"
-    case large = "fi.elmerheino.OutRun.iap.tip.large"
+    case small = "fi.elmerheino.joesworkoutapp.iap.tip.small"
+    case medium = "fi.elmerheino.joesworkoutapp.iap.tip.medium"
+    case large = "fi.elmerheino.joesworkoutapp.iap.tip.large"
 
     var id: String { rawValue }
     

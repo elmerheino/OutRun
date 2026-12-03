@@ -17,7 +17,7 @@
 //
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 #if !RELEASE
 extension UserPreferences {

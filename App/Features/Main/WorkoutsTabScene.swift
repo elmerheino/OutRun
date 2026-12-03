@@ -16,14 +16,14 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftData
 import SwiftUI
 import TFRouting
 
 struct WorkoutsTabScene: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(UserPreferences.self) private var userPreferences
     @Environment(Router.self) private var router
     @Environment(\.self) private var environment
@@ -41,11 +41,6 @@ struct WorkoutsTabScene: View {
                     if finishedWorkouts.isEmpty {
                         emptyWorkoutsView.frame(maxHeight: .infinity)
                     } else {
-#if !RELEASE
-                        if userPreferences.donationPromptDue {
-                            donationPromptCard
-                        }
-#endif
                         workoutCards
                         if finishedWorkouts.count > 3 {
                             calendarLink

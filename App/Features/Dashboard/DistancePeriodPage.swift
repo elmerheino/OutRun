@@ -17,7 +17,7 @@
 //
 
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// One page of the distance calendar: a calendar of the period with the workouts marked, followed by the distance covered per sport.

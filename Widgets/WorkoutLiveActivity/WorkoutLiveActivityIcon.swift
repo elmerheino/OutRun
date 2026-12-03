@@ -20,7 +20,7 @@ import SwiftUI
 
 struct WorkoutLiveActivityIcon: View {
     var body: some View {
-        Image(.oLogo)
+        Image(.appLogo)
             .resizable()
             .scaledToFit()
     }

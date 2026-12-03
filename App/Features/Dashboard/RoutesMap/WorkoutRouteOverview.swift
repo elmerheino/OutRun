@@ -18,7 +18,7 @@
 
 
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftData
 import SwiftUI
 

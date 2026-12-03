@@ -48,10 +48,10 @@
               }
             }
           ],
-          "image-name" : "O.svg",
-          "name" : "O",
+          "image-name" : "glyph.svg",
+          "name" : "glyph",
           "position" : {
-            "scale" : 2.5,
+            "scale" : 3.2,
             "translation-in-points" : [
               0,
               0

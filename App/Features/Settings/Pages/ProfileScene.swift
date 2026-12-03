@@ -16,12 +16,12 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct ProfileScene: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(UserPreferences.self) private var userPreferences
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale

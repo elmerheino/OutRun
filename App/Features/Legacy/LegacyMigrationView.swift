@@ -16,12 +16,12 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct LegacyMigrationView: View {
 
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(\.locale) private var locale
     @Namespace private var namespace
     @State private var page: Page? = .update
@@ -109,7 +109,7 @@ struct LegacyMigrationView: View {
         case .update:
             ScrollView {
                 SetupPageHeader(title: "legacy_migration_update_title", message: "legacy_migration_update_message") {
-                    Image(.oLogo)
+                    Image(.appLogo)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 120)

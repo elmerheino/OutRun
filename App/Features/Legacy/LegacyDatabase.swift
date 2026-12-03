@@ -100,7 +100,7 @@ class LegacyDatabase<DataModel: LegacyDataModel> {
     }
 }
 
-// MARK: - OutRunV1 Object Insertion
+// MARK: - LegacyV1 Object Insertion
 
 extension LegacyDatabase where DataModel == LegacyDataModelV1 {
     
@@ -135,7 +135,7 @@ extension LegacyDatabase where DataModel == LegacyDataModelV1 {
     }
 }
 
-// MARK: - OutRunV2 Object Insertion
+// MARK: - LegacyV2 Object Insertion
 
 extension LegacyDatabase where DataModel == LegacyDataModelV2 {
     
@@ -175,7 +175,7 @@ extension LegacyDatabase where DataModel == LegacyDataModelV2 {
     }
 }
 
-// MARK: - OutRunV3 Object Insertion
+// MARK: - LegacyV3 Object Insertion
 
 extension LegacyDatabase where DataModel == LegacyDataModelV3 {
     

@@ -17,7 +17,7 @@
 //
 
 import CoreLocation
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct LatestWorkoutCardStyle: WorkoutCardStyle {

@@ -18,13 +18,13 @@
 
 import Foundation
 import OSLog
-import OutRunCore
+import JoesWorkoutAppCore
 import UniformTypeIdentifiers
 
-/// Reads the log entries the app and ``OutRunCore`` wrote since the app was launched and formats them as CSV.
+/// Reads the log entries the app and ``JoesWorkoutAppCore`` wrote since the app was launched and formats them as CSV.
 enum LogExporter {
 
-    private static let subsystems = [OutRun.identifier, OutRunCore.moduleIdentifier]
+    private static let subsystems = [JoesWorkoutApp.identifier, JoesWorkoutAppCore.moduleIdentifier]
     private static let header = ["date", "level", "subsystem", "category", "message"]
 
     /// - note: The system only grants an app access to the entries of its current process, so entries of earlier launches are not included.

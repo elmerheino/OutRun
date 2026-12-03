@@ -18,7 +18,7 @@
 
 import ActivityKit
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 public struct WorkoutAttributes: ActivityAttributes {
 

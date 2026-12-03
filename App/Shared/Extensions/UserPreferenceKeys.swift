@@ -16,11 +16,11 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 
 extension UserPreferenceKeys {
 
     static func preferenceKey(for name: String) -> String {
-        OutRun.identifier + "." + name
+        JoesWorkoutApp.identifier + "." + name
     }
 }

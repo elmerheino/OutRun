@@ -1,0 +1,161 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+
+    ]
+  },
+  "identifier" : "6C0B3E5A",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6C0B3E5B",
+      "localizations" : [
+        {
+          "description" : "Fuels a few more hours of fixing bugs.",
+          "displayName" : "Coffee Tip",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Fuels a few more hours of fixing bugs.",
+          "displayName" : "Coffee Tip",
+          "locale" : "en_GB"
+        },
+        {
+          "description" : "Gibt Energie für ein paar Stunden Bugfixing.",
+          "displayName" : "Kaffee-Trinkgeld",
+          "locale" : "de"
+        },
+        {
+          "description" : "Da energía para unas horas más corrigiendo errores.",
+          "displayName" : "Propina para un café",
+          "locale" : "es_ES"
+        },
+        {
+          "description" : "De l’énergie pour quelques heures de débogage.",
+          "displayName" : "Pourboire café",
+          "locale" : "fr"
+        },
+        {
+          "description" : "Energie voor nog een paar uur bugs oplossen.",
+          "displayName" : "Koffiefooi",
+          "locale" : "nl"
+        }
+      ],
+      "productID" : "fi.elmerheino.joesworkoutapp.iap.tip.small",
+      "referenceName" : "Coffee Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6C0B3E5C",
+      "localizations" : [
+        {
+          "description" : "Keeps me going through a late coding session.",
+          "displayName" : "Snack Tip",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Keeps me going through a late coding session.",
+          "displayName" : "Snack Tip",
+          "locale" : "en_GB"
+        },
+        {
+          "description" : "Hält mich bei einer langen Coding-Session fit.",
+          "displayName" : "Snack-Trinkgeld",
+          "locale" : "de"
+        },
+        {
+          "description" : "Me mantiene activo en una larga sesión de código.",
+          "displayName" : "Propina para un tentempié",
+          "locale" : "es_ES"
+        },
+        {
+          "description" : "Pour tenir pendant une longue session de code.",
+          "displayName" : "Pourboire en-cas",
+          "locale" : "fr"
+        },
+        {
+          "description" : "Houdt me op de been tijdens een lange codesessie.",
+          "displayName" : "Snackfooi",
+          "locale" : "nl"
+        }
+      ],
+      "productID" : "fi.elmerheino.joesworkoutapp.iap.tip.medium",
+      "referenceName" : "Snack Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "6C0B3E5D",
+      "localizations" : [
+        {
+          "description" : "Helps me get through a day of working on joe's workout app.",
+          "displayName" : "Lunch Tip",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Helps me get through a day of working on joe's workout app.",
+          "displayName" : "Lunch Tip",
+          "locale" : "en_GB"
+        },
+        {
+          "description" : "Bringt mich durch einen Arbeitstag an joe's workout app.",
+          "displayName" : "Mittagessen-Trinkgeld",
+          "locale" : "de"
+        },
+        {
+          "description" : "Me ayuda a aguantar un día de trabajo en joe's workout app.",
+          "displayName" : "Propina para el almuerzo",
+          "locale" : "es_ES"
+        },
+        {
+          "description" : "M’aide à tenir une journée de travail sur joe's workout app.",
+          "displayName" : "Pourboire déjeuner",
+          "locale" : "fr"
+        },
+        {
+          "description" : "Helpt me de dag door terwijl ik aan joe's workout app werk.",
+          "displayName" : "Lunchfooi",
+          "locale" : "nl"
+        }
+      ],
+      "productID" : "fi.elmerheino.joesworkoutapp.iap.tip.large",
+      "referenceName" : "Lunch Tip",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "DEU",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionBundleGroups" : [
+
+  ],
+  "subscriptionGroups" : [
+
+  ],
+  "subscriptionSuiteGroups" : [
+
+  ],
+  "version" : {
+    "major" : 6,
+    "minor" : 3
+  }
+}

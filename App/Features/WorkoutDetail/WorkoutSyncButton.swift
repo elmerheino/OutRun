@@ -17,12 +17,12 @@
 //
 
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct WorkoutSyncButton: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @State private var isSyncing: Bool = false
     @State private var didSucceed: Bool = false
     @State private var confirmReplacement: Bool = false

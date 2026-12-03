@@ -16,7 +16,7 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// Shows the intensity of a workout on a scale from recovery to very hard.

@@ -17,7 +17,7 @@
 //
 
 import Foundation
-import OutRunCore
+import JoesWorkoutAppCore
 
 /// A coarse choice of measurement units offered during setup, in place of the individual unit preferences found in the settings.
 enum UnitSystem: CaseIterable, CustomStringConvertible, Hashable {

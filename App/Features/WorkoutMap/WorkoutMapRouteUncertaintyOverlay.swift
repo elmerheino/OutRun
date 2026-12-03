@@ -18,7 +18,7 @@
 
 import CoreLocation
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct WorkoutMapRouteUncertaintyOverlay: MapContent {

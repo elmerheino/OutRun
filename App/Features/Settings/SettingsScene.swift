@@ -16,7 +16,7 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftData
 import SwiftUI
 import TFRouting
@@ -24,7 +24,7 @@ import WebKit
 
 struct SettingsScene: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(UserPreferences.self) private var userPreferences
     @Environment(RouterNode.self) private var node
     @Environment(\.openURL) private var openURL
@@ -56,9 +56,6 @@ struct SettingsScene: View {
     var body: some View {
         List {
             profileSection
-#if !RELEASE
-            tipSection
-#endif
             subpageSection
             legalSection
             supportSection
@@ -134,15 +131,6 @@ struct SettingsScene: View {
         }
     }
 
-#if !RELEASE
-    @ViewBuilder private var tipSection: some View {
-        Section {
-            subpageButton("tip_jar", systemImage: "star.circle.fill", route: .tipJar)
-        }
-        .buttonStyle(.plain)
-    }
-#endif
-
     @ViewBuilder private var subpageSection: some View {
         Section {
             subpageButton("unit_settings", systemImage: "ruler.fill", padding: nil, route: .units)
@@ -168,7 +156,7 @@ struct SettingsScene: View {
         Section {
             legalDocumentButton(for: .termsOfService)
             legalDocumentButton(for: .privacyPolicy)
-            legalDocumentButton(for: .imprint)
+            legalDocumentButton(for: .about)
             SettingsOpenURLButton(UIApplication.openSettingsURLString) {
                 Text("legal_acknowledgements")
             }
@@ -181,7 +169,7 @@ struct SettingsScene: View {
     @ViewBuilder private var supportSection: some View {
         Section {
             SettingsOpenURLButton(ExternalURL.support) {
-                LabeledContent("settings_support", value: ExternalURL.supportAddress)
+                LabeledContent("settings_support", value: "GitHub")
             }
             NavigationLinkButton(action: askForLogExportConfirmation) {
                 HStack {

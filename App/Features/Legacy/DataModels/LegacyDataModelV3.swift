@@ -21,7 +21,7 @@ import Foundation
 
 enum LegacyDataModelV3: LegacyDataModel {
     
-    static let identifier = "OutRunV3"
+    static let identifier = "LegacyV3"
     static let schema = CoreStoreSchema(
         modelVersion: LegacyDataModelV3.identifier,
         entities: [

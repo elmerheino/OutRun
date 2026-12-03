@@ -19,7 +19,7 @@
 
 import Charts
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// Everything the shareable workout images show, taken from a workout once so the images can be rendered without it.
@@ -217,13 +217,13 @@ struct WorkoutShareFigure: View {
     }
 }
 
-/// The small OutRun mark on the shareable images.
+/// The small joe's workout app mark on the shareable images.
 struct WorkoutShareWordmark: View {
 
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "figure.run")
-            Text(verbatim: "OutRun")
+            Text(verbatim: "joe's workout app")
         }
         .font(.system(size: 11, weight: .heavy, design: .rounded))
         .italic()

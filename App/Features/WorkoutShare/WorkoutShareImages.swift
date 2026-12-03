@@ -17,7 +17,7 @@
 //
 
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 /// The square image of a workout: its route on a map, the key figures and the pace chart faintly along the bottom.

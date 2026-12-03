@@ -18,7 +18,7 @@
 
 
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 
 /// Workouts whose routes are too small to be seen at the current zoom level, grouped by where they took place.
 struct RouteCluster: Identifiable, Sendable {

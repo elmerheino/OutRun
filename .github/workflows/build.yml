@@ -28,7 +28,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: SourcePackages
-          key: spm-${{ hashFiles('OutRun.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'OutRunCore/Package.resolved') }}
+          key: spm-${{ hashFiles('JoesWorkoutApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'JoesWorkoutAppCore/Package.resolved') }}
           restore-keys: spm-
 
       - name: Install xcbeautify
@@ -45,8 +45,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project OutRun.xcodeproj \
-            -scheme OutRun \
+            -project JoesWorkoutApp.xcodeproj \
+            -scheme JoesWorkoutApp \
             -destination "id=$SIMULATOR_ID" \
             -clonedSourcePackagesDirPath SourcePackages \
             -skipPackagePluginValidation \
@@ -57,13 +57,13 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER= \
             | xcbeautify --renderer github-actions
 
-      - name: Run OutRunCore tests
+      - name: Run JoesWorkoutAppCore tests
         if: success() || failure()
-        working-directory: OutRunCore
+        working-directory: JoesWorkoutAppCore
         run: |
           set -o pipefail
           xcodebuild test \
-            -scheme OutRunCore \
+            -scheme JoesWorkoutAppCore \
             -destination "id=$SIMULATOR_ID" \
             -clonedSourcePackagesDirPath ../SourcePackages \
             -skipPackagePluginValidation \

@@ -18,14 +18,14 @@
 
 import Charts
 import Glur
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 import MapKit
 import TFRouting
 
 struct WorkoutDetailScene: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(UserPreferences.self) private var userPreferences
     @Environment(RouterNode.self) private var node
     @Environment(\.dismiss) private var dismiss

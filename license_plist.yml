@@ -1,3 +1,3 @@
 options:
-  xcodeprojPath: 'OutRun.xcodeproj'
+  xcodeprojPath: 'JoesWorkoutApp.xcodeproj'
   prefix: 'Acknowledgements'

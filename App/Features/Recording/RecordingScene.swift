@@ -18,7 +18,7 @@
 
 import CoreLocation
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 import StoreKit
 import SwiftData
 import SwiftUI
@@ -30,7 +30,7 @@ struct RecordingScene: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.requestReview) private var requestReview
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(WorkoutRecorder.self) private var recorder
     @Environment(UserPreferences.self) private var userPreferences
     @Environment(Router.self) private var router

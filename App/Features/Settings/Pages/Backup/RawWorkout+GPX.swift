@@ -18,7 +18,7 @@
 
 import Foundation
 import GPXKit
-import OutRunCore
+import JoesWorkoutAppCore
 
 extension GPXTrack {
     

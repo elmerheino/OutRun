@@ -17,7 +17,7 @@
 //
 
 import MapKit
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct WorkoutMap<Content: MapContent>: View {

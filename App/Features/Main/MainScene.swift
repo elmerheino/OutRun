@@ -16,13 +16,13 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 import TFRouting
 
 struct MainScene: View {
     
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(Router.self) private var router
     @Environment(\.scenePhase) private var scenePhase
     

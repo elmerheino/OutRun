@@ -17,7 +17,7 @@
 //
 
 import Charts
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct SampleChart<Value: BinaryFloatingPoint & Plottable>: View {

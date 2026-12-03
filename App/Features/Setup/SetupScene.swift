@@ -16,13 +16,13 @@
 // along with this program. If not, see https://www.gnu.org/licenses/.
 //
 
-import OutRunCore
+import JoesWorkoutAppCore
 import SwiftUI
 
 struct SetupScene: View {
     
     @Environment(\.locale) private var locale
-    @Environment(OutRunCore.self) private var core
+    @Environment(JoesWorkoutAppCore.self) private var core
     @ScaledMetric(relativeTo: .largeTitle) private var logoHeight: CGFloat = 120
     @State private var page: Page = .welcome
     @State private var acceptedTermsOfService: Bool = false
@@ -59,7 +59,7 @@ struct SetupScene: View {
         switch page {
         case .welcome:
             SetupPageView(title: "setup_welcome_title") {
-                Image(.oLogo)
+                Image(.appLogo)
                     .resizable()
                     .renderingMode(.template)
                     .foregroundStyle(.accent.gradient)
@@ -268,7 +268,7 @@ struct SetupScene: View {
     }
     
     /// Enables the Health sync directions chosen during setup.
-    /// - note: Must only be called once ``OutRunCore/setup(for:)`` has finished, since the sync service ignores changes until it is
+    /// - note: Must only be called once ``JoesWorkoutAppCore/setup(for:)`` has finished, since the sync service ignores changes until it is
     /// initialized.
     private func applyHealthSyncModes() {
         guard let healthSyncService else { return }
