@@ -1,4 +1,8 @@
-# OutRun
+# OutRun: my personal fork
+
+This is my fork of the open source app OutRun, with some added features (vibe coded) that I need for my personal use. Notable additions compared to the original are multiple sports such as skiing, and a more detailed dashboard for viewing an analyzing workouts including a nice heatmap showing which routes you have taken.
+
+Also includes a script which allows you to convert wokrouts from an other famous sport tracking app into importable format for this app facilitating transition and eliminating opportunity cost for users of other apps.
 
 OutRun is an iOS app for recording and viewing your outdoor workouts. Despite the name it supports not just running, but also walking, hiking, cycling and skating.
 
