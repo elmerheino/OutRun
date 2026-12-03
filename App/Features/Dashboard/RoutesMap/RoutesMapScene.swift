@@ -44,13 +44,12 @@ struct RoutesMapScene: View {
     
     var body: some View {
         MapReader { proxy in
-            Map(position: $position) {
+            Map(position: $position, bounds: MapCameraBounds(minimumDistance: Self.minimumCameraDistance)) {
                 RoutesMapContent(overviews: store.overviews, selectedID: selectedWorkout?.id)
                 UserAnnotation()
             }
             // Realistic elevation turns the map into a 3D globe when zoomed out far enough.
             .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
-            .mapCameraBounds(MapCameraBounds(minimumDistance: Self.minimumCameraDistance))
             .mapControls {
                 MapUserLocationButton()
                 MapCompass()
