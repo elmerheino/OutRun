@@ -28,6 +28,9 @@ struct RoutesMapScene: View {
     
     /// The distance in points around a tap within which a route is selected.
     private static let tapTolerance: CGFloat = 24
+    /// The closest the camera may get to the ground in meters, which allows zooming in to street level. There is no maximum
+    /// distance, so the map can be zoomed out to the whole globe.
+    private static let minimumCameraDistance: Double = 50
     
     @Environment(\.modelContext) private var modelContext
     @Environment(RouterNode.self) private var node
@@ -43,10 +46,15 @@ struct RoutesMapScene: View {
         MapReader { proxy in
             Map(position: $position) {
                 RoutesMapContent(overviews: store.overviews, selectedID: selectedWorkout?.id)
+                UserAnnotation()
             }
-            .mapStyle(.standard(pointsOfInterest: .excludingAll))
+            // Realistic elevation turns the map into a 3D globe when zoomed out far enough.
+            .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+            .mapCameraBounds(MapCameraBounds(minimumDistance: Self.minimumCameraDistance))
             .mapControls {
+                MapUserLocationButton()
                 MapCompass()
+                MapPitchToggle()
                 MapScaleView()
             }
             .onTapGesture { location in
