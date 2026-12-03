@@ -46,7 +46,7 @@
           "locale" : "nl"
         }
       ],
-      "productID" : "de.tadris.OutRun.iap.tip.small",
+      "productID" : "fi.elmerheino.OutRun.iap.tip.small",
       "referenceName" : "Coffee Tip",
       "type" : "Consumable"
     },
@@ -86,7 +86,7 @@
           "locale" : "nl"
         }
       ],
-      "productID" : "de.tadris.OutRun.iap.tip.medium",
+      "productID" : "fi.elmerheino.OutRun.iap.tip.medium",
       "referenceName" : "Snack Tip",
       "type" : "Consumable"
     },
@@ -126,7 +126,7 @@
           "locale" : "nl"
         }
       ],
-      "productID" : "de.tadris.OutRun.iap.tip.large",
+      "productID" : "fi.elmerheino.OutRun.iap.tip.large",
       "referenceName" : "Lunch Tip",
       "type" : "Consumable"
     }

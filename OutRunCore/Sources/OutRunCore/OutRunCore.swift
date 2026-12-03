@@ -24,7 +24,7 @@ import Perception
 @MainActor
 public class OutRunCore {
     
-    public static nonisolated let moduleIdentifier = "me.timfraedrich.outruncore"
+    public static nonisolated let moduleIdentifier = "fi.elmerheino.outruncore"
 
     public typealias Status = OutRunCoreStatus
     

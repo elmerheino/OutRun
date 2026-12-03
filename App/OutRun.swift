@@ -25,7 +25,7 @@ import TFRouting
 @main
 struct OutRun: App {
 
-    static nonisolated let identifier = "de.tadris.OutRun"
+    static nonisolated let identifier = "fi.elmerheino.OutRun"
     private static let logger = Logger(category: "AppLifecycle")
 
     @State private var core: OutRunCore
@@ -75,7 +75,7 @@ struct OutRun: App {
         Self.logger.notice("Launching version \(version, privacy: .public) (\(build, privacy: .public)).")
         let config: OutRunCoreConfiguration = .init(
             isStoredInMemoryOnly: false,
-            appGroupIdentifier: "group.me.timfraedrich.outrun",
+            appGroupIdentifier: "group.fi.elmerheino.outrun",
             recordableDataTypes: [.location, .preciseAltitude]
         )
         let core = OutRunCore(config: config, syncServices: [HealthSyncService()])
