@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -39,26 +39,55 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,v in sorted(d.items(), reverse=True) if 'iOS' in r for x in v if x['name'].startswith('iPhone')))")
           echo "SIMULATOR_ID=$id" >> "$GITHUB_ENV"
 
-      # The app is signed ad hoc ("Sign to Run Locally") instead of not at all, as the database lives in the app group container, which
-      # is only available with the entitlements applied.
-      - name: Build app and run app tests
+      # Prints memory and the busiest processes every few minutes, so a stalled build shows what the machine was doing.
+      - name: Start resource monitor
+        run: |
+          mkdir -p ci-logs
+          nohup bash -c 'while true; do sleep 180; echo "=== $(date -u +%H:%M:%S)"; memory_pressure | tail -1; sysctl vm.swapusage; ps -Ao rss=,pcpu=,etime=,comm= -r | head -8; done' > ci-logs/resources.log 2>&1 &
+
+      # Building happens without a destination device, so the simulator doesn't boot while the compiler needs the memory. The full
+      # build log is kept, as xcbeautify only shows a summary.
+      - name: Build app and tests
+        timeout-minutes: 40
         run: |
           set -o pipefail
-          xcodebuild test \
+          xcodebuild build-for-testing \
             -project OutRun.xcodeproj \
             -scheme OutRun \
-            -destination "id=$SIMULATOR_ID" \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath DerivedData \
             -clonedSourcePackagesDirPath SourcePackages \
             -skipPackagePluginValidation \
             -skipMacroValidation \
+            -showBuildTimingSummary \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM= \
             PROVISIONING_PROFILE_SPECIFIER= \
-            | xcbeautify --renderer github-actions
+            "OTHER_SWIFT_FLAGS=\$(inherited) -Xfrontend -warn-long-function-bodies=500 -Xfrontend -warn-long-expression-type-checking=500" \
+            2>&1 | tee ci-logs/build.log | xcbeautify --renderer github-actions
+
+      - name: Boot simulator
+        timeout-minutes: 10
+        run: xcrun simctl bootstatus "$SIMULATOR_ID" -b
+
+      # The app is signed ad hoc ("Sign to Run Locally") instead of not at all, as the database lives in the app group container, which
+      # is only available with the entitlements applied.
+      - name: Run app tests
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project OutRun.xcodeproj \
+            -scheme OutRun \
+            -destination "id=$SIMULATOR_ID" \
+            -derivedDataPath DerivedData \
+            -clonedSourcePackagesDirPath SourcePackages \
+            2>&1 | tee ci-logs/test.log | xcbeautify --renderer github-actions
 
       - name: Run OutRunCore tests
         if: success() || failure()
+        timeout-minutes: 20
         working-directory: OutRunCore
         run: |
           set -o pipefail
@@ -69,3 +98,15 @@ jobs:
             -skipPackagePluginValidation \
             -skipMacroValidation \
             | xcbeautify --renderer github-actions
+
+      - name: Show resource usage
+        if: always()
+        run: cat ci-logs/resources.log || true
+
+      - name: Upload build logs
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: ci-logs
+          retention-days: 7
