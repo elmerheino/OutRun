@@ -18,9 +18,10 @@ again after changing the code instead of editing them by hand.
 | [Calendar](calendar.md) | 11 | The calendar of workouts and the list of workouts on a day. |
 | [Recording](recording.md) | 4 | Recording a workout. |
 | [Workout detail](workout-detail.md) | 7 | The details of a workout. |
-| [Workout editing](workout-edit.md) | 5 | Editing a workout and adding one manually. |
+| [Workout editing](workout-edit.md) | 6 | Editing a workout and adding one manually. |
 | [Workout map](workout-map.md) | 5 | The full-screen map of a workout's route. |
 | [Workout images](workout-share.md) | 14 | Sharing a workout as an image. |
+| [Rowing machine scan](rowing-scan.md) | 7 | Adding an indoor rowing workout from a photo of the rowing machine's monitor. |
 | [Settings](settings.md) | 30 | The settings and their pages, including backups, Apple Health and units. |
 | [Setup](setup.md) | 10 | The setup shown on first launch. |
 | [Legal documents](legal.md) | 5 | The terms, privacy policy and about page. |

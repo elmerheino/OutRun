@@ -16,6 +16,7 @@ classDiagram
         pauseAction: ❨❩ → Void
         resumeAction: ❨❩ → Void
         addManuallyAction: ❨❨❩ → Void❩?
+        scanRowingMonitorAction: ❨❨❩ → Void❩?
     }
     class RecordingRoute["RecordingRoute"] {
         <<struct>>
@@ -30,12 +31,13 @@ classDiagram
         error: Error?
         permissionNoticeIsPresented: Bool
         finishedWorkoutID: Workout.ID?
+        showRowingScan
+        scannedDraft: WorkoutDraft?
         reviewRequestWorkoutThreshold
         padding: Spacing
         errorIsPresented: Binding~Bool~
         duration: WorkoutMetric.ValueRepresentation
-        requiredPermissionsMissing: Bool
-        workoutTypeBinding: Binding~WorkoutType~
+        … 2 more
     }
     class SavedWorkoutNotice["SavedWorkoutNotice"] {
         <<struct>>
@@ -52,6 +54,9 @@ classDiagram
     class RouteCluster_ID["RouteCluster.ID"] {
         <<Dashboard>>
     }
+    class WorkoutDraft["WorkoutDraft"] {
+        <<Workout editing>>
+    }
     class Spacing["Spacing"] {
         <<Shared views>>
     }
@@ -64,6 +69,7 @@ classDiagram
     RecordingScene --> JoesWorkoutAppCore : core
     RecordingScene --> UserPreferences : userPreferences
     RecordingScene --> RouteCluster_ID : finishedWorkoutID
+    RecordingScene --> WorkoutDraft : scannedDraft
     RecordingScene --> Spacing : padding
     RecordingScene --> WorkoutMetric_ValueRepresentation : duration
     RecordingScene --> WorkoutType : workoutTypeBinding

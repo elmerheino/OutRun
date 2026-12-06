@@ -27,11 +27,14 @@ struct RecordingButtons: View {
     private let pauseAction: () -> Void
     private let resumeAction: () -> Void
     private let addManuallyAction: (() -> Void)?
+    private let scanRowingMonitorAction: (() -> Void)?
     
     var body: some View {
         HStack(spacing: .regular) {
             if isRecording {
                 pauseResumeButton
+            } else if let addManuallyAction, let scanRowingMonitorAction {
+                addManuallyMenu(addManually: addManuallyAction, scanRowingMonitor: scanRowingMonitorAction)
             } else if let addManuallyAction {
                 ActionButton("recording_add_manually", systemImage: "square.and.pencil", prominent: false, maxWidth: nil, action: addManuallyAction)
             }
@@ -39,6 +42,19 @@ struct RecordingButtons: View {
         }
     }
     
+    /// The ways to add a workout without recording it: filling in the form, or reading a rowing machine's monitor from a photo.
+    private func addManuallyMenu(addManually: @escaping () -> Void, scanRowingMonitor: @escaping () -> Void) -> some View {
+        Menu {
+            Button("recording_add_manually_form", systemImage: "square.and.pencil", action: addManually)
+            Button("recording_add_from_rowing_monitor", systemImage: "text.viewfinder", action: scanRowingMonitor)
+        } label: {
+            Label("recording_add_manually", systemImage: "square.and.pencil")
+                .bold()
+        }
+        .buttonStyle(.action)
+        .controlSize(.large)
+    }
+
     @ViewBuilder private var startEndButton: some View {
         ActionButton(isRecording ? "recording_end_short" : "recording_start_short", action: startEndAction)
     }
@@ -57,7 +73,8 @@ struct RecordingButtons: View {
         endAction: @escaping () -> Void,
         pauseAction: @escaping () -> Void,
         resumeAction: @escaping () -> Void,
-        addManuallyAction: (() -> Void)? = nil
+        addManuallyAction: (() -> Void)? = nil,
+        scanRowingMonitorAction: (() -> Void)? = nil
     ) {
         self.isRecording = isRecording
         self.isPaused = isPaused
@@ -66,6 +83,7 @@ struct RecordingButtons: View {
         self.pauseAction = pauseAction
         self.resumeAction = resumeAction
         self.addManuallyAction = addManuallyAction
+        self.scanRowingMonitorAction = scanRowingMonitorAction
     }
     
     private func startEndAction() {

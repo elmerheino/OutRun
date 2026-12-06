@@ -40,6 +40,8 @@ flowchart TD
     dashboard -- push --> routes["Routes map<br/>RoutesMapScene"]
 
     recording -- "sheet: add manually" --> edit["Edit workout<br/>WorkoutEditScene"]
+    recording -- "sheet: scan rowing machine" --> rowingScan["Rowing machine scan<br/>RowingScanScene"]
+    rowingScan -- "sheet: filled in<br/>from the photo" --> edit
     recording -- "full screen: when saved" --> detail
 
     detail -- push --> edit
@@ -109,6 +111,23 @@ flowchart LR
     settings -- "opens" --> external["System settings, source code,<br/>issues on GitHub"]
     backup -- "file picker" --> files["Import or export a backup"]
 ```
+
+## Adding a workout without recording
+
+The start screen of a recording has an "Add Manually" menu with two ways to add a workout.
+
+```mermaid
+flowchart LR
+    recording["Recording<br/>RecordingScene"]
+    recording -- "sheet: enter manually" --> edit["Edit workout<br/>WorkoutEditScene"]
+    recording -- "sheet: scan rowing machine" --> scan["Rowing machine scan<br/>RowingScanScene"]
+    scan -- "full screen: take photo" --> camera["Camera<br/>CameraPicker"]
+    scan -- "choose photo" --> photos["Photo picker<br/>PhotosPicker"]
+    scan -- "continue: sheet, filled in<br/>with a WorkoutDraft" --> edit
+```
+
+`RowingMonitorScanner` reads the photo with Apple's on-device text recognition (Vision), and `RowingMonitorReading` picks the
+elapsed time, distance, average pace and stroke rate out of the recognised text.
 
 ## Setup and legacy migration
 

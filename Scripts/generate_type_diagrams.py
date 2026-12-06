@@ -41,6 +41,7 @@ AREAS = [
     ("workout-edit", "Workout editing", "App/Features/WorkoutEdit", "Editing a workout and adding one manually."),
     ("workout-map", "Workout map", "App/Features/WorkoutMap", "The full-screen map of a workout's route."),
     ("workout-share", "Workout images", "App/Features/WorkoutShare", "Sharing a workout as an image."),
+    ("rowing-scan", "Rowing machine scan", "App/Features/RowingScan", "Adding an indoor rowing workout from a photo of the rowing machine's monitor."),
     ("settings", "Settings", "App/Features/Settings", "The settings and their pages, including backups, Apple Health and units."),
     ("setup", "Setup", "App/Features/Setup", "The setup shown on first launch."),
     ("legal", "Legal documents", "App/Features/Legal", "The terms, privacy policy and about page."),
