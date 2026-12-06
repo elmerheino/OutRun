@@ -12,9 +12,18 @@ classDiagram
         id: Workout.ID
         addCloseButton: Bool
     }
+    class WorkoutDraft["WorkoutDraft"] {
+        <<struct>>
+        type: WorkoutType
+        startDate: Date
+        endDate: Date
+        distance: Double
+        repetitions: Int?
+    }
     class WorkoutEditRoute["WorkoutEditRoute"] {
         <<struct>>
         id: Workout.ID?
+        draft: WorkoutDraft?
     }
     class WorkoutEditScene["WorkoutEditScene"] {
         <<struct>>
@@ -32,7 +41,7 @@ classDiagram
         type: WorkoutType?
         isRace: Bool
         startDate: Date
-        … 30 more
+        … 31 more
     }
     class WorkoutEditScene_EditablePause["WorkoutEditScene.EditablePause"] {
         <<struct>>
@@ -54,6 +63,9 @@ classDiagram
     class RouteCluster_ID["RouteCluster.ID"] {
         <<Dashboard>>
     }
+    class WorkoutType["WorkoutType"] {
+        <<Core: model>>
+    }
     class UserPreferences["UserPreferences"] {
         <<Core: preferences>>
     }
@@ -69,9 +81,6 @@ classDiagram
     class WorkoutHeartRateDataSampleProtocol["WorkoutHeartRateDataSampleProtocol"] {
         <<Core: model>>
     }
-    class WorkoutType["WorkoutType"] {
-        <<Core: model>>
-    }
     class WorkoutProtocol["WorkoutProtocol"] {
         <<Core: model>>
     }
@@ -79,7 +88,9 @@ classDiagram
         <<Core: model>>
     }
     QueriedWorkoutEditScene --> RouteCluster_ID : id
+    WorkoutDraft --> WorkoutType : type
     WorkoutEditRoute --> RouteCluster_ID : id
+    WorkoutEditRoute --> WorkoutDraft : draft
     WorkoutEditScene --> UserPreferences : userPreferences
     WorkoutEditScene --> WorkoutChartMetric : selectedChartType
     WorkoutEditScene --> ChartZoomLevel : zoomLevel
@@ -89,6 +100,7 @@ classDiagram
     WorkoutEditScene --> WorkoutEditScene_PoolLength : poolLength
     WorkoutEditScene --> WorkoutEditScene_EditablePause : editablePauses
     WorkoutEditScene --> WorkoutProtocol : workout
+    WorkoutEditScene --> WorkoutDraft : draft
     WorkoutEditScene_EditablePause ..|> WorkoutPauseProtocol
     WorkoutEditScene *-- WorkoutEditScene_EditablePause
     WorkoutEditScene *-- WorkoutEditScene_PoolLength
@@ -97,6 +109,7 @@ classDiagram
 | Type | Kind | Conforms to | Description |
 | --- | --- | --- | --- |
 | [`QueriedWorkoutEditScene`](../../App/Features/WorkoutEdit/QueriedWorkoutEditScene.swift) | struct | View | – |
+| [`WorkoutDraft`](../../App/Features/WorkoutEdit/WorkoutDraft.swift) | struct | Hashable, Sendable | Values to fill in when creating a workout, for example read from a photo of a rowing machine's monitor. |
 | [`WorkoutEditRoute`](../../App/Features/WorkoutEdit/WorkoutEditRoute.swift) | struct | RouteProtocol | – |
 | [`WorkoutEditScene`](../../App/Features/WorkoutEdit/WorkoutEditScene.swift) | struct | View | – |
 | [`WorkoutEditScene.EditablePause`](../../App/Features/WorkoutEdit/WorkoutEditScene.swift) | struct | Identifiable, WorkoutPauseProtocol | – |

@@ -23,12 +23,14 @@ import TFRouting
 struct WorkoutEditRoute: RouteProtocol {
     
     let id: Workout.ID?
+    /// Values to fill in when creating a workout; ignored when editing one.
+    var draft: WorkoutDraft? = nil
     
     func content(in context: RouteContext) -> some View {
         if let id {
             QueriedWorkoutEditScene(id: id, addCloseButton: context.isModalRoot)
         } else {
-            WorkoutEditScene(workout: nil, addCloseButton: context.isModalRoot)
+            WorkoutEditScene(workout: nil, draft: draft, addCloseButton: context.isModalRoot)
         }
     }
 }

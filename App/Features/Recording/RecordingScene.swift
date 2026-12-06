@@ -40,6 +40,9 @@ struct RecordingScene: View {
     @State private var error: Error?
     @State private var permissionNoticeIsPresented: Bool = false
     @State private var finishedWorkoutID: Workout.ID?
+    @State private var showRowingScan = false
+    /// The workout read from a rowing machine's monitor, opened in the form once the scan has been dismissed.
+    @State private var scannedDraft: WorkoutDraft?
 
     private static let reviewRequestWorkoutThreshold = 3
     
@@ -127,6 +130,11 @@ struct RecordingScene: View {
             }
         }
         .animation(.default, value: finishedWorkoutID)
+        .sheet(isPresented: $showRowingScan, onDismiss: openScannedDraft) {
+            RowingScanScene { draft in
+                scannedDraft = draft
+            }
+        }
         .task(id: finishedWorkoutID) {
             guard finishedWorkoutID != nil else { return }
             do {
@@ -211,7 +219,8 @@ struct RecordingScene: View {
                 endAction: endAction,
                 pauseAction: pauseAction,
                 resumeAction: resumeAction,
-                addManuallyAction: addManually
+                addManuallyAction: addManually,
+                scanRowingMonitorAction: { showRowingScan = true }
             )
             .padding(recordingButtonPadding?.rawValue ?? .zero)
         }
@@ -356,6 +365,13 @@ struct RecordingScene: View {
     /// Opens the form to enter a workout manually, pushed onto the recording scene so saving it returns here.
     private func addManually() {
         node.route(WorkoutEditRoute(id: nil))
+    }
+
+    /// Opens the form filled in with the workout read from a rowing machine's monitor, after the scan's sheet is gone.
+    private func openScannedDraft() {
+        guard let draft = scannedDraft else { return }
+        scannedDraft = nil
+        node.route(WorkoutEditRoute(id: nil, draft: draft))
     }
     
     private func pauseAction() {

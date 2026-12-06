@@ -53,6 +53,8 @@ struct WorkoutEditScene: View {
     @State private var comment: String
     
     private let workout: (any WorkoutProtocol)?
+    /// The values the form was filled in with when creating a workout, if any.
+    private let draft: WorkoutDraft?
     private let sortedRoute: [any WorkoutRouteDataSampleProtocol]
     private let addCloseButton: Bool
     private let originalPauses: [EditablePause]
@@ -204,6 +206,13 @@ struct WorkoutEditScene: View {
 
     var body: some View {
         Form {
+            if draft != nil {
+                Section {
+                    Label("workout_edit_draft_notice", systemImage: "text.viewfinder")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
             metadataSection
             metricsSection
             pausesSection
@@ -216,6 +225,10 @@ struct WorkoutEditScene: View {
         .scrollDismissesKeyboard(.interactively)
         .errorAlert($error)
         .onAppear {
+            if draft != nil, energy == nil {
+                // estimate the energy of a workout read from elsewhere, which the user can still change before saving
+                energy = calculatedEnergy
+            }
             guard type == nil else { return }
             type = defaultWorkoutType
         }
@@ -433,7 +446,7 @@ struct WorkoutEditScene: View {
         }
     }
 
-    init(workout: (any WorkoutProtocol)?, addCloseButton: Bool = true) {
+    init(workout: (any WorkoutProtocol)?, draft: WorkoutDraft? = nil, addCloseButton: Bool = true) {
         self.workout = workout
         self.addCloseButton = addCloseButton
         var lastWorkoutDescriptor = FetchDescriptor<Workout>(sortBy: [SortDescriptor(\.startDate, order: .reverse)])
@@ -441,13 +454,15 @@ struct WorkoutEditScene: View {
         lastWorkoutDescriptor.propertiesToFetch = [\.rawType]
         _lastWorkout = Query(lastWorkoutDescriptor)
 
+        let newWorkoutDraft: WorkoutDraft? = workout == nil ? draft : nil
+        self.draft = newWorkoutDraft
         name = workout?.name ?? ""
-        type = workout?.type
-        startDate = workout?.startDate ?? .now.addingTimeInterval(-15 * 60)
-        endDate = workout?.endDate ?? .now
-        distance = workout?.distance
+        type = workout?.type ?? newWorkoutDraft?.type
+        startDate = workout?.startDate ?? newWorkoutDraft?.startDate ?? .now.addingTimeInterval(-15 * 60)
+        endDate = workout?.endDate ?? newWorkoutDraft?.endDate ?? .now
+        distance = workout?.distance ?? newWorkoutDraft?.distance
         energy = workout?.energy
-        repetitions = workout?.repetitions
+        repetitions = workout?.repetitions ?? newWorkoutDraft?.repetitions
         isRace = workout?.isRace ?? false
         let pauses = (workout?.pauses ?? []).sorted(using: KeyPathComparator(\.startDate)).map {
             EditablePause(startDate: $0.startDate, endDate: $0.endDate, userInitiated: $0.userInitiated)
