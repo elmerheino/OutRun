@@ -24,6 +24,9 @@ public struct WorkoutImpact: Hashable, Sendable {
     /// The training load of the workout on the scale of Banister's training impulse (TRIMP), where an hour at a moderate effort scores
     /// roughly 100.
     public let load: Int
+    /// The training stress score (TSS) of the workout estimated from its metabolic equivalent (MET), where an hour at the threshold
+    /// intensity scores 100. See ``Calculation/calculateStressScore(type:averageSpeed:activeDuration:)``.
+    public let stressScore: Int
     /// The average intensity of the workout.
     public let intensity: Intensity
     /// The strain the sport puts on joints and bones.
@@ -92,6 +95,9 @@ extension Calculation {
     static let minimumHeartRateCoverage: Double = 0.5
     /// The longest gap between two heart rate samples still considered continuous.
     static let maximumHeartRateSampleGap: TimeInterval = 60
+    /// The metabolic equivalent assumed to be sustainable for about an hour, which is the threshold of the training stress score. It
+    /// corresponds to running at about 11 km/h, a typical threshold of a recreational athlete.
+    public static let assumedThresholdMET: Double = 11
 
     /// Estimates the impact of a workout. If enough heart rate samples were recorded, the load is calculated as Banister's training
     /// impulse (TRIMP); otherwise it is estimated from the metabolic equivalent of the sport at the average speed of the workout.
@@ -104,6 +110,7 @@ extension Calculation {
               activeDuration > 0
         else { return nil }
         let activeMinutes = activeDuration / 60
+        let averageSpeed = workout.distance > 0 ? workout.distance / activeDuration : nil
         let load: Double
         let method: WorkoutImpact.Method
         if let heartRateLoad = calculateHeartRateLoad(
@@ -116,17 +123,41 @@ extension Calculation {
             load = heartRateLoad
             method = .heartRate
         } else {
-            let averageSpeed = workout.distance > 0 ? workout.distance / activeDuration : nil
             let met = workout.type.estimatedMET(averageSpeed: averageSpeed)
             load = max(met - 1, 0) * activeMinutes * loadPerMETMinute
             method = .estimation
         }
         return WorkoutImpact(
             load: Int(load.rounded()),
+            stressScore: Int(calculateStressScore(type: workout.type, averageSpeed: averageSpeed, activeDuration: activeDuration).rounded()),
             intensity: .init(loadPerMinute: load / activeMinutes),
             jointImpact: workout.type.jointImpact,
             method: method
         )
+    }
+
+    /// Estimates the training stress score (TSS) of a workout from its metabolic equivalent (MET).
+    ///
+    /// The training stress score by Coggan weighs the duration with the square of the intensity factor, the intensity relative to the
+    /// threshold that can be sustained for about an hour: `TSS = hours × IF² × 100`. As neither power nor a threshold is known, the
+    /// intensity factor is taken as the MET of the sport at the average speed relative to ``assumedThresholdMET``.
+    /// - parameter averageSpeed: The average speed while active in metres per second, if known.
+    /// - parameter activeDuration: The duration without pauses in seconds.
+    public static func calculateStressScore(type: WorkoutType, averageSpeed: Double?, activeDuration: TimeInterval) -> Double {
+        guard activeDuration > 0 else { return 0 }
+        let intensityFactor = type.estimatedMET(averageSpeed: averageSpeed) / assumedThresholdMET
+        return activeDuration / 3600 * intensityFactor * intensityFactor * 100
+    }
+    
+    /// Estimates the training stress score (TSS) of a workout from its metabolic equivalent (MET), without reading its samples.
+    /// - returns: The score or `nil` if the workout has no active duration yet.
+    public static func calculateStressScore(for workout: any WorkoutProtocol) -> Double? {
+        let pauses: [any WorkoutPauseProtocol] = workout.pauses
+        guard let activeDuration = calculateActiveDuration(startDate: workout.startDate, endDate: workout.endDate, pauses: pauses),
+              activeDuration > 0
+        else { return nil }
+        let averageSpeed = workout.distance > 0 ? workout.distance / activeDuration : nil
+        return calculateStressScore(type: workout.type, averageSpeed: averageSpeed, activeDuration: activeDuration)
     }
 
     /// Estimates the maximum heart rate with the formula by Tanaka et al. (208 - 0.7 * age).

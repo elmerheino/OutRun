@@ -14,7 +14,7 @@ again after changing the code instead of editing them by hand.
 | --- | --- | --- |
 | [App entry](app.md) | 1 | The app's entry point and the parts of the app not in a feature folder. |
 | [Main screen](main.md) | 6 | The tab view, the workouts tab and the recording bubble. |
-| [Dashboard](dashboard.md) | 27 | The dashboard with its widgets, the distance calendar and the routes map. |
+| [Dashboard](dashboard.md) | 38 | The dashboard with its widgets, the distance calendar and the routes map. |
 | [Calendar](calendar.md) | 11 | The calendar of workouts and the list of workouts on a day. |
 | [Recording](recording.md) | 4 | Recording a workout. |
 | [Workout detail](workout-detail.md) | 7 | The details of a workout. |
@@ -35,7 +35,7 @@ again after changing the code instead of editing them by hand.
 | [Core: database](core-data.md) | 3 | Reading and writing the database. |
 | [Core: recording](core-recording.md) | 18 | Recording a workout with location and altitude data. |
 | [Core: sync](core-sync.md) | 14 | Syncing workouts with other services such as Apple Health. |
-| [Core: statistics](core-statistics.md) | 6 | Metrics, impact estimation and grouping of workouts. |
+| [Core: statistics](core-statistics.md) | 9 | Metrics, impact estimation and grouping of workouts. |
 | [Core: preferences](core-preferences.md) | 2 | The user's preferences. |
 | [Core: views](core-views.md) | 16 | Views shared by the app and the widgets. |
 | [Core](core.md) | 14 | The core package's entry point, configuration and helpers. |
