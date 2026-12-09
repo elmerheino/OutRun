@@ -63,6 +63,7 @@ struct MainTabRoutingScope: RoutingScope {
         switch (tab, route) {
         case (.dashboard, is DistanceCalendarRoute),
             (.dashboard, is RoutesMapRoute),
+            (.dashboard, is TrainingLoadRoute),
             (.dashboard, is WorkoutSelectionRoute):
                 .present(.push)
         default:

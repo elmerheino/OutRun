@@ -163,6 +163,70 @@ struct SportTests {
         #expect(estimated.method == .estimation)
     }
     
+    @Test("Stress Score")
+    func stressScore() throws {
+        // an hour at the threshold of 11 MET, which running at 11 km/h is estimated at, scores 100
+        let threshold = try #require(Calculation.calculateImpact(for: workout(type: .running, distance: 11_000, duration: 3600)))
+        #expect(threshold.stressScore == 100)
+        // half the time at the same intensity scores half
+        let short = try #require(Calculation.calculateImpact(for: workout(type: .running, distance: 5500, duration: 1800)))
+        #expect(short.stressScore == 50)
+        // the intensity factor is squared: 3.5 MET for an hour is (3.5 / 11)² * 100 ≈ 10
+        let walk = try #require(Calculation.calculateImpact(for: workout(type: .walking, distance: 5000, duration: 3600)))
+        #expect(walk.stressScore == 10)
+        #expect(Calculation.calculateStressScore(for: workout(type: .walking, distance: 5000, duration: 3600)).map { Int($0.rounded()) } == 10)
+        #expect(Calculation.calculateStressScore(type: .running, averageSpeed: nil, activeDuration: 0) == 0)
+    }
+    
+    // MARK: Training Load
+    
+    @Test("Training Load")
+    func trainingLoad() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let day: TimeInterval = 24 * 3600
+        // 100 every day for 42 days
+        let scores = (0..<42).map { (date: date(Double($0) * day + 3600), stressScore: 100.0) }
+        let days = Calculation.calculateTrainingLoad(stressScores: scores, through: date(41 * day), calendar: calendar)
+        #expect(days.count == 42)
+        let first = try #require(days.first)
+        #expect(first.form == 0)
+        // after one time constant the fitness reached 1 - 1/e of the daily stress
+        let last = try #require(days.last)
+        #expect(abs(last.fitness - 100 * (1 - exp(-1))) < 0.01)
+        #expect(last.fatigue > last.fitness)
+        #expect(last.form < 0)
+        #expect(last.trend == .gaining)
+        
+        // resting for four weeks afterwards loses fitness and freshens up
+        let rested = Calculation.calculateTrainingLoad(stressScores: scores, through: date(70 * day), calendar: calendar)
+        #expect(rested.count == 71)
+        let restedLast = try #require(rested.last)
+        #expect(restedLast.stressScore == 0)
+        #expect(restedLast.fitness < last.fitness)
+        #expect(restedLast.trend == .losing)
+        #expect(restedLast.form > 0)
+        
+        // workouts on the same day are added up, and none before the end date result in no days
+        let sameDay = Calculation.calculateTrainingLoad(stressScores: [(date(0), 30), (date(3600), 20)], through: date(0), calendar: calendar)
+        #expect(sameDay.map(\.stressScore) == [50])
+        #expect(Calculation.calculateTrainingLoad(stressScores: [(date(2 * day), 30)], through: date(0), calendar: calendar).isEmpty)
+    }
+    
+    @Test("Training Zones")
+    func trainingZones() {
+        #expect(TrainingTrend(rampRate: -5) == .losing)
+        #expect(TrainingTrend(rampRate: -2) == .maintaining)
+        #expect(TrainingTrend(rampRate: 0) == .maintaining)
+        #expect(TrainingTrend(rampRate: 2) == .gaining)
+        #expect(TrainingTrend(rampRate: 12) == .overreaching)
+        #expect(TrainingFormZone(form: -40) == .highRisk)
+        #expect(TrainingFormZone(form: -20) == .optimal)
+        #expect(TrainingFormZone(form: 0) == .neutral)
+        #expect(TrainingFormZone(form: 10) == .fresh)
+        #expect(TrainingFormZone(form: 30) == .transition)
+    }
+    
     // MARK: Recording
     
     @Test("Indoor Workouts Without Distance Are Kept")

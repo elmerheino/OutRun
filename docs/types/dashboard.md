@@ -145,6 +145,99 @@ classDiagram
         <<struct>>
         totals: [SportDistance]
     }
+    class TrainingLoadChart["TrainingLoadChart"] {
+        <<struct>>
+        fitnessColor: Color
+        fatigueColor: Color
+        stressColor: Color
+        calendar
+        metric: TrainingLoadMetric
+        isCompact: Bool
+        selection: Binding~Date?~?
+        dateDomain: ClosedRange~Date~
+        selectedDay: TrainingLoadDay?
+        zoneBoundaries: [Double]
+        valueDomain: ClosedRange~Double~
+        weeklyStress: [WeeklyStress]
+        dateFormat: Date.FormatStyle
+    }
+    class TrainingLoadChart_WeeklyStress["TrainingLoadChart.WeeklyStress"] {
+        <<struct>>
+        week: Date
+        stressScore: Double
+        id: Date
+    }
+    class TrainingLoadMetric["TrainingLoadMetric"] {
+        <<enum>>
+        id: Self
+        titleKey: LocalizedStringKey
+        descriptionKey: LocalizedStringKey
+        zones: [TrainingLoadZone]
+        case trend
+        case form
+        case fitness
+        case stress
+    }
+    class TrainingLoadPeriod["TrainingLoadPeriod"] {
+        <<enum>>
+        id: Self
+        titleKey: LocalizedStringKey
+        case sixWeeks
+        case threeMonths
+        case sixMonths
+        case year
+        case all
+    }
+    class TrainingLoadRoute["TrainingLoadRoute"] {
+        <<struct>>
+    }
+    class TrainingLoadScene["TrainingLoadScene"] {
+        <<struct>>
+        calendar
+        entries: [TrainingStressEntry]
+        days: [TrainingLoadDay]
+        metric: TrainingLoadMetric
+        period: TrainingLoadPeriod
+        sport: WorkoutType?
+        selectedDate: Date?
+        sports: [WorkoutType]
+        filteredEntries: [TrainingStressEntry]
+        periodStartDate: Date?
+        periodDays: [TrainingLoadDay]
+        selectedDay: TrainingLoadDay?
+    }
+    class TrainingLoadValue["TrainingLoadValue"] {
+        <<struct>>
+        titleKey: LocalizedStringKey
+        value: Double
+        showsSign: Bool
+        fractionDigits: Int
+        color: Color?
+    }
+    class TrainingLoadWidget["TrainingLoadWidget"] {
+        <<struct>>
+        shownDays
+        calendar
+        days: [TrainingLoadDay]
+        action: ❨❩ → Void
+        shownDays: [TrainingLoadDay]
+    }
+    class TrainingLoadZone["TrainingLoadZone"] {
+        <<struct>>
+        id: Int
+        titleKey: LocalizedStringKey
+        descriptionKey: LocalizedStringKey
+        color: Color
+        lowerBound: Double?
+        upperBound: Double?
+    }
+    class TrainingStressEntry["TrainingStressEntry"] {
+        <<struct>>
+        id: Workout.ID
+        type: WorkoutType
+        startDate: Date
+        stressScore: Double
+    }
     class WeekdayHeader["WeekdayHeader"] {
         <<struct>>
         calendar
@@ -204,6 +297,11 @@ classDiagram
         month: Date
         type: WorkoutType
     }
+    class ZoneDistributionBar["ZoneDistributionBar"] {
+        <<struct>>
+        zones: [TrainingLoadZone]
+        values: [Double]
+    }
     class Workout["Workout"] {
         <<Core: model>>
     }
@@ -212,6 +310,9 @@ classDiagram
     }
     class CalendarDayEntry["CalendarDayEntry"] {
         <<Calendar>>
+    }
+    class TrainingLoadDay["TrainingLoadDay"] {
+        <<Core: statistics>>
     }
     class UserPreferences["UserPreferences"] {
         <<Core: preferences>>
@@ -241,6 +342,19 @@ classDiagram
     RoutesMapSummaryCard --> SportDistance : totals
     SportDistance --> WorkoutType : type
     SportDistanceList --> SportDistance : totals
+    TrainingLoadChart --> TrainingLoadMetric : metric
+    TrainingLoadChart --> TrainingLoadDay : selectedDay
+    TrainingLoadChart --> TrainingLoadChart_WeeklyStress : weeklyStress
+    TrainingLoadChart *-- TrainingLoadChart_WeeklyStress
+    TrainingLoadMetric --> TrainingLoadZone : zones
+    TrainingLoadScene --> TrainingStressEntry : entries
+    TrainingLoadScene --> TrainingLoadDay : days
+    TrainingLoadScene --> TrainingLoadMetric : metric
+    TrainingLoadScene --> TrainingLoadPeriod : period
+    TrainingLoadScene --> WorkoutType : sport
+    TrainingLoadWidget --> TrainingLoadDay : days
+    TrainingStressEntry --> RouteCluster_ID : id
+    TrainingStressEntry --> WorkoutType : type
     WorkoutRouteCallout --> WorkoutRouteOverview : workout
     WorkoutRouteOverview --> RouteCluster_ID : id
     WorkoutRouteOverview --> WorkoutType : type
@@ -253,6 +367,7 @@ classDiagram
     YearDistanceWidget *-- YearDistanceWidget_MonthlyDistance
     YearDistanceWidget_MonthlyDistance_Key --> WorkoutType : type
     YearDistanceWidget_MonthlyDistance *-- YearDistanceWidget_MonthlyDistance_Key
+    ZoneDistributionBar --> TrainingLoadZone : zones
 ```
 
 | Type | Kind | Conforms to | Description |
@@ -276,6 +391,16 @@ classDiagram
 | [`RoutesMapWidget`](../../App/Features/Dashboard/RoutesMap/RoutesMapWidget.swift) | struct | View | Shows a preview of the routes of all workouts on a map. |
 | [`SportDistance`](../../App/Features/Dashboard/DistancePeriod.swift) | struct | Identifiable | The distance of a sport within a period. |
 | [`SportDistanceList`](../../App/Features/Dashboard/SportDistanceList.swift) | struct | View | Lists the distance per sport, each with the colour used for the sport in the calendar. |
+| [`TrainingLoadChart`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadChart.swift) | struct | View | Shows a metric of the training load over time, with its zones highlighted in the background. |
+| [`TrainingLoadChart.WeeklyStress`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadChart.swift) | struct | Identifiable | – |
+| [`TrainingLoadMetric`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadMetric.swift) | enum | CaseIterable, Hashable, Identifiable | The value of the training load a chart shows. |
+| [`TrainingLoadPeriod`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadMetric.swift) | enum | CaseIterable, Hashable, Identifiable | The span of time the training load scene shows. |
+| [`TrainingLoadRoute`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadScene.swift) | struct | RouteProtocol | – |
+| [`TrainingLoadScene`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadScene.swift) | struct | View | Analyses the development of fitness, fatigue and form over a selectable period, following the performance management chart. |
+| [`TrainingLoadValue`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadWidget.swift) | struct | View | A value of the training load with its title. |
+| [`TrainingLoadWidget`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadWidget.swift) | struct | View | Shows whether fitness is being gained, kept or lost, with the weekly ramp rate of the fitness over the last six weeks. |
+| [`TrainingLoadZone`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadMetric.swift) | struct | Identifiable | A range of values of a metric drawn as a coloured band behind a chart. |
+| [`TrainingStressEntry`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadMetric.swift) | struct | Identifiable | The information about a workout needed for the training load. |
 | [`WeekdayHeader`](../../App/Features/Dashboard/SportDistanceList.swift) | struct | View | The weekday symbols in the order of the calendar's first weekday, as the header of a calendar grid. |
 | [`WorkoutRouteCallout`](../../App/Features/Dashboard/RoutesMap/RoutesMapSummaryCard.swift) | struct | View | A small bubble with the core details of a workout, shown above its route while browsing the workouts in view. |
 | [`WorkoutRouteOverview`](../../App/Features/Dashboard/RoutesMap/WorkoutRouteOverview.swift) | struct | Identifiable, Sendable | The route of a workout reduced to what is needed to show many routes on one map. |
@@ -284,3 +409,4 @@ classDiagram
 | [`YearDistanceWidget`](../../App/Features/Dashboard/YearDistanceWidget.swift) | struct | View | Shows the distance covered within a year, by month and by sport. |
 | [`YearDistanceWidget.MonthlyDistance`](../../App/Features/Dashboard/YearDistanceWidget.swift) | struct | Identifiable | – |
 | [`YearDistanceWidget.MonthlyDistance.Key`](../../App/Features/Dashboard/YearDistanceWidget.swift) | struct | Hashable | – |
+| [`ZoneDistributionBar`](../../App/Features/Dashboard/TrainingLoad/TrainingLoadScene.swift) | struct | View | Shows the share of values in each zone as a horizontal bar. |

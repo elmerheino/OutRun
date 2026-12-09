@@ -5,9 +5,9 @@ joe's workout app is an iOS app for recording and viewing your workouts. It is a
 ## Features
 
 - Keep full control over your data: everything stays on your device, without accounts, ads or tracking
-- Record running, walking, hiking, cycling, skating, skiing, swimming and indoor rowing, with sport-specific figures and an estimate of each workout's training impact
+- Record running, walking, hiking, cycling, skating, skiing, swimming and indoor rowing, with sport-specific figures and an estimate of each workout's training impact, including a training stress score (TSS) estimated from the MET of the sport
 - An inverted pace chart, so faster sections are shown higher
-- A dashboard with your distance per sport, a distance calendar by day, week, month and year, and a map of all your routes
+- A dashboard with your distance per sport, a distance calendar by day, week, month and year, a training trend that shows whether you are gaining, keeping or losing fitness (following the performance management chart, with fitness, fatigue and form over selectable periods), and a map of all your routes
 - Share a workout as an image: a square card with the route on a map, or a photo with the route drawn onto it
 - Follow an active recording on the lock screen and in the Dynamic Island with Live Activities
 - Browse your workouts in a calendar and edit them afterwards

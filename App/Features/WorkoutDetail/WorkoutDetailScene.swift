@@ -358,6 +358,9 @@ struct WorkoutDetailScene: View {
                     LabeledContent("workout_impact_load") {
                         Text(impact.load, format: .number)
                     }
+                    LabeledContent("workout_impact_stress_score") {
+                        Text(impact.stressScore, format: .number)
+                    }
                     LabeledContent("workout_impact_intensity") {
                         Text(impact.intensity.description)
                     }

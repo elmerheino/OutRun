@@ -38,6 +38,7 @@ flowchart TD
 
     dashboard -- push --> distance["Distance calendar<br/>DistanceCalendarScene"]
     dashboard -- push --> routes["Routes map<br/>RoutesMapScene"]
+    dashboard -- push --> training["Training load<br/>TrainingLoadScene"]
 
     recording -- "sheet: add manually" --> edit["Edit workout<br/>WorkoutEditScene"]
     recording -- "sheet: scan rowing machine" --> rowingScan["Rowing machine scan<br/>RowingScanScene"]
@@ -56,6 +57,7 @@ flowchart LR
     dashboard["Dashboard<br/>DashboardScene"]
     dashboard -- "push: distance widget<br/>YearDistanceWidget" --> distance["Distance calendar<br/>DistanceCalendarScene"]
     dashboard -- "push: map widget<br/>RoutesMapWidget" --> routes["Routes map<br/>RoutesMapScene"]
+    dashboard -- "push: training widget<br/>TrainingLoadWidget" --> training["Training load<br/>TrainingLoadScene"]
 
     distance -- "push: a day with<br/>several workouts" --> selection["Workouts on a day<br/>WorkoutSelectionScene"]
     distance -- "full screen: a day<br/>with one workout" --> detail["Workout detail<br/>WorkoutDetailScene"]
@@ -66,6 +68,10 @@ flowchart LR
 
 The routes map shows the summary card (`RoutesMapSummaryCard`) of the workouts in view, the card of a selected
 workout, and count bubbles (`RouteClusterBubble`) when zoomed out.
+
+The training load scene shows the fitness (CTL), fatigue (ATL), form (TSB) and weekly ramp rate of the performance
+management chart for a selectable period and sport, with the zones of each chart (`TrainingLoadChart`) and the number
+of days spent in them.
 
 ## Calendar
 
