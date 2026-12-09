@@ -24,23 +24,52 @@ public struct StrengthExercise: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var type: StrengthExerciseType
     public var sets: [StrengthSet]
+    /// The body weight of the user in kilograms when the exercise was done, only kept for bodyweight exercises (see
+    /// ``StrengthExerciseType/isBodyweight``), where the weight of a set is the weight added to the body. `nil` if it is not known.
+    public var bodyweight: Double?
 
     /// The number of repetitions of all sets.
     public var repetitions: Int { sets.reduce(0) { $0 + $1.validRepetitions } }
 
-    /// The volume load of all sets in kilograms, the sum of the repetitions times the weight of each set.
-    public var volume: Double { sets.reduce(0) { $0 + $1.volume } }
+    /// The volume load of all sets in kilograms, the sum of the repetitions times the load of each set, see ``load(of:)``.
+    public var volume: Double {
+        sets.reduce(0) { volume, set in
+            guard let load = load(of: set) else { return volume }
+            return volume + Double(set.validRepetitions) * load
+        }
+    }
 
-    /// The heaviest weight lifted in kilograms, `nil` if no set has a weight.
-    public var heaviestWeight: Double? { sets.compactMap(\.weight).filter { $0 > 0 }.max() }
+    /// The highest one repetition maximum estimated from any of the sets, see ``StrengthSet/estimatedOneRepetitionMaximum``. For
+    /// bodyweight exercises it includes the body weight, so it is `nil` if the body weight is not known.
+    public var estimatedOneRepetitionMaximum: Double? {
+        guard !type.isBodyweight || bodyweight != nil else { return nil }
+        return sets.compactMap { set in
+            load(of: set).flatMap { Calculation.estimateOneRepetitionMaximum(weight: $0, repetitions: set.repetitions) }
+        }
+        .max()
+    }
 
-    /// The highest one repetition maximum estimated from any of the sets, see ``StrengthSet/estimatedOneRepetitionMaximum``.
-    public var estimatedOneRepetitionMaximum: Double? { sets.compactMap(\.estimatedOneRepetitionMaximum).max() }
+    /// The weight that could be added to the body for a single repetition of a bodyweight exercise, the estimated one repetition
+    /// maximum minus the body weight. `nil` for other exercises or if the body weight is not known.
+    public var estimatedAddedOneRepetitionMaximum: Double? {
+        guard type.isBodyweight, let bodyweight, let oneRepetitionMaximum = estimatedOneRepetitionMaximum else { return nil }
+        return oneRepetitionMaximum - bodyweight
+    }
 
-    public init(id: UUID = .init(), type: StrengthExerciseType, sets: [StrengthSet] = []) {
+    /// The weight moved in a set in kilograms: the weight of the set, plus the body weight for bodyweight exercises. `nil` if nothing
+    /// is known to be moved, i.e. a set without weight of an exercise that is not a bodyweight exercise or whose body weight is unknown.
+    public func load(of set: StrengthSet) -> Double? {
+        let addedWeight = set.weight.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        guard type.isBodyweight else { return addedWeight }
+        guard let bodyweight, bodyweight.isFinite, bodyweight > 0 else { return addedWeight }
+        return bodyweight + (addedWeight ?? 0)
+    }
+
+    public init(id: UUID = .init(), type: StrengthExerciseType, sets: [StrengthSet] = [], bodyweight: Double? = nil) {
         self.id = id
         self.type = type
         self.sets = sets
+        self.bodyweight = bodyweight
     }
 }
 
@@ -55,7 +84,7 @@ public struct StrengthSet: Codable, Hashable, Identifiable, Sendable {
 
     var validRepetitions: Int { max(repetitions, 0) }
 
-    /// The volume load of the set in kilograms, the repetitions times the weight.
+    /// The volume load of the set in kilograms, the repetitions times the weight, without the body weight of bodyweight exercises.
     public var volume: Double {
         guard let weight, weight.isFinite, weight > 0 else { return 0 }
         return Double(validRepetitions) * weight
@@ -65,12 +94,8 @@ public struct StrengthSet: Codable, Hashable, Identifiable, Sendable {
     /// `1RM = weight × (1 + repetitions / 30)`. `nil` if the set has no weight or repetitions, or too many repetitions for a meaningful
     /// estimate.
     public var estimatedOneRepetitionMaximum: Double? {
-        guard let weight, weight.isFinite, weight > 0, (1...Self.maximumRepetitionsForEstimate).contains(repetitions) else { return nil }
-        return repetitions == 1 ? weight : weight * (1 + Double(repetitions) / 30)
+        weight.flatMap { Calculation.estimateOneRepetitionMaximum(weight: $0, repetitions: repetitions) }
     }
-
-    /// Estimates of the one repetition maximum become unreliable with many repetitions.
-    static let maximumRepetitionsForEstimate = 15
 
     public init(id: UUID = .init(), repetitions: Int, weight: Double?) {
         self.id = id
@@ -281,6 +306,17 @@ extension Calculation {
     static let lightStrengthTrainingSetsPerHour: Double = 10
     static let vigorousStrengthTrainingSetsPerHour: Double = 30
 
+    /// Estimates of the one repetition maximum become unreliable with many repetitions.
+    static let maximumRepetitionsForOneRepetitionMaximum = 15
+
+    /// Estimates the weight that could be lifted once from a set with the formula by Epley: `1RM = weight × (1 + repetitions / 30)`.
+    /// - returns: The estimate in the unit of the weight, `nil` without a weight or repetitions, or with too many repetitions for a
+    ///   meaningful estimate.
+    public static func estimateOneRepetitionMaximum(weight: Double, repetitions: Int) -> Double? {
+        guard weight.isFinite, weight > 0, (1...maximumRepetitionsForOneRepetitionMaximum).contains(repetitions) else { return nil }
+        return repetitions == 1 ? weight : weight * (1 + Double(repetitions) / 30)
+    }
+
     /// The number of sets with at least one repetition.
     public static func calculateStrengthSets(of exercises: [StrengthExercise]) -> Int {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.repetitions > 0 }.count }
@@ -291,7 +327,7 @@ extension Calculation {
         exercises.reduce(0) { $0 + $1.repetitions }
     }
 
-    /// The volume load of all sets in kilograms, the sum of the repetitions times the weight of each set.
+    /// The volume load of all sets in kilograms, see ``StrengthExercise/volume``.
     public static func calculateStrengthVolume(of exercises: [StrengthExercise]) -> Double {
         exercises.reduce(0) { $0 + $1.volume }
     }

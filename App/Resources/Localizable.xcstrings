@@ -11394,6 +11394,166 @@
         }
       }
     },
+    "strength_bodyweight_%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körpergewicht %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body weight %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body weight %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso corporal %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids de corps %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichaamsgewicht %@"
+          }
+        }
+      }
+    },
+    "strength_bodyweight_footer_%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KG ist dein Körpergewicht von %@. Gib nur das zusätzliche Gewicht ein, z. B. mit Dipgürtel oder Gewichtsweste, oder lass es leer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW is your body weight of %@. Enter only the weight added on top of it, e.g. with a dip belt or weight vest, or leave it empty."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW is your body weight of %@. Enter only the weight added on top of it, e.g. with a dip belt or weight vest, or leave it empty."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PC es tu peso corporal de %@. Introduce solo el peso añadido, p. ej. con cinturón de lastre o chaleco, o déjalo vacío."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PdC est ton poids de corps de %@. Saisis seulement le poids ajouté, p. ex. avec une ceinture de lest ou un gilet lesté, ou laisse vide."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LG is je lichaamsgewicht van %@. Vul alleen het extra gewicht in, bijv. met een dipriem of gewichtsvest, of laat het leeg."
+          }
+        }
+      }
+    },
+    "strength_bodyweight_footer_unknown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KG ist dein Körpergewicht. Gib nur das zusätzliche Gewicht ein oder lass es leer. Trage dein Gewicht im Profil ein, damit es in Volumen und 1RM einfließt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW is your body weight. Enter only the weight added on top of it, or leave it empty. Add your weight to your profile to include your body weight in the volume and one-rep max."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW is your body weight. Enter only the weight added on top of it, or leave it empty. Add your weight to your profile to include your body weight in the volume and one-rep max."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PC es tu peso corporal. Introduce solo el peso añadido o déjalo vacío. Añade tu peso al perfil para incluirlo en el volumen y el 1RM."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PdC est ton poids de corps. Saisis seulement le poids ajouté ou laisse vide. Ajoute ton poids au profil pour l’inclure dans le volume et le 1RM."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LG is je lichaamsgewicht. Vul alleen het extra gewicht in of laat het leeg. Voeg je gewicht toe aan je profiel om het mee te tellen in volume en 1RM."
+          }
+        }
+      }
+    },
+    "strength_bodyweight_plus_%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KG + %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW + %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW + %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PC + %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PdC + %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LG + %@"
+          }
+        }
+      }
+    },
     "strength_estimated_one_repetition_maximum" : {
       "localizations" : {
         "de" : {
@@ -11830,6 +11990,166 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set toevoegen"
+          }
+        }
+      }
+    },
+    "strength_set_added_weight_placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lastre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lest"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra"
+          }
+        }
+      }
+    },
+    "strength_set_bodyweight_%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × KG"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × BW"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × BW"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × PC"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × PdC"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ × LG"
+          }
+        }
+      }
+    },
+    "strength_set_bodyweight_%@_plus_%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × KG + %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × BW + %2$@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × BW + %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × PC + %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × PdC + %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × LG + %2$@"
+          }
+        }
+      }
+    },
+    "strength_set_bodyweight_plus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KG +"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW +"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BW +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PC +"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PdC +"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LG +"
           }
         }
       }

@@ -30,6 +30,8 @@ struct StrengthExercisesFormSections: View {
 
     /// Exercises of earlier workouts, latest first, used to fill in the sets of an exercise added again.
     private let previousExercises: [StrengthExercise]
+    /// The body weight of the user from their profile in kilograms, used for bodyweight exercises that have none stored yet.
+    private let currentBodyweight: Double?
 
     private var weightUnit: UnitMass { userPreferences.safeLiftingWeightUnit(for: locale) }
 
@@ -65,7 +67,11 @@ struct StrengthExercisesFormSections: View {
         let id = exercise.wrappedValue.id
         Section {
             ForEach(exercise.sets) { $set in
-                setRow(for: $set, number: (exercise.wrappedValue.sets.firstIndex { $0.id == set.id } ?? 0) + 1)
+                setRow(
+                    for: $set,
+                    number: (exercise.wrappedValue.sets.firstIndex { $0.id == set.id } ?? 0) + 1,
+                    isBodyweight: exercise.wrappedValue.type.isBodyweight
+                )
             }
             .onDelete { offsets in
                 exercise.wrappedValue.sets.remove(atOffsets: offsets)
@@ -91,11 +97,26 @@ struct StrengthExercisesFormSections: View {
                 }
                 .textCase(nil)
             }
+        } footer: {
+            if exercise.wrappedValue.type.isBodyweight {
+                bodyweightFooter(for: exercise.wrappedValue)
+            }
+        }
+    }
+    
+    /// Explains that the weight of a set of a bodyweight exercise is added to the body weight, and which body weight is used.
+    @ViewBuilder
+    private func bodyweightFooter(for exercise: StrengthExercise) -> some View {
+        if let bodyweight = exercise.bodyweight ?? currentBodyweight {
+            let formattedBodyweight = StrengthSetFormatter.string(forWeight: bodyweight, unit: weightUnit, locale: locale)
+            Text("strength_bodyweight_footer_\(formattedBodyweight)")
+        } else {
+            Text("strength_bodyweight_footer_unknown")
         }
     }
 
     @ViewBuilder
-    private func setRow(for set: Binding<StrengthSet>, number: Int) -> some View {
+    private func setRow(for set: Binding<StrengthSet>, number: Int, isBodyweight: Bool) -> some View {
         HStack(spacing: .small) {
             Text("strength_set_number_\(number)")
                 .foregroundStyle(.secondary)
@@ -106,8 +127,14 @@ struct StrengthExercisesFormSections: View {
                 .frame(maxWidth: 64)
             Text(verbatim: "×")
                 .foregroundStyle(.secondary)
+            if isBodyweight {
+                // the weight of a bodyweight exercise is added to the body, e.g. with a dip belt
+                Text("strength_set_bodyweight_plus")
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+            }
             MeasurementTextField(
-                "strength_set_weight_placeholder",
+                isBodyweight ? "strength_set_added_weight_placeholder" : "strength_set_weight_placeholder",
                 measurement: weightBinding(for: set),
                 unit: weightUnit,
                 fractionLength: 0...2
@@ -117,9 +144,10 @@ struct StrengthExercisesFormSections: View {
         }
     }
 
-    init(exercises: Binding<[StrengthExercise]>, previousExercises: [StrengthExercise]) {
+    init(exercises: Binding<[StrengthExercise]>, previousExercises: [StrengthExercise], currentBodyweight: Double?) {
         self._exercises = exercises
         self.previousExercises = previousExercises
+        self.currentBodyweight = currentBodyweight
     }
 
     private func repetitionsBinding(for set: Binding<StrengthSet>) -> Binding<Int?> {
@@ -170,6 +198,16 @@ extension [StrengthExercise] {
             var exercise = exercise
             exercise.sets.removeAll { $0.repetitions <= 0 }
             return exercise.sets.isEmpty ? nil : exercise
+        }
+    }
+    
+    /// The exercises with the body weight kept for bodyweight exercises: the one stored with the exercise, or else the provided one.
+    /// Other exercises have none.
+    func withBodyweight(_ currentBodyweight: Double?) -> [StrengthExercise] {
+        map { exercise in
+            var exercise = exercise
+            exercise.bodyweight = exercise.type.isBodyweight ? exercise.bodyweight ?? currentBodyweight : nil
+            return exercise
         }
     }
 }

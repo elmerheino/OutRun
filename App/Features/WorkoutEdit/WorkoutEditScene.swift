@@ -75,7 +75,7 @@ struct WorkoutEditScene: View {
     
     /// The exercises to save, only kept for strength training.
     private var savedExercises: [StrengthExercise] {
-        isStrengthTraining ? exercises.withoutEmptySets : []
+        isStrengthTraining ? exercises.withoutEmptySets.withBodyweight(core.user?.weight) : []
     }
     
     /// The repetitions to save, which are the repetitions of all sets for strength training.
@@ -103,7 +103,7 @@ struct WorkoutEditScene: View {
             distance: distance,
             activeDuration: activeDuration,
             workoutType: type,
-            exercises: type == .strengthTraining ? exercises.withoutEmptySets : []
+            exercises: type == .strengthTraining ? exercises.withoutEmptySets.withBodyweight(core.user?.weight) : []
         )
     }
     
@@ -248,7 +248,11 @@ struct WorkoutEditScene: View {
             metadataSection
             metricsSection
             if isStrengthTraining {
-                StrengthExercisesFormSections(exercises: $exercises, previousExercises: previousExercises)
+                StrengthExercisesFormSections(
+                    exercises: $exercises,
+                    previousExercises: previousExercises,
+                    currentBodyweight: core.user?.weight
+                )
             }
             pausesSection
             commentSection

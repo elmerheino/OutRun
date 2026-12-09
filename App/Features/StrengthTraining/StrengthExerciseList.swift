@@ -35,8 +35,17 @@ struct StrengthExerciseList: View {
                 Divider()
             }
             VStack(alignment: .leading, spacing: .small) {
-                Text(verbatim: exercise.type.description)
-                    .font(.subheadline.weight(.semibold))
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: exercise.type.description)
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    if exercise.type.isBodyweight, let bodyweight = exercise.bodyweight {
+                        let formattedBodyweight = StrengthSetFormatter.string(forWeight: bodyweight, unit: weightUnit, locale: locale)
+                        Text("strength_bodyweight_\(formattedBodyweight)")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { setIndex, set in
                     HStack {
                         Text("strength_set_number_\(setIndex + 1)")
@@ -51,8 +60,13 @@ struct StrengthExerciseList: View {
                     HStack {
                         Text("strength_estimated_one_repetition_maximum")
                         Spacer()
-                        Text(verbatim: StrengthSetFormatter.string(forWeight: oneRepetitionMaximum, unit: weightUnit, locale: locale))
-                            .monospacedDigit()
+                        Text(verbatim: StrengthSetFormatter.string(
+                            forOneRepetitionMaximum: oneRepetitionMaximum,
+                            of: exercise,
+                            unit: weightUnit,
+                            locale: locale
+                        ))
+                        .monospacedDigit()
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -80,13 +94,32 @@ enum StrengthSetFormatter {
         .format(Measurement(value: kilograms, unit: UnitMass.kilograms).converted(to: unit))
     }
 
-    /// - parameter isBodyweight: Whether the weight of the set is added to the body, so it is shown with a plus sign.
+    /// Formats a set as its repetitions times its weight, e.g. "8 × 80 kg". The sets of bodyweight exercises are shown as the
+    /// repetitions times the body weight plus the added weight, e.g. "8 × BW + 10 kg" or "8 × BW" without added weight.
+    /// - parameter isBodyweight: Whether the weight of the set is added to the body.
     static func string(for set: StrengthSet, isBodyweight: Bool, unit: UnitMass, locale: Locale) -> String {
         let repetitions = set.repetitions.formatted(.number.locale(locale))
-        guard let weight = set.weight, weight > 0 else {
+        let weight = set.weight.flatMap { $0 > 0 ? $0 : nil }
+        if isBodyweight {
+            guard let weight else {
+                return String(localized: "strength_set_bodyweight_\(repetitions)", locale: locale)
+            }
+            let formattedWeight = string(forWeight: weight, unit: unit, locale: locale)
+            return String(localized: "strength_set_bodyweight_\(repetitions)_plus_\(formattedWeight)", locale: locale)
+        }
+        guard let weight else {
             return String(localized: "strength_set_repetitions_only_\(set.repetitions)", locale: locale)
         }
-        let formattedWeight = (isBodyweight ? "+" : "") + string(forWeight: weight, unit: unit, locale: locale)
-        return "\(repetitions) × \(formattedWeight)"
+        return "\(repetitions) × \(string(forWeight: weight, unit: unit, locale: locale))"
+    }
+
+    /// Formats the estimated one repetition maximum of an exercise. For bodyweight exercises it is shown as the body weight plus the
+    /// weight that could be added, e.g. "BW + 25 kg", as the total load is less telling.
+    static func string(forOneRepetitionMaximum oneRepetitionMaximum: Double, of exercise: StrengthExercise, unit: UnitMass, locale: Locale) -> String {
+        guard let addedWeight = exercise.estimatedAddedOneRepetitionMaximum else {
+            return string(forWeight: oneRepetitionMaximum, unit: unit, locale: locale)
+        }
+        let formattedWeight = string(forWeight: max(addedWeight, 0), unit: unit, locale: locale)
+        return String(localized: "strength_bodyweight_plus_\(formattedWeight)", locale: locale)
     }
 }

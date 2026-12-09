@@ -217,10 +217,11 @@ classDiagram
         id: UUID
         type: StrengthExerciseType
         sets: [StrengthSet]
+        bodyweight: Double?
         repetitions: Int
         volume: Double
-        heaviestWeight: Double?
         estimatedOneRepetitionMaximum: Double?
+        estimatedAddedOneRepetitionMaximum: Double?
     }
     class StrengthExerciseType["StrengthExerciseType"] {
         <<enum>>
@@ -259,7 +260,6 @@ classDiagram
         validRepetitions: Int
         volume: Double
         estimatedOneRepetitionMaximum: Double?
-        maximumRepetitionsForEstimate
     }
     class SyncServiceMapping["SyncServiceMapping"] {
         <<class>>

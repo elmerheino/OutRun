@@ -92,6 +92,41 @@ struct StrengthTrainingTests {
         #expect(pullUp.estimatedOneRepetitionMaximum == nil)
     }
 
+    @Test("Bodyweight Exercises Add The Weight To The Body")
+    func bodyweightExercises() throws {
+        let sets = [StrengthSet(repetitions: 10, weight: nil), StrengthSet(repetitions: 5, weight: 20)]
+        let chinUps = StrengthExercise(type: .chinUp, sets: sets, bodyweight: 80)
+        #expect(chinUps.load(of: sets[0]) == 80)
+        #expect(chinUps.load(of: sets[1]) == 100)
+        // 10 × 80 kg + 5 × (80 + 20) kg
+        #expect(chinUps.volume == 1300)
+        // Epley: 100 kg × (1 + 5 / 30) ≈ 116.7 kg, of which 80 kg are the body
+        let oneRepetitionMaximum = try #require(chinUps.estimatedOneRepetitionMaximum)
+        #expect(abs(oneRepetitionMaximum - 116.667) < 0.01)
+        let addedWeight = try #require(chinUps.estimatedAddedOneRepetitionMaximum)
+        #expect(abs(addedWeight - 36.667) < 0.01)
+
+        // without a known body weight only the added weight counts and no maximum can be estimated
+        let unknownBodyweight = StrengthExercise(type: .chinUp, sets: sets)
+        #expect(unknownBodyweight.volume == 100)
+        #expect(unknownBodyweight.estimatedOneRepetitionMaximum == nil)
+        #expect(unknownBodyweight.estimatedAddedOneRepetitionMaximum == nil)
+
+        // the body weight is ignored for other exercises
+        let bench = StrengthExercise(type: .benchPress, sets: [StrengthSet(repetitions: 5, weight: 60)], bodyweight: 80)
+        #expect(bench.volume == 300)
+        #expect(bench.estimatedAddedOneRepetitionMaximum == nil)
+    }
+
+    @Test("Exercises Without Body Weight Can Be Read")
+    func exercisesWithoutBodyweightCanBeRead() throws {
+        let json = #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","type":"chin_up","sets":[{"id":"7F9619FF-8B86-D011-B42D-00C04FC964FF","repetitions":8}]}"#
+        let exercise = try JSONDecoder().decode(StrengthExercise.self, from: Data(json.utf8))
+        #expect(exercise.type == .chinUp)
+        #expect(exercise.bodyweight == nil)
+        #expect(exercise.sets.first?.weight == nil)
+    }
+
     @Test("Strength Metrics")
     func strengthMetrics() {
         let training = workout(duration: 3600, exercises: exercises(sets: 3))

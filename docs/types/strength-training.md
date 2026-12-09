@@ -27,6 +27,7 @@ classDiagram
         isPickerPresented: Bool
         exercises: [StrengthExercise]
         previousExercises: [StrengthExercise]
+        currentBodyweight: Double?
         weightUnit: UnitMass
         customExercises: [StrengthExerciseType]
     }
