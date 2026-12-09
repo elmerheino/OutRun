@@ -22,6 +22,7 @@ again after changing the code instead of editing them by hand.
 | [Workout map](workout-map.md) | 5 | The full-screen map of a workout's route. |
 | [Workout images](workout-share.md) | 14 | Sharing a workout as an image. |
 | [Rowing machine scan](rowing-scan.md) | 7 | Adding an indoor rowing workout from a photo of the rowing machine's monitor. |
+| [Strength training](strength-training.md) | 4 | Entering and showing the exercises, sets, repetitions and weights of a gym workout. |
 | [Settings](settings.md) | 30 | The settings and their pages, including backups, Apple Health and units. |
 | [Setup](setup.md) | 10 | The setup shown on first launch. |
 | [Legal documents](legal.md) | 5 | The terms, privacy policy and about page. |
@@ -32,7 +33,7 @@ again after changing the code instead of editing them by hand.
 | [Shared views](shared-views.md) | 72 | Views, charts, modifiers and styles used across the app. |
 | [Shared helpers](shared-helpers.md) | 2 | Small helpers used across the app. |
 | [Widgets](widgets.md) | 10 | The widget extension with the workout Live Activity. |
-| [Core: model](core-model.md) | 37 | The SwiftData model, its schema versions and the raw (codable) forms of the data. |
+| [Core: model](core-model.md) | 49 | The SwiftData model, its schema versions and the raw (codable) forms of the data. |
 | [Core: database](core-data.md) | 3 | Reading and writing the database. |
 | [Core: recording](core-recording.md) | 18 | Recording a workout with location and altitude data. |
 | [Core: sync](core-sync.md) | 14 | Syncing workouts with other services such as Apple Health. |

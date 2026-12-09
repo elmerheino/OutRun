@@ -17,6 +17,7 @@ classDiagram
         resumeAction: ❨❩ → Void
         addManuallyAction: ❨❨❩ → Void❩?
         scanRowingMonitorAction: ❨❨❩ → Void❩?
+        logStrengthTrainingAction: ❨❨❩ → Void❩?
     }
     class RecordingRoute["RecordingRoute"] {
         <<struct>>

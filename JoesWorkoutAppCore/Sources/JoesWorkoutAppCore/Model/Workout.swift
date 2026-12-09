@@ -37,6 +37,9 @@ public class Workout: WorkoutProtocol {
     public var creationDate: Date
     public var lastEditDate: Date
     @Attribute(.preserveValueOnDeletion) public private(set) var rawSource: WorkoutSource.RawValue
+    /// The exercises of a strength training workout encoded as JSON, `nil` if there are none. They are stored as data instead of models
+    /// of their own as they are only ever read and written as a whole.
+    public private(set) var rawExercises: Data?
     
     @Relationship(deleteRule: .cascade, inverse: \WorkoutRouteDataSample.workout) public var route: [WorkoutRouteDataSample] = []
     @Relationship(deleteRule: .cascade, inverse: \WorkoutHeartRateDataSample.workout) public var heartRates: [WorkoutHeartRateDataSample] = []
@@ -54,6 +57,11 @@ public class Workout: WorkoutProtocol {
         set { rawSource = newValue.rawValue }
     }
     
+    public var exercises: [StrengthExercise] {
+        get { Self.decodeExercises(from: rawExercises) }
+        set { rawExercises = Self.encodeExercises(newValue) }
+    }
+    
     public init(
         id: UUID = .init(),
         type: WorkoutType,
@@ -67,7 +75,8 @@ public class Workout: WorkoutProtocol {
         comment: String? = nil,
         creationDate: Date,
         lastEditDate: Date? = nil,
-        source: WorkoutSource
+        source: WorkoutSource,
+        exercises: [StrengthExercise] = []
     ) {
         self.id = id
         self.rawType = type.rawValue
@@ -82,6 +91,7 @@ public class Workout: WorkoutProtocol {
         self.creationDate = creationDate
         self.lastEditDate = lastEditDate ?? creationDate
         self.rawSource = source.rawValue
+        self.rawExercises = Self.encodeExercises(exercises)
     }
     
     /// - note: this initializer leaves out any kind of samples. Samples must be inserted into the context and linked manually.
@@ -99,7 +109,18 @@ public class Workout: WorkoutProtocol {
             comment: workout.comment,
             creationDate: workout.creationDate,
             lastEditDate: workout.lastEditDate,
-            source: workout.source
+            source: workout.source,
+            exercises: workout.exercises
         )
+    }
+    
+    static func encodeExercises(_ exercises: [StrengthExercise]) -> Data? {
+        guard !exercises.isEmpty else { return nil }
+        return try? JSONEncoder().encode(exercises)
+    }
+    
+    static func decodeExercises(from data: Data?) -> [StrengthExercise] {
+        guard let data else { return [] }
+        return (try? JSONDecoder().decode([StrengthExercise].self, from: data)) ?? []
     }
 }

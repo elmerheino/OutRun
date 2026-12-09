@@ -220,7 +220,7 @@ classDiagram
         calendar
         days: [TrainingLoadDay]
         action: ❨❩ → Void
-        shownDays: [TrainingLoadDay]
+        recentDays: [TrainingLoadDay]
     }
     class TrainingLoadZone["TrainingLoadZone"] {
         <<struct>>

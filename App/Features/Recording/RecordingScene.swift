@@ -220,7 +220,8 @@ struct RecordingScene: View {
                 pauseAction: pauseAction,
                 resumeAction: resumeAction,
                 addManuallyAction: addManually,
-                scanRowingMonitorAction: { showRowingScan = true }
+                scanRowingMonitorAction: { showRowingScan = true },
+                logStrengthTrainingAction: logStrengthTraining
             )
             .padding(recordingButtonPadding?.rawValue ?? .zero)
         }
@@ -365,6 +366,11 @@ struct RecordingScene: View {
     /// Opens the form to enter a workout manually, pushed onto the recording scene so saving it returns here.
     private func addManually() {
         node.route(WorkoutEditRoute(id: nil))
+    }
+
+    /// Opens the form for a gym workout ending now, where the exercises, sets, repetitions and weights are entered.
+    private func logStrengthTraining() {
+        node.route(WorkoutEditRoute(id: nil, draft: .strengthTraining(endingAt: .now)))
     }
 
     /// Opens the form filled in with the workout read from a rowing machine's monitor, after the scan's sheet is gone.

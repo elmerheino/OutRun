@@ -122,7 +122,8 @@ actor Database: ModelActor {
                     weight: (try? fetchOptionalUser())?.weight,
                     distance: workout.distance,
                     activeDuration: activeDuration,
-                    workoutType: workout.type
+                    workoutType: workout.type,
+                    exercises: workout.exercises
                 )
             }
             workout.lastEditDate = .now
@@ -491,6 +492,7 @@ actor Database: ModelActor {
             databaseWorkout.creationDate = workout.creationDate
             databaseWorkout.lastEditDate = workout.lastEditDate
             databaseWorkout.source = workout.source
+            databaseWorkout.exercises = workout.exercises
             deleteChildren(of: databaseWorkout)
             databaseWorkout.route = workout.route.map { WorkoutRouteDataSample.init(from: $0) }
             databaseWorkout.heartRates = workout.heartRates.map { WorkoutHeartRateDataSample(from: $0) }

@@ -42,6 +42,7 @@ flowchart TD
 
     recording -- "sheet: add manually" --> edit["Edit workout<br/>WorkoutEditScene"]
     recording -- "sheet: scan rowing machine" --> rowingScan["Rowing machine scan<br/>RowingScanScene"]
+    recording -- "sheet: log gym workout" --> edit
     rowingScan -- "sheet: filled in<br/>from the photo" --> edit
     recording -- "full screen: when saved" --> detail
 
@@ -120,7 +121,7 @@ flowchart LR
 
 ## Adding a workout without recording
 
-The start screen of a recording has an "Add Manually" menu with two ways to add a workout.
+The start screen of a recording has an "Add Manually" menu with three ways to add a workout.
 
 ```mermaid
 flowchart LR
@@ -130,10 +131,17 @@ flowchart LR
     scan -- "full screen: take photo" --> camera["Camera<br/>CameraPicker"]
     scan -- "choose photo" --> photos["Photo picker<br/>PhotosPicker"]
     scan -- "continue: sheet, filled in<br/>with a WorkoutDraft" --> edit
+    recording -- "sheet: log gym workout" --> edit
+    edit -- "sheet: add exercise" --> picker["Exercise picker<br/>StrengthExercisePicker"]
 ```
 
 `RowingMonitorScanner` reads the photo with Apple's on-device text recognition (Vision), and `RowingMonitorReading` picks the
 elapsed time, distance, average pace and stroke rate out of the recognised text.
+
+"Log Gym Workout" opens the form as a strength training workout of the last hour. For strength training the form replaces the
+distance and repetitions with `StrengthExercisesFormSections`, a section per exercise with a row per set (repetitions and weight).
+An exercise is chosen in `StrengthExercisePicker` from the common exercises grouped by muscle group, or named by searching for it,
+and starts with the sets it was last done with.
 
 ## Setup and legacy migration
 

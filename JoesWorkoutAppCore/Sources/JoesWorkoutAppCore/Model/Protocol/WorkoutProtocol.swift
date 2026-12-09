@@ -47,6 +47,8 @@ public protocol WorkoutProtocol: Identifiable, Equatable {
     var pauses: [WorkoutPauseType] { get }
     var events: [WorkoutEventType] { get }
     var serviceMappings: [SyncServiceMappingType] { get }
+    /// The exercises of a strength training workout in the order they were done, empty for other workouts.
+    var exercises: [StrengthExercise] { get }
 }
 
 public extension WorkoutProtocol {

@@ -24,7 +24,8 @@ classDiagram
         migratedValueKey
         schemas: [any VersionedSchema.Type]
         stages: [MigrationStage]
-        migrateV2ToCurrent: MigrationStage
+        migrateV2_0_0ToV2_0_1: MigrationStage
+        migrateV2_0_1ToV2_0_2: MigrationStage
     }
     class ModelSchemaV2_0_0["ModelSchemaV2_0_0"] {
         <<enum>>
@@ -50,6 +51,68 @@ classDiagram
         lastEditDate: Date
     }
     class ModelSchemaV2_0_1["ModelSchemaV2_0_1"] {
+        <<enum>>
+        versionIdentifier
+        models: [any PersistentModel.Type]
+    }
+    class ModelSchemaV2_0_1_SyncServiceMapping["ModelSchemaV2_0_1.SyncServiceMapping"] {
+        <<class>>
+        serviceIdentifier: String
+        externalId: String?
+        externalUrl: String?
+        lastEditDateSynced: Date?
+        rawSyncStatus: String
+        workout: Workout?
+    }
+    class ModelSchemaV2_0_1_Workout["ModelSchemaV2_0_1.Workout"] {
+        <<class>>
+        id: UUID
+        rawType: String
+        distance: Double
+        startDate: Date
+        endDate: Date?
+        energy: Double?
+        repetitions: Int?
+        isRace: Bool
+        name: String?
+        comment: String?
+        creationDate: Date
+        lastEditDate: Date
+        rawSource: String
+        route: [WorkoutRouteDataSample]
+        … 4 more
+    }
+    class ModelSchemaV2_0_1_WorkoutEvent["ModelSchemaV2_0_1.WorkoutEvent"] {
+        <<class>>
+        rawType: Int
+        timestamp: Date
+        workout: Workout?
+    }
+    class ModelSchemaV2_0_1_WorkoutHeartRateDataSample["ModelSchemaV2_0_1.WorkoutHeartRateDataSample"] {
+        <<class>>
+        heartRate: UInt8
+        timestamp: Date
+        workout: Workout?
+    }
+    class ModelSchemaV2_0_1_WorkoutPause["ModelSchemaV2_0_1.WorkoutPause"] {
+        <<class>>
+        startDate: Date
+        endDate: Date
+        userInitiated: Bool
+        workout: Workout?
+    }
+    class ModelSchemaV2_0_1_WorkoutRouteDataSample["ModelSchemaV2_0_1.WorkoutRouteDataSample"] {
+        <<class>>
+        timestamp: Date
+        latitude: Double
+        longitude: Double
+        altitude: Float
+        horizontalAccuracy: Float
+        verticalAccuracy: Float
+        speed: Float
+        workout: Workout?
+    }
+    class ModelSchemaV2_0_2["ModelSchemaV2_0_2"] {
         <<enum>>
         versionIdentifier
         models: [any PersistentModel.Type]
@@ -96,7 +159,25 @@ classDiagram
         lastEditDate: Date
         source: WorkoutSource
         heartRates: [RawWorkoutHeartRateDataSample]
-        … 4 more
+        … 5 more
+    }
+    class RawWorkout_CodingKeys["RawWorkout.CodingKeys"] {
+        <<enum>>
+        case id
+        case type
+        case distance
+        case startDate
+        case endDate
+        case energy
+        case repetitions
+        case isRace
+        case name
+        case comment
+        case creationDate
+        case lastEditDate
+        case source
+        case heartRates
+        … 5 more
     }
     class RawWorkoutEvent["RawWorkoutEvent"] {
         <<struct>>
@@ -130,6 +211,55 @@ classDiagram
         debugDescription: String
         case male
         case female
+    }
+    class StrengthExercise["StrengthExercise"] {
+        <<struct>>
+        id: UUID
+        type: StrengthExerciseType
+        sets: [StrengthSet]
+        repetitions: Int
+        volume: Double
+        heaviestWeight: Double?
+        estimatedOneRepetitionMaximum: Double?
+    }
+    class StrengthExerciseType["StrengthExerciseType"] {
+        <<enum>>
+        customPrefix
+        allCases: [StrengthExerciseType]
+        rawValue: String
+        description: String
+        muscleGroup: StrengthMuscleGroup?
+        isBodyweight: Bool
+        case benchPress
+        case inclineBenchPress
+        case dumbbellBenchPress
+        case dumbbellFly
+        case pushUp
+        case dip
+        case overheadPress
+        case dumbbellShoulderPress
+        … 25 more
+    }
+    class StrengthMuscleGroup["StrengthMuscleGroup"] {
+        <<enum>>
+        id: Self
+        description: String
+        exercises: [StrengthExerciseType]
+        case chest
+        case back
+        case shoulders
+        case legs
+        case arms
+    }
+    class StrengthSet["StrengthSet"] {
+        <<struct>>
+        id: UUID
+        repetitions: Int
+        weight: Double?
+        validRepetitions: Int
+        volume: Double
+        estimatedOneRepetitionMaximum: Double?
+        maximumRepetitionsForEstimate
     }
     class SyncServiceMapping["SyncServiceMapping"] {
         <<class>>
@@ -197,8 +327,8 @@ classDiagram
         creationDate: Date
         lastEditDate: Date
         rawSource: WorkoutSource.RawValue
-        route: [WorkoutRouteDataSample]
-        … 6 more
+        rawExercises: Data?
+        … 8 more
     }
     class WorkoutEvent["WorkoutEvent"] {
         <<class>>
@@ -263,7 +393,7 @@ classDiagram
         lastEditDate: Date
         source: WorkoutSource
         heartRates: [WorkoutHeartRateDataSampleType]
-        … 4 more
+        … 5 more
     }
     class WorkoutRouteDataSample["WorkoutRouteDataSample"] {
         <<class>>
@@ -323,7 +453,7 @@ classDiagram
         countsSteps: Bool
         repetitionKind: RepetitionKind
         prefersSpeed: Bool
-        … 14 more
+        … 15 more
     }
     class WorkoutType_JointImpact["WorkoutType.JointImpact"] {
         <<enum>>
@@ -337,6 +467,7 @@ classDiagram
         case steps
         case cycleStrokes
         case strokes
+        case lifts
     }
     class SyncMode["SyncMode"] {
         <<Core: sync>>
@@ -349,6 +480,22 @@ classDiagram
     ModelSchemaV2_0_0 *-- ModelSchemaV2_0_0_SyncServiceState
     ModelSchemaV2_0_0_User --> Sex : sex
     ModelSchemaV2_0_0 *-- ModelSchemaV2_0_0_User
+    ModelSchemaV2_0_1_SyncServiceMapping --> Workout : workout
+    ModelSchemaV2_0_1 *-- ModelSchemaV2_0_1_SyncServiceMapping
+    ModelSchemaV2_0_1_Workout --> WorkoutRouteDataSample : route
+    ModelSchemaV2_0_1_Workout --> WorkoutHeartRateDataSample : heartRates
+    ModelSchemaV2_0_1_Workout --> WorkoutPause : pauses
+    ModelSchemaV2_0_1_Workout --> WorkoutEvent : events
+    ModelSchemaV2_0_1_Workout --> SyncServiceMapping : serviceMappings
+    ModelSchemaV2_0_1 *-- ModelSchemaV2_0_1_Workout
+    ModelSchemaV2_0_1_WorkoutEvent --> Workout : workout
+    ModelSchemaV2_0_1 *-- ModelSchemaV2_0_1_WorkoutEvent
+    ModelSchemaV2_0_1_WorkoutHeartRateDataSample --> Workout : workout
+    ModelSchemaV2_0_1 *-- ModelSchemaV2_0_1_WorkoutHeartRateDataSample
+    ModelSchemaV2_0_1_WorkoutPause --> Workout : workout
+    ModelSchemaV2_0_1 *-- ModelSchemaV2_0_1_WorkoutPause
+    ModelSchemaV2_0_1_WorkoutRouteDataSample --> Workout : workout
+    ModelSchemaV2_0_1 *-- ModelSchemaV2_0_1_WorkoutRouteDataSample
     RawSyncServiceMapping ..|> SyncServiceMappingProtocol
     RawSyncServiceMapping --> WorkoutSyncStatus : syncStatus
     RawSyncServiceState --> SyncMode : lastSyncMode
@@ -363,11 +510,17 @@ classDiagram
     RawWorkout --> RawWorkoutPause : pauses
     RawWorkout --> RawWorkoutEvent : events
     RawWorkout --> RawSyncServiceMapping : serviceMappings
+    RawWorkout --> StrengthExercise : exercises
+    RawWorkout *-- RawWorkout_CodingKeys
     RawWorkoutEvent ..|> WorkoutEventProtocol
     RawWorkoutEvent --> WorkoutEventType : type
     RawWorkoutHeartRateDataSample ..|> WorkoutHeartRateDataSampleProtocol
     RawWorkoutPause ..|> WorkoutPauseProtocol
     RawWorkoutRouteDataSample ..|> WorkoutRouteDataSampleProtocol
+    StrengthExercise --> StrengthExerciseType : type
+    StrengthExercise --> StrengthSet : sets
+    StrengthExerciseType --> StrengthMuscleGroup : muscleGroup
+    StrengthMuscleGroup --> StrengthExerciseType : exercises
     SyncServiceMapping ..|> SyncServiceMappingProtocol
     SyncServiceMapping --> Workout : workout
     SyncServiceMapping --> WorkoutSyncStatus : syncStatus
@@ -386,6 +539,7 @@ classDiagram
     Workout --> SyncServiceMapping : serviceMappings
     Workout --> WorkoutType : type
     Workout --> WorkoutSource : source
+    Workout --> StrengthExercise : exercises
     WorkoutEvent ..|> WorkoutEventProtocol
     WorkoutEvent --> Workout : workout
     WorkoutEvent --> WorkoutEventType : type
@@ -397,6 +551,7 @@ classDiagram
     WorkoutProtocol --> WorkoutType : type
     WorkoutProtocol --> WorkoutSource : source
     WorkoutProtocol --> WorkoutEventType : events
+    WorkoutProtocol --> StrengthExercise : exercises
     WorkoutRouteDataSample ..|> WorkoutRouteDataSampleProtocol
     WorkoutRouteDataSample --> Workout : workout
     WorkoutType --> HealthSyncService_SupportedHealthKitType : healthKitDistanceType
@@ -414,16 +569,28 @@ classDiagram
 | [`ModelSchemaV2_0_0`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_0.swift) | enum | VersionedSchema | The schema of existing stores, which is only used to migrate them. |
 | [`ModelSchemaV2_0_0.SyncServiceState`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_0.swift) | class | – | – |
 | [`ModelSchemaV2_0_0.User`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_0.swift) | class | – | – |
-| [`ModelSchemaV2_0_1`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | enum | VersionedSchema | – |
+| [`ModelSchemaV2_0_1`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | enum | VersionedSchema | The schema of existing stores before the exercises of strength training were added, which is only used to migrate them. |
+| [`ModelSchemaV2_0_1.SyncServiceMapping`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | class | – | – |
+| [`ModelSchemaV2_0_1.Workout`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | class | – | – |
+| [`ModelSchemaV2_0_1.WorkoutEvent`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | class | – | – |
+| [`ModelSchemaV2_0_1.WorkoutHeartRateDataSample`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | class | – | – |
+| [`ModelSchemaV2_0_1.WorkoutPause`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | class | – | – |
+| [`ModelSchemaV2_0_1.WorkoutRouteDataSample`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_1.swift) | class | – | – |
+| [`ModelSchemaV2_0_2`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Schema/ModelSchemaV2_0_2.swift) | enum | VersionedSchema | Adds the exercises of strength training workouts to Workout. |
 | [`RawSyncServiceMapping`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawSyncServiceMapping.swift) | struct | Codable, Equatable, Sendable, SyncServiceMappingProtocol | – |
 | [`RawSyncServiceState`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawSyncServiceState.swift) | struct | – | – |
 | [`RawUser`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawUser.swift) | struct | UserProtocol, Sendable | – |
 | [`RawWorkout`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawWorkout.swift) | struct | Codable, Sendable, WorkoutProtocol | – |
+| [`RawWorkout.CodingKeys`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawWorkout.swift) | enum | String, CodingKey | – |
 | [`RawWorkoutEvent`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawWorkoutEvent.swift) | struct | Codable, Sendable, WorkoutEventProtocol | – |
 | [`RawWorkoutHeartRateDataSample`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawWorkoutHeartRateDataSample.swift) | struct | Codable, Sendable, WorkoutHeartRateDataSampleProtocol | – |
 | [`RawWorkoutPause`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawWorkoutPause.swift) | struct | Codable, Sendable, WorkoutPauseProtocol | – |
 | [`RawWorkoutRouteDataSample`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Raw/RawWorkoutRouteDataSample.swift) | struct | Codable, Sendable, WorkoutRouteDataSampleProtocol | – |
 | [`Sex`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Helper/Sex.swift) | enum | String, CaseIterable, Codable, CustomDebugStringConvertible, CustomStringConvertible, Hashable, Sendable | – |
+| [`StrengthExercise`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Helper/StrengthExercise.swift) | struct | Codable, Hashable, Identifiable, Sendable | An exercise of a strength training workout with the sets done of it, in the order they were done. |
+| [`StrengthExerciseType`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Helper/StrengthExercise.swift) | enum | CaseIterable, Codable, CustomStringConvertible, Hashable, RawRepresentable, Sendable | The kind of a strength training exercise, either one of the common exercises or one named by the user. |
+| [`StrengthMuscleGroup`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Helper/StrengthExercise.swift) | enum | CaseIterable, Hashable, Identifiable, Sendable | The muscle group an exercise mainly trains, used to group the exercises. |
+| [`StrengthSet`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Helper/StrengthExercise.swift) | struct | Codable, Hashable, Identifiable, Sendable | A set of a strength training exercise. |
 | [`SyncServiceMapping`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/SyncServiceMapping.swift) | class | SyncServiceMappingProtocol | – |
 | [`SyncServiceMappingProtocol`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/Protocol/SyncServiceMappingProtocol.swift) | protocol | Equatable | – |
 | [`SyncServiceState`](../../JoesWorkoutAppCore/Sources/JoesWorkoutAppCore/Model/SyncServiceState.swift) | class | – | – |

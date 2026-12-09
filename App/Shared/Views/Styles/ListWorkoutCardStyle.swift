@@ -54,9 +54,9 @@ private struct ListWorkoutCardStyleView: View {
     @ViewBuilder
     private func metrics(for workout: any WorkoutProtocol) -> some View {
         HFlowLayout(horizontalSpacing: Spacing.regular, verticalSpacing: .small) {
-            WorkoutMetricLabeledContent(.distance, for: workout)
-            WorkoutMetricLabeledContent(.activeDuration, for: workout)
-            WorkoutMetricLabeledContent(.pace, for: workout)
+            ForEach(workout.type.cardMetrics, id: \.self) { metric in
+                WorkoutMetricLabeledContent(metric, for: workout)
+            }
         }
         .labeledContentStyle(.metric(size: .small))
     }

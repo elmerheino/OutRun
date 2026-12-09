@@ -42,6 +42,9 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
     case averagePower
     case distancePerStroke
     case skiRuns
+    case exercises
+    case sets
+    case volume
     
     public var description: String {
         switch self {
@@ -67,6 +70,9 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
         case .averagePower: .init(localized: "workout_metric_average_power", bundle: .module)
         case .distancePerStroke: .init(localized: "workout_metric_distance_per_stroke", bundle: .module)
         case .skiRuns: .init(localized: "workout_metric_ski_runs", bundle: .module)
+        case .exercises: .init(localized: "workout_metric_exercises", bundle: .module)
+        case .sets: .init(localized: "workout_metric_sets", bundle: .module)
+        case .volume: .init(localized: "workout_metric_volume", bundle: .module)
         }
     }
     
@@ -77,6 +83,7 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
             case .steps: .init(localized: "workout_metric_repetitions_steps", bundle: .module)
             case .cycleStrokes: .init(localized: "workout_metric_repetitions_cycle_strokes", bundle: .module)
             case .strokes: .init(localized: "workout_metric_repetitions_strokes", bundle: .module)
+            case .lifts: .init(localized: "workout_metric_repetitions_lifts", bundle: .module)
             }
         case .split where workoutType == .indoorRowing:
             .init(localized: "workout_metric_split_rowing", bundle: .module)
@@ -200,6 +207,24 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
             } else {
                 nil
             }
+        case .exercises:
+            if !workout.exercises.isEmpty {
+                .integerValue(workout.exercises.count)
+            } else {
+                nil
+            }
+        case .sets:
+            if Calculation.calculateStrengthSets(of: workout.exercises) > 0 {
+                .integerValue(Calculation.calculateStrengthSets(of: workout.exercises))
+            } else {
+                nil
+            }
+        case .volume:
+            if Calculation.calculateStrengthVolume(of: workout.exercises) > 0 {
+                .weightMeasurement(.init(value: Calculation.calculateStrengthVolume(of: workout.exercises), unit: .kilograms))
+            } else {
+                nil
+            }
         }
     }
     
@@ -278,5 +303,7 @@ public enum WorkoutMetric: CaseIterable, CustomStringConvertible, Sendable {
         case ratePerMinute(Double)
         /// Represents a power output.
         case power(Measurement<UnitPower>)
+        /// Represents a lifted weight or the volume load of strength training.
+        case weightMeasurement(Measurement<UnitMass>)
     }
 }
