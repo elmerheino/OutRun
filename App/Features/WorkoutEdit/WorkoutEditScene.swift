@@ -30,6 +30,8 @@ struct WorkoutEditScene: View {
     @Environment(JoesWorkoutAppCore.self) private var core
     @Environment(UserPreferences.self) private var userPreferences
     @Query private var lastWorkout: [Workout]
+    /// The latest strength training workouts, whose exercises are offered again.
+    @Query private var recentStrengthWorkouts: [Workout]
     
     @State private var selectedChartType: WorkoutChartMetric = .speed
     @State private var zoomLevel: ChartZoomLevel = .whole
@@ -51,6 +53,7 @@ struct WorkoutEditScene: View {
     @State private var poolLengths: Int?
     @State private var editablePauses: [EditablePause]
     @State private var comment: String
+    @State private var exercises: [StrengthExercise]
     
     private let workout: (any WorkoutProtocol)?
     /// The values the form was filled in with when creating a workout, if any.
@@ -61,17 +64,46 @@ struct WorkoutEditScene: View {
     private let chartHeight: CGFloat = 180
     
     private var defaultWorkoutType: WorkoutType { userPreferences.defaultWorkoutType ?? lastWorkout.last?.type ?? .running }
-    private var canSave: Bool { type != nil && startDate < endDate && distance != nil && conflictingPauseIds.isEmpty }
+    private var canSave: Bool { type != nil && startDate < endDate && savedDistance != nil && conflictingPauseIds.isEmpty }
+    
+    private var isStrengthTraining: Bool { type == .strengthTraining }
+    
+    /// The distance to save, which is always zero for workout types without a distance.
+    private var savedDistance: Double? {
+        type?.hasDistance == false ? 0 : distance
+    }
+    
+    /// The exercises to save, only kept for strength training.
+    private var savedExercises: [StrengthExercise] {
+        isStrengthTraining ? exercises.withoutEmptySets.withBodyweight(core.user?.weight) : []
+    }
+    
+    /// The repetitions to save, which are the repetitions of all sets for strength training.
+    private var savedRepetitions: Int? {
+        guard isStrengthTraining else { return repetitions }
+        let repetitions = Calculation.calculateStrengthRepetitions(of: savedExercises)
+        return repetitions > 0 ? repetitions : nil
+    }
+    
+    /// The exercises of earlier strength training workouts, latest first.
+    private var previousExercises: [StrengthExercise] {
+        recentStrengthWorkouts.filter { $0.id != workout?.id }.flatMap(\.exercises)
+    }
 
     private var calculatedEnergy: Double? {
-        guard let distance, let type else { return nil }
+        calculatedEnergy(with: exercises)
+    }
+    
+    private func calculatedEnergy(with exercises: [StrengthExercise]) -> Double? {
+        guard let distance = savedDistance, let type else { return nil }
         let pauseDuration = sortedValidPauses.reduce(TimeInterval.zero) { $0 + $1.duration }
         let activeDuration = startDate.distance(to: endDate) - pauseDuration
         return Calculation.calculateBurnedEnergy(
             weight: core.user?.weight,
             distance: distance,
             activeDuration: activeDuration,
-            workoutType: type
+            workoutType: type,
+            exercises: type == .strengthTraining ? exercises.withoutEmptySets.withBodyweight(core.user?.weight) : []
         )
     }
     
@@ -206,7 +238,7 @@ struct WorkoutEditScene: View {
 
     var body: some View {
         Form {
-            if draft != nil {
+            if draft?.isReadFromPhoto == true {
                 Section {
                     Label("workout_edit_draft_notice", systemImage: "text.viewfinder")
                         .font(.subheadline)
@@ -215,6 +247,13 @@ struct WorkoutEditScene: View {
             }
             metadataSection
             metricsSection
+            if isStrengthTraining {
+                StrengthExercisesFormSections(
+                    exercises: $exercises,
+                    previousExercises: previousExercises,
+                    currentBodyweight: core.user?.weight
+                )
+            }
             pausesSection
             commentSection
         }
@@ -234,6 +273,11 @@ struct WorkoutEditScene: View {
         }
         .task(updateSectionedData)
         .onChange(of: editablePauses) { updateSectionedData() }
+        .onChange(of: exercises) { oldExercises, newExercises in
+            // keeps the estimated energy of strength training up to date with the sets, unless the user entered an energy of their own
+            guard isStrengthTraining, energy == nil || energy == calculatedEnergy(with: oldExercises) else { return }
+            energy = calculatedEnergy(with: newExercises)
+        }
         .onChange(of: availableChartTypes) { _, newTypes in
             if !newTypes.isEmpty && !newTypes.contains(selectedChartType) {
                 selectedChartType = newTypes[0]
@@ -261,13 +305,15 @@ struct WorkoutEditScene: View {
             datePicker(WorkoutMetric.startTime.description, date: $startDate)
             datePicker(WorkoutMetric.endTime.description, date: $endDate)
             Group {
-                LabeledContent(WorkoutMetric.distance.description) {
-                    MeasurementTextField(
-                        "required",
-                        measurement: distanceMeasurement,
-                        unit: userPreferences.safeDistanceUnit(for: locale),
-                        fractionLength: 0...3
-                    )
+                if type?.hasDistance != false {
+                    LabeledContent(WorkoutMetric.distance.description) {
+                        MeasurementTextField(
+                            "required",
+                            measurement: distanceMeasurement,
+                            unit: userPreferences.safeDistanceUnit(for: locale),
+                            fractionLength: 0...3
+                        )
+                    }
                 }
                 LabeledContent(WorkoutMetric.energy.description) {
                     MeasurementTextField(
@@ -277,8 +323,10 @@ struct WorkoutEditScene: View {
                         fractionLength: 0...0
                     )
                 }
-                LabeledContent(WorkoutMetric.repetitions.description(for: type ?? .running)) {
-                    TextField("optional", value: $repetitions, format: .number.precision(.fractionLength(0)))
+                if !isStrengthTraining {
+                    LabeledContent(WorkoutMetric.repetitions.description(for: type ?? .running)) {
+                        TextField("optional", value: $repetitions, format: .number.precision(.fractionLength(0)))
+                    }
                 }
             }
             .multilineTextAlignment(.trailing)
@@ -453,6 +501,13 @@ struct WorkoutEditScene: View {
         lastWorkoutDescriptor.fetchLimit = 1
         lastWorkoutDescriptor.propertiesToFetch = [\.rawType]
         _lastWorkout = Query(lastWorkoutDescriptor)
+        let strengthTrainingRawType = WorkoutType.strengthTraining.rawValue
+        var strengthWorkoutsDescriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate { $0.rawType == strengthTrainingRawType },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        strengthWorkoutsDescriptor.fetchLimit = 20
+        _recentStrengthWorkouts = Query(strengthWorkoutsDescriptor)
 
         let newWorkoutDraft: WorkoutDraft? = workout == nil ? draft : nil
         self.draft = newWorkoutDraft
@@ -470,6 +525,7 @@ struct WorkoutEditScene: View {
         editablePauses = pauses
         originalPauses = pauses
         comment = workout?.comment ?? ""
+        exercises = workout?.exercises ?? []
         sortedRoute = workout?.route.sorted(using: KeyPathComparator(\.timestamp)) ?? []
     }
 
@@ -527,9 +583,11 @@ struct WorkoutEditScene: View {
     }
 
     private func save(truncateRoute: Bool = true) {
-        guard canSave, let type, let distance else { return }
+        guard canSave, let type, let distance = savedDistance else { return }
         let name = optionalName
         let comment = optionalComment
+        let repetitions = savedRepetitions
+        let exercises = savedExercises
         do {
             let tempWorkout: Workout
             if let workout = workout as? Workout {
@@ -543,6 +601,7 @@ struct WorkoutEditScene: View {
                 tempWorkout.energy = energy
                 tempWorkout.repetitions = repetitions
                 tempWorkout.comment = comment
+                tempWorkout.exercises = exercises
                 tempWorkout.lastEditDate = .now
             } else if let workout {
                 let id = workout.id
@@ -559,6 +618,7 @@ struct WorkoutEditScene: View {
                     tempWorkout.energy = energy
                     tempWorkout.repetitions = repetitions
                     tempWorkout.comment = comment
+                    tempWorkout.exercises = exercises
                     tempWorkout.lastEditDate = .now
                 } else {
                     tempWorkout = Workout(from: workout)
@@ -580,7 +640,8 @@ struct WorkoutEditScene: View {
                     name: name,
                     comment: comment,
                     creationDate: .now,
-                    source: .manuallyEntered
+                    source: .manuallyEntered,
+                    exercises: exercises
                 )
                 modelContext.insert(tempWorkout)
             }

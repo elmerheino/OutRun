@@ -17,6 +17,7 @@ classDiagram
         resumeAction: ❨❩ → Void
         addManuallyAction: ❨❨❩ → Void❩?
         scanRowingMonitorAction: ❨❨❩ → Void❩?
+        logStrengthTrainingAction: ❨❨❩ → Void❩?
     }
     class RecordingRoute["RecordingRoute"] {
         <<struct>>
@@ -37,7 +38,7 @@ classDiagram
         padding: Spacing
         errorIsPresented: Binding~Bool~
         duration: WorkoutMetric.ValueRepresentation
-        … 2 more
+        … 3 more
     }
     class SavedWorkoutNotice["SavedWorkoutNotice"] {
         <<struct>>

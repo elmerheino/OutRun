@@ -31,6 +31,7 @@ extension WorkoutType {
         case .crossCountrySkiing: .teal
         case .indoorRowing: .red
         case .poolSwimming: .cyan
+        case .strengthTraining: .pink
         case .unknown: .gray
         }
     }

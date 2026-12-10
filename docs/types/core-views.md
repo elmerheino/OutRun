@@ -87,6 +87,7 @@ classDiagram
         generalDistanceUnit: UnitLength
         energyUnit: UnitEnergy
         speedUnit: UnitSpeed
+        liftingWeightUnit: UnitMass
     }
     class WorkoutRouteMap["WorkoutRouteMap"] {
         <<struct>>

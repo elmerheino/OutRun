@@ -117,6 +117,7 @@ extension WorkoutType {
         case .crossCountrySkiing: "cross_country_skiing"
         case .indoorRowing: "indoor_rowing"
         case .poolSwimming: "pool_swimming"
+        case .strengthTraining: "strength_training"
         case .unknown(let rawValue): rawValue
         }
     }
@@ -132,6 +133,7 @@ extension WorkoutType {
         case "cross_country_skiing", "nordic_skiing", "xc_skiing": self = .crossCountrySkiing
         case "indoor_rowing", "rowing", "row": self = .indoorRowing
         case "pool_swimming", "swimming", "swim": self = .poolSwimming
+        case "strength_training", "strength", "weight_training", "gym": self = .strengthTraining
         default: self = .running
         }
     }

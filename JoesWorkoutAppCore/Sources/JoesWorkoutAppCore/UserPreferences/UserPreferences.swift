@@ -194,6 +194,17 @@ public class UserPreferences {
         .init(forLocale: locale, usage: .workout)
     }
     
+    /// The unit for weights lifted in strength training, which follows the unit for body weight but uses pounds instead of stones.
+    public func safeLiftingWeightUnit(for locale: Locale = .current) -> UnitMass {
+        Self.liftingWeightUnit(for: safeWeightUnit(for: locale))
+    }
+    
+    /// The unit for weights lifted in strength training matching the provided unit for body weight: pounds for imperial units, kilograms
+    /// otherwise.
+    public static func liftingWeightUnit(for weightUnit: UnitMass) -> UnitMass {
+        weightUnit == .pounds || weightUnit == .stones ? .pounds : .kilograms
+    }
+    
     /// The locale based fallback value for ``UserPreferences/weightUnit``.
     public static func fallbackWeightUnit(for locale: Locale = .current) -> UnitMass {
         .init(forLocale: locale, usage: .personWeight)

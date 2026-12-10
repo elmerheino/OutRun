@@ -85,20 +85,26 @@ struct RecordingScene: View {
     
     // MARK: Views
     
+    /// Strength training is recorded by entering the sets as they are done, so it replaces the map while it is recorded.
+    private var isRecordingStrengthTraining: Bool {
+        recorder.workoutType == .strengthTraining && recorder.status.isCollectingData
+    }
+    
     var body: some View {
-        @Bindable var recorder = recorder
-        WorkoutMap(keepUserCentered: $keepUserCentered) {
-            UserAnnotation()
-            if !recorder.route.isEmpty {
-                MapPolyline(coordinates: recorder.route, contourStyle: .geodesic)
-                    .stroke(.accent.resolve(in: environment), style: .init(lineWidth: 6, lineCap: .round, lineJoin: .round))
+        Group {
+            if isRecordingStrengthTraining {
+                StrengthRecordingView(duration: duration) {
+                    recordingButtons
+                }
+            } else {
+                map
+                    .safeAreaInset(edge: .bottom, content: informationCard)
+                    .ignoresBottomSafeAreaOnIOS26OrLater()
             }
         }
         .toolbar(content: toolbarContent)
-        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        .toolbarBackgroundVisibility(isRecordingStrengthTraining ? .automatic : .hidden, for: .navigationBar)
         .overlay(alignment: .top, content: finishedWorkoutCard)
-        .safeAreaInset(edge: .bottom, content: informationCard)
-        .ignoresBottomSafeAreaOnIOS26OrLater()
         .overlay {
             if permissionNoticeIsPresented {
                 RecordingPermissionNotice(dismiss: dismissPermissionNotice)
@@ -114,6 +120,30 @@ struct RecordingScene: View {
         .alert(error?.localizedDescription ?? .init(localized: "error"), isPresented: errorIsPresented) {
             Button("ok") {}
         }
+    }
+
+    @ViewBuilder private var map: some View {
+        WorkoutMap(keepUserCentered: $keepUserCentered) {
+            UserAnnotation()
+            if !recorder.route.isEmpty {
+                MapPolyline(coordinates: recorder.route, contourStyle: .geodesic)
+                    .stroke(.accent.resolve(in: environment), style: .init(lineWidth: 6, lineCap: .round, lineJoin: .round))
+            }
+        }
+    }
+    
+    @ViewBuilder private var recordingButtons: some View {
+        RecordingButtons(
+            isRecording: recorder.status.isCollectingData,
+            isPaused: recorder.status == .paused(manual: true),
+            startAction: startAction,
+            endAction: endAction,
+            pauseAction: pauseAction,
+            resumeAction: resumeAction,
+            addManuallyAction: addManually,
+            scanRowingMonitorAction: { showRowingScan = true },
+            logStrengthTrainingAction: logStrengthTraining
+        )
     }
 
     @ViewBuilder
@@ -212,17 +242,8 @@ struct RecordingScene: View {
             .monospacedDigit()
             .labeledContentStyle(.metric)
             
-            RecordingButtons(
-                isRecording: recorder.status.isCollectingData,
-                isPaused: recorder.status == .paused(manual: true),
-                startAction: startAction,
-                endAction: endAction,
-                pauseAction: pauseAction,
-                resumeAction: resumeAction,
-                addManuallyAction: addManually,
-                scanRowingMonitorAction: { showRowingScan = true }
-            )
-            .padding(recordingButtonPadding?.rawValue ?? .zero)
+            recordingButtons
+                .padding(recordingButtonPadding?.rawValue ?? .zero)
         }
         .padding(.horizontal, .large)
         .padding(.vertical, verticalPadding)
@@ -258,7 +279,7 @@ struct RecordingScene: View {
     
     @ToolbarContentBuilder
     private func toolbarContent() -> some ToolbarContent {
-        if !keepUserCentered {
+        if !keepUserCentered && !isRecordingStrengthTraining {
             ToolbarItem(placement: .primaryAction) {
                 keepUserCenteredButton
                     .labelStyle(.titleAndIcon)
@@ -365,6 +386,11 @@ struct RecordingScene: View {
     /// Opens the form to enter a workout manually, pushed onto the recording scene so saving it returns here.
     private func addManually() {
         node.route(WorkoutEditRoute(id: nil))
+    }
+
+    /// Opens the form for a gym workout ending now, where the exercises, sets, repetitions and weights are entered.
+    private func logStrengthTraining() {
+        node.route(WorkoutEditRoute(id: nil, draft: .strengthTraining(endingAt: .now)))
     }
 
     /// Opens the form filled in with the workout read from a rowing machine's monitor, after the scan's sheet is gone.

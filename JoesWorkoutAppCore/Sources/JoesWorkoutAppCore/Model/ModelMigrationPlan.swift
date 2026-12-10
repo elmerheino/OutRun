@@ -24,19 +24,19 @@ enum ModelMigrationPlan: SchemaMigrationPlan {
     private static let migratedValueKey = "JoesWorkoutAppCore.migratedValue"
 
     static var schemas: [any VersionedSchema.Type] {
-        [ModelSchemaV2_0_0.self, ModelSchemaV2_0_1.self]
+        [ModelSchemaV2_0_0.self, ModelSchemaV2_0_1.self, ModelSchemaV2_0_2.self]
     }
 
     static var stages: [MigrationStage] {
-        [migrateV2ToCurrent]
+        [migrateV2_0_0ToV2_0_1, migrateV2_0_1ToV2_0_2]
     }
 
     /// Moves `User.sex` and `SyncServiceState.lastSyncMode` out of their composite attributes, because `fetchHistory` crashes on iOS 18 when
     /// reading updates to those. Lightweight migration cannot carry over their values, so they are kept in `preferences` during the stage.
-    private static var migrateV2ToCurrent: MigrationStage {
+    private static var migrateV2_0_0ToV2_0_1: MigrationStage {
         .custom(
             fromVersion: ModelSchemaV2_0_0.self,
-            toVersion: ModelSchema.self,
+            toVersion: ModelSchemaV2_0_1.self,
             willMigrate: { context in
                 for user in try context.fetch(FetchDescriptor<ModelSchemaV2_0_0.User>()) {
                     user.preferences[migratedValueKey] = user.sex.map { Data($0.rawValue.utf8) }
@@ -58,5 +58,10 @@ enum ModelMigrationPlan: SchemaMigrationPlan {
                 try context.save()
             }
         )
+    }
+
+    /// Adds the optional exercises to the workouts.
+    private static var migrateV2_0_1ToV2_0_2: MigrationStage {
+        .lightweight(fromVersion: ModelSchemaV2_0_1.self, toVersion: ModelSchemaV2_0_2.self)
     }
 }

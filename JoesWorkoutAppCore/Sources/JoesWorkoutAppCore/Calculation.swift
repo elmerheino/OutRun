@@ -37,12 +37,14 @@ public enum Calculation {
     /// Estimates the burned energy in a way suitable for the workout type: by distance for most workout types and by the active duration
     /// and the metabolic equivalent of the sport for those with ``WorkoutType/usesDurationBasedEnergy``.
     /// - parameter activeDuration: The active duration in seconds, required for duration based estimations.
+    /// - parameter exercises: The exercises of a strength training workout, whose sets determine its intensity.
     /// - returns: The calculated energy in joules.
     public static func calculateBurnedEnergy(
         weight: Double?,
         distance: Double,
         activeDuration: TimeInterval?,
-        workoutType: WorkoutType
+        workoutType: WorkoutType,
+        exercises: [StrengthExercise] = []
     ) -> Double? {
         guard workoutType.usesDurationBasedEnergy else {
             return calculateBurnedEnergy(weight: weight, distance: distance, workoutType: workoutType)
@@ -50,7 +52,8 @@ public enum Calculation {
         guard let weight, let activeDuration, activeDuration > 0 else { return nil }
         let averageSpeed = distance > 0 ? distance / activeDuration : nil
         // kilocalories == MET * weight (kg) * hours
-        let kcalValue = workoutType.estimatedMET(averageSpeed: averageSpeed) * weight * activeDuration / 3600
+        let met = estimateMET(type: workoutType, averageSpeed: averageSpeed, activeDuration: activeDuration, exercises: exercises)
+        let kcalValue = met * weight * activeDuration / 3600
         return UnitEnergy.kilocalories.converter.baseUnitValue(fromValue: kcalValue)
     }
     
