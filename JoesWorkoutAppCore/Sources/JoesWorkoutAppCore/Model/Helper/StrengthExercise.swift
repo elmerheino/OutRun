@@ -81,6 +81,8 @@ public struct StrengthSet: Codable, Hashable, Identifiable, Sendable {
     /// The weight lifted in kilograms, `nil` if no weight was used, e.g. for bodyweight exercises. For bodyweight exercises the weight is
     /// the weight added to the body, e.g. with a dip belt.
     public var weight: Double?
+    /// When the set was marked as done while recording the workout, `nil` if it was not, e.g. for workouts entered afterwards.
+    public var completionDate: Date?
 
     var validRepetitions: Int { max(repetitions, 0) }
 
@@ -97,10 +99,49 @@ public struct StrengthSet: Codable, Hashable, Identifiable, Sendable {
         weight.flatMap { Calculation.estimateOneRepetitionMaximum(weight: $0, repetitions: repetitions) }
     }
 
-    public init(id: UUID = .init(), repetitions: Int, weight: Double?) {
+    public init(id: UUID = .init(), repetitions: Int, weight: Double?, completionDate: Date? = nil) {
         self.id = id
         self.repetitions = repetitions
         self.weight = weight
+        self.completionDate = completionDate
+    }
+}
+
+extension [StrengthExercise] {
+
+    /// The exercises without sets that have no repetitions and without exercises that have no sets left, as they are to be saved.
+    public var withoutEmptySets: [StrengthExercise] {
+        compactMap { exercise in
+            var exercise = exercise
+            exercise.sets.removeAll { $0.repetitions <= 0 }
+            return exercise.sets.isEmpty ? nil : exercise
+        }
+    }
+
+    /// The exercises with the body weight kept for bodyweight exercises: the one stored with the exercise, or else the provided one.
+    /// Other exercises have none.
+    public func withBodyweight(_ currentBodyweight: Double?) -> [StrengthExercise] {
+        map { exercise in
+            var exercise = exercise
+            exercise.bodyweight = exercise.type.isBodyweight ? exercise.bodyweight ?? currentBodyweight : nil
+            return exercise
+        }
+    }
+
+    /// The sets done in a recorded workout: if any set was marked as done, only the sets marked as done, as the others were planned,
+    /// e.g. filled in from the last workout, but not done. Otherwise every set with repetitions, as the user did not mark the sets.
+    public var withoutUnfinishedSets: [StrengthExercise] {
+        guard lastCompletionDate != nil else { return withoutEmptySets }
+        return compactMap { exercise in
+            var exercise = exercise
+            exercise.sets.removeAll { $0.completionDate == nil || $0.repetitions <= 0 }
+            return exercise.sets.isEmpty ? nil : exercise
+        }
+    }
+
+    /// When the last set was marked as done, `nil` if no set was.
+    public var lastCompletionDate: Date? {
+        flatMap(\.sets).compactMap(\.completionDate).max()
     }
 }
 

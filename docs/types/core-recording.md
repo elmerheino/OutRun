@@ -148,7 +148,7 @@ classDiagram
         distance: Measurement~UnitLength~
         duration: DynamicTimeInterval
         energy: Measurement~UnitEnergy~
-        … 6 more
+        … 8 more
     }
     class WorkoutRecorderError["WorkoutRecorderError"] {
         <<enum>>
@@ -213,6 +213,9 @@ classDiagram
     class DynamicTimeInterval["DynamicTimeInterval"] {
         <<Core: statistics>>
     }
+    class StrengthExercise["StrengthExercise"] {
+        <<Core: model>>
+    }
     class RecordableDataTypes["RecordableDataTypes"] {
         <<Core>>
     }
@@ -250,6 +253,7 @@ classDiagram
     WorkoutRecorder --> AltitudeService_Status : status
     WorkoutRecorder --> WorkoutType : workoutType
     WorkoutRecorder --> DynamicTimeInterval : duration
+    WorkoutRecorder --> StrengthExercise : exercises
     WorkoutRecorder --> PermissionStatus : permissionStatuses
     WorkoutRecorder --> RecordableDataTypes : failedDataTypeCollection
     WorkoutRecorderState --> UserPreferences : userPreferences

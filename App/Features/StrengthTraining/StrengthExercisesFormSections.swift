@@ -32,6 +32,8 @@ struct StrengthExercisesFormSections: View {
     private let previousExercises: [StrengthExercise]
     /// The body weight of the user from their profile in kilograms, used for bodyweight exercises that have none stored yet.
     private let currentBodyweight: Double?
+    /// Whether the workout is being recorded, so that each set can be marked as done when it is finished.
+    private let isRecording: Bool
 
     private var weightUnit: UnitMass { userPreferences.safeLiftingWeightUnit(for: locale) }
 
@@ -53,7 +55,9 @@ struct StrengthExercisesFormSections: View {
                 isPickerPresented = true
             }
         } footer: {
-            if exercises.isEmpty {
+            if isRecording {
+                Text("strength_recording_footer")
+            } else if exercises.isEmpty {
                 Text("strength_exercise_add_footer")
             }
         }
@@ -72,6 +76,7 @@ struct StrengthExercisesFormSections: View {
                     number: (exercise.wrappedValue.sets.firstIndex { $0.id == set.id } ?? 0) + 1,
                     isBodyweight: exercise.wrappedValue.type.isBodyweight
                 )
+                .listRowBackground(isRecording && set.completionDate != nil ? Color.green.opacity(0.15) : nil)
             }
             .onDelete { offsets in
                 exercise.wrappedValue.sets.remove(atOffsets: offsets)
@@ -118,6 +123,9 @@ struct StrengthExercisesFormSections: View {
     @ViewBuilder
     private func setRow(for set: Binding<StrengthSet>, number: Int, isBodyweight: Bool) -> some View {
         HStack(spacing: .small) {
+            if isRecording {
+                completionButton(for: set)
+            }
             Text("strength_set_number_\(number)")
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -144,10 +152,35 @@ struct StrengthExercisesFormSections: View {
         }
     }
 
-    init(exercises: Binding<[StrengthExercise]>, previousExercises: [StrengthExercise], currentBodyweight: Double?) {
+    /// Marks a set as done, which starts the rest timer, or undoes that. A set needs repetitions to be done.
+    @ViewBuilder
+    private func completionButton(for set: Binding<StrengthSet>) -> some View {
+        let isDone = set.wrappedValue.completionDate != nil
+        Button {
+            set.wrappedValue.completionDate = isDone ? nil : .now
+        } label: {
+            Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                .font(.title2)
+                .foregroundStyle(isDone ? AnyShapeStyle(Color.green) : AnyShapeStyle(.secondary))
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(.borderless)
+        .disabled(!isDone && set.wrappedValue.repetitions <= 0)
+        .sensoryFeedback(.success, trigger: isDone) { _, newValue in newValue }
+        .accessibilityLabel(Text(isDone ? "strength_set_mark_not_done" : "strength_set_mark_done"))
+    }
+
+    /// - parameter isRecording: Whether the workout is being recorded, so that each set can be marked as done when it is finished.
+    init(
+        exercises: Binding<[StrengthExercise]>,
+        previousExercises: [StrengthExercise],
+        currentBodyweight: Double?,
+        isRecording: Bool = false
+    ) {
         self._exercises = exercises
         self.previousExercises = previousExercises
         self.currentBodyweight = currentBodyweight
+        self.isRecording = isRecording
     }
 
     private func repetitionsBinding(for set: Binding<StrengthSet>) -> Binding<Int?> {
@@ -187,27 +220,5 @@ struct StrengthExercisesFormSections: View {
         let destination = index + offset
         guard exercises.indices.contains(destination) else { return }
         exercises.swapAt(index, destination)
-    }
-}
-
-extension [StrengthExercise] {
-
-    /// The exercises without sets that have no repetitions and without exercises that have no sets left, as they are to be saved.
-    var withoutEmptySets: [StrengthExercise] {
-        compactMap { exercise in
-            var exercise = exercise
-            exercise.sets.removeAll { $0.repetitions <= 0 }
-            return exercise.sets.isEmpty ? nil : exercise
-        }
-    }
-    
-    /// The exercises with the body weight kept for bodyweight exercises: the one stored with the exercise, or else the provided one.
-    /// Other exercises have none.
-    func withBodyweight(_ currentBodyweight: Double?) -> [StrengthExercise] {
-        map { exercise in
-            var exercise = exercise
-            exercise.bodyweight = exercise.type.isBodyweight ? exercise.bodyweight ?? currentBodyweight : nil
-            return exercise
-        }
     }
 }

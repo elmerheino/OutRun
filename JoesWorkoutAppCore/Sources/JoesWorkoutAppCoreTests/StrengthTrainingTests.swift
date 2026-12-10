@@ -226,4 +226,48 @@ struct StrengthTrainingTests {
         try await database.upsert(training)
         #expect(try await database.fetchWorkout(for: training.id).exercises == training.exercises)
     }
+
+    @Test("Only Sets Marked as Done Are Kept")
+    func onlySetsMarkedAsDoneAreKept() {
+        let done = start.addingTimeInterval(300)
+        let planned = [
+            StrengthExercise(type: .benchPress, sets: [
+                StrengthSet(repetitions: 8, weight: 60, completionDate: start.addingTimeInterval(120)),
+                StrengthSet(repetitions: 8, weight: 60, completionDate: done),
+                StrengthSet(repetitions: 8, weight: 60)
+            ]),
+            StrengthExercise(type: .squat, sets: [StrengthSet(repetitions: 5, weight: 100)])
+        ]
+        #expect(planned.lastCompletionDate == done)
+        let kept = planned.withoutUnfinishedSets
+        #expect(kept.count == 1)
+        #expect(kept.first?.sets.count == 2)
+
+        // without any set marked as done every set with repetitions counts
+        let unmarked = [StrengthExercise(type: .squat, sets: [StrengthSet(repetitions: 5, weight: 100), StrengthSet(repetitions: 0, weight: 100)])]
+        #expect(unmarked.lastCompletionDate == nil)
+        #expect(unmarked.withoutUnfinishedSets.first?.sets.count == 1)
+    }
+
+    @Test("Recorded Exercises Are Finalized")
+    func recordedExercisesAreFinalized() async throws {
+        let database = try await Database(isStoredInMemoryOnly: true)
+        let identifier = try await database.initializeWorkout(with: .strengthTraining, startDate: start).id
+        let recorded = [
+            StrengthExercise(type: .benchPress, sets: [
+                StrengthSet(repetitions: 8, weight: 60, completionDate: start.addingTimeInterval(120)),
+                StrengthSet(repetitions: 6, weight: 60)
+            ])
+        ]
+        try await database.updateExercises(recorded, ofWorkoutWith: identifier)
+        #expect(try await database.fetchWorkout(for: identifier).exercises == recorded)
+
+        let result = try #require(try await database.finalizeWorkout(with: identifier, endDate: start.addingTimeInterval(1800)))
+        #expect(result.exercises.flatMap(\.sets).count == 1)
+        #expect(result.repetitions == 8)
+        #expect(result.energy != nil)
+        await #expect(throws: (any Error).self) {
+            try await database.updateExercises([], ofWorkoutWith: identifier)
+        }
+    }
 }

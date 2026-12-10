@@ -257,6 +257,7 @@ classDiagram
         id: UUID
         repetitions: Int
         weight: Double?
+        completionDate: Date?
         validRepetitions: Int
         volume: Double
         estimatedOneRepetitionMaximum: Double?

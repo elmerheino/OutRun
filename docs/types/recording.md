@@ -38,7 +38,7 @@ classDiagram
         padding: Spacing
         errorIsPresented: Binding~Bool~
         duration: WorkoutMetric.ValueRepresentation
-        … 2 more
+        … 3 more
     }
     class SavedWorkoutNotice["SavedWorkoutNotice"] {
         <<struct>>

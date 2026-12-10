@@ -11954,6 +11954,86 @@
         }
       }
     },
+    "strength_recording_footer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf ○, wenn du einen Satz beendet hast, um die Pausenzeit zu starten. Bekannte Übungen beginnen mit den Sätzen vom letzten Mal; nicht erledigte Sätze werden beim Beenden weggelassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap ○ when you finish a set to start the rest timer. Exercises you did before start with the sets from last time; sets not marked as done are left out when you end the workout."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap ○ when you finish a set to start the rest timer. Exercises you did before start with the sets from last time; sets not marked as done are left out when you end the workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca ○ al terminar una serie para iniciar el temporizador de descanso. Los ejercicios que ya hiciste empiezan con las series de la última vez; las series no marcadas se descartan al terminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche ○ à la fin d’une série pour lancer le chrono de repos. Les exercices déjà faits reprennent les séries de la dernière fois ; les séries non marquées sont ignorées à la fin de la séance."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op ○ als je een set af hebt om de rusttimer te starten. Oefeningen die je eerder deed beginnen met de sets van de vorige keer; niet gemarkeerde sets worden weggelaten als je de training beëindigt."
+          }
+        }
+      }
+    },
+    "strength_recording_rest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust"
+          }
+        }
+      }
+    },
     "strength_set_add" : {
       "localizations" : {
         "de" : {
@@ -12150,6 +12230,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "LG +"
+          }
+        }
+      }
+    },
+    "strength_set_mark_done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz als erledigt markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Set as Done"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Set as Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar serie como hecha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer la série comme faite"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set markeren als gedaan"
+          }
+        }
+      }
+    },
+    "strength_set_mark_not_done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz als nicht erledigt markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Set as Not Done"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Set as Not Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar serie como no hecha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer la série comme non faite"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set markeren als niet gedaan"
           }
         }
       }

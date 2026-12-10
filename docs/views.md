@@ -143,6 +143,12 @@ distance and repetitions with `StrengthExercisesFormSections`, a section per exe
 An exercise is chosen in `StrengthExercisePicker` from the common exercises grouped by muscle group, or named by searching for it,
 and starts with the sets it was last done with.
 
+When strength training is chosen and the recording is started, `RecordingScene` shows `StrengthRecordingView` instead of the
+map: the duration, the rest since the last finished set, the sets, volume and energy so far, and the same exercise sections, in
+which each set is marked as done as it is finished. Every change is saved to the recording right away
+(`WorkoutRecorder.updateExercises`), so it survives the app being terminated. When the workout ends only the sets marked as done
+are kept, or every set with repetitions if none was marked.
+
 ## Setup and legacy migration
 
 ```mermaid
