@@ -32,7 +32,7 @@ again after changing the code instead of editing them by hand.
 | [Shared extensions](shared-extensions.md) | 1 | Extensions of system types used across the app. |
 | [Shared views](shared-views.md) | 72 | Views, charts, modifiers and styles used across the app. |
 | [Shared helpers](shared-helpers.md) | 2 | Small helpers used across the app. |
-| [Widgets](widgets.md) | 10 | The widget extension with the workout Live Activity. |
+| [Widgets](widgets.md) | 17 | The widget extension with the workout Live Activity. |
 | [Core: model](core-model.md) | 49 | The SwiftData model, its schema versions and the raw (codable) forms of the data. |
 | [Core: database](core-data.md) | 3 | Reading and writing the database. |
 | [Core: recording](core-recording.md) | 18 | Recording a workout with location and altitude data. |

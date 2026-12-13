@@ -36,7 +36,24 @@ final class WorkoutLiveActivityService {
     /// Starts monitoring the recorder of the provided core for as long as the app is running, independent of any UI being loaded.
     init(core: JoesWorkoutAppCore) {
         self.core = core
+        CompleteStrengthSetIntent.handler = { [core] in
+            await Self.completeNextStrengthSet(of: core)
+        }
         Task { await monitorRecorders() }
+    }
+
+    /// Marks the next set of the strength training workout being recorded as done, for the button of the live activity. The app may
+    /// just have been launched for it, so it waits briefly for the core and the recovered recording.
+    private static func completeNextStrengthSet(of core: JoesWorkoutAppCore) async {
+        for _ in 0..<50 {
+            if case .initialized = core.status, let recorder = core.recorder, recorder.status.isCollectingData {
+                let isCompleted = await recorder.completeNextStrengthSet()
+                logger.info("Live activity marked the next set as done: \(isCompleted).")
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        logger.error("Live activity could not mark the next set as done, as no workout is recorded.")
     }
 
     private func monitorRecorders() async {
@@ -57,7 +74,7 @@ final class WorkoutLiveActivityService {
     /// - note: Cancelling the task leaves a running live activity untouched, it is adopted once monitoring is resumed.
     private func monitor(_ recorder: WorkoutRecorder) async {
         let contentStates = Perceptions { [core] in
-            Self.contentState(for: recorder, preferences: core.userPreferences?.preferences)
+            Self.contentState(for: recorder, userPreferences: core.userPreferences)
         }
         for await contentState in contentStates {
             if let contentState {
@@ -70,14 +87,36 @@ final class WorkoutLiveActivityService {
         }
     }
 
-    private static func contentState(for recorder: WorkoutRecorder, preferences: RawPreferences?) -> ContentState? {
+    private static func contentState(for recorder: WorkoutRecorder, userPreferences: UserPreferences?) -> ContentState? {
         guard recorder.status.isCollectingData else { return nil }
         return .init(
             type: recorder.workoutType,
             isPaused: recorder.status.isPaused,
             duration: recorder.duration,
             distance: recorder.distance,
-            preferences: preferences ?? [:]
+            preferences: userPreferences?.preferences ?? [:],
+            strengthTraining: recorder.workoutType == .strengthTraining ? strengthTrainingState(for: recorder, userPreferences: userPreferences) : nil
+        )
+    }
+
+    private static func strengthTrainingState(
+        for recorder: WorkoutRecorder,
+        userPreferences: UserPreferences?
+    ) -> WorkoutAttributes.StrengthTrainingState {
+        let exercises = recorder.exercises
+        let locale = Locale.current
+        let weightUnit = userPreferences?.safeLiftingWeightUnit(for: locale)
+            ?? UserPreferences.liftingWeightUnit(for: UserPreferences.fallbackWeightUnit(for: locale))
+        let nextExercise = exercises.nextSetIndices.map { exercises[$0.exercise] }
+        let nextSet = exercises.nextSetIndices.map { exercises[$0.exercise].sets[$0.set] }
+        return .init(
+            completedSets: exercises.flatMap(\.sets).count { $0.completionDate != nil && $0.repetitions > 0 },
+            // the rest is not counted while paused, as in the app
+            restStartDate: recorder.status == .recording ? exercises.lastCompletionDate : nil,
+            nextExerciseName: nextExercise?.type.description,
+            nextSetDescription: nextSet.flatMap { set in
+                nextExercise.map { StrengthSetFormatter.string(for: set, isBodyweight: $0.type.isBodyweight, unit: weightUnit, locale: locale) }
+            }
         )
     }
 

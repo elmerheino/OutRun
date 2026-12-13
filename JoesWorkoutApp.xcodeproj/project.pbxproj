@@ -80,6 +80,7 @@
 		22AC52B33081134B00620D5F /* Exceptions for "Widgets" folder in "JoesWorkoutApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				WorkoutLiveActivity/CompleteStrengthSetIntent.swift,
 				WorkoutLiveActivity/WorkoutAttributes.swift,
 			);
 			target = 225E08F62FC219050074232C /* JoesWorkoutApp */;
