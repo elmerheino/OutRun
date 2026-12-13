@@ -28,7 +28,15 @@ struct WorkoutLiveActivityRestTimer: View {
 
     var body: some View {
         if let restStartDate = state.restStartDate {
-            Text(restStartDate, style: .timer)
+            // A timer text has no ideal width of its own and takes all the width it is offered, which pushed everything else out of
+            // the live activity once a set was done. It is sized like a typical rest instead, longer ones are scaled down.
+            Text(verbatim: "00:00")
+                .hidden()
+                .overlay(alignment: .leading) {
+                    Text(restStartDate, style: .timer)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                }
         } else {
             Text(verbatim: "–")
         }
@@ -49,7 +57,6 @@ struct WorkoutLiveActivityStrengthMetrics: View {
                 WorkoutLiveActivityRestTimer(state: state)
                     .font(.title.weight(.bold))
             }
-            .fixedSize()
             VStack(alignment: .leading, spacing: 0) {
                 Text("live_activity_sets")
                     .font(.caption.weight(.semibold))
@@ -57,7 +64,6 @@ struct WorkoutLiveActivityStrengthMetrics: View {
                 Text(state.completedSets, format: .number)
                     .font(.title.weight(.bold))
             }
-            .fixedSize()
         }
         .monospacedDigit()
         .lineLimit(1)
