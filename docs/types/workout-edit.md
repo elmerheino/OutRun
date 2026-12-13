@@ -19,6 +19,7 @@ classDiagram
         endDate: Date
         distance: Double
         repetitions: Int?
+        isReadFromPhoto: Bool
     }
     class WorkoutEditRoute["WorkoutEditRoute"] {
         <<struct>>
@@ -30,6 +31,7 @@ classDiagram
         dismiss
         modelContext
         userPreferences: UserPreferences
+        recentStrengthWorkouts: [Workout]
         selectedChartType: WorkoutChartMetric
         zoomLevel: ChartZoomLevel
         expandedPauseIds: Set~UUID~
@@ -40,8 +42,7 @@ classDiagram
         name: String
         type: WorkoutType?
         isRace: Bool
-        startDate: Date
-        … 31 more
+        … 38 more
     }
     class WorkoutEditScene_EditablePause["WorkoutEditScene.EditablePause"] {
         <<struct>>
@@ -69,6 +70,9 @@ classDiagram
     class UserPreferences["UserPreferences"] {
         <<Core: preferences>>
     }
+    class Workout["Workout"] {
+        <<Core: model>>
+    }
     class WorkoutChartMetric["WorkoutChartMetric"] {
         <<Shared views>>
     }
@@ -79,6 +83,9 @@ classDiagram
         <<Core: model>>
     }
     class WorkoutHeartRateDataSampleProtocol["WorkoutHeartRateDataSampleProtocol"] {
+        <<Core: model>>
+    }
+    class StrengthExercise["StrengthExercise"] {
         <<Core: model>>
     }
     class WorkoutProtocol["WorkoutProtocol"] {
@@ -92,6 +99,7 @@ classDiagram
     WorkoutEditRoute --> RouteCluster_ID : id
     WorkoutEditRoute --> WorkoutDraft : draft
     WorkoutEditScene --> UserPreferences : userPreferences
+    WorkoutEditScene --> Workout : recentStrengthWorkouts
     WorkoutEditScene --> WorkoutChartMetric : selectedChartType
     WorkoutEditScene --> ChartZoomLevel : zoomLevel
     WorkoutEditScene --> WorkoutRouteDataSampleProtocol : sectionedRoute
@@ -99,6 +107,7 @@ classDiagram
     WorkoutEditScene --> WorkoutType : type
     WorkoutEditScene --> WorkoutEditScene_PoolLength : poolLength
     WorkoutEditScene --> WorkoutEditScene_EditablePause : editablePauses
+    WorkoutEditScene --> StrengthExercise : exercises
     WorkoutEditScene --> WorkoutProtocol : workout
     WorkoutEditScene --> WorkoutDraft : draft
     WorkoutEditScene_EditablePause ..|> WorkoutPauseProtocol

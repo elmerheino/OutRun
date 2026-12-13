@@ -28,13 +28,14 @@ struct RecordingButtons: View {
     private let resumeAction: () -> Void
     private let addManuallyAction: (() -> Void)?
     private let scanRowingMonitorAction: (() -> Void)?
+    private let logStrengthTrainingAction: (() -> Void)?
     
     var body: some View {
         HStack(spacing: .regular) {
             if isRecording {
                 pauseResumeButton
-            } else if let addManuallyAction, let scanRowingMonitorAction {
-                addManuallyMenu(addManually: addManuallyAction, scanRowingMonitor: scanRowingMonitorAction)
+            } else if let addManuallyAction, scanRowingMonitorAction != nil || logStrengthTrainingAction != nil {
+                addManuallyMenu(addManually: addManuallyAction)
             } else if let addManuallyAction {
                 ActionButton("recording_add_manually", systemImage: "square.and.pencil", prominent: false, maxWidth: nil, action: addManuallyAction)
             }
@@ -42,11 +43,17 @@ struct RecordingButtons: View {
         }
     }
     
-    /// The ways to add a workout without recording it: filling in the form, or reading a rowing machine's monitor from a photo.
-    private func addManuallyMenu(addManually: @escaping () -> Void, scanRowingMonitor: @escaping () -> Void) -> some View {
+    /// The ways to add a workout without recording it: filling in the form, logging the exercises of a gym workout, or reading a rowing
+    /// machine's monitor from a photo.
+    private func addManuallyMenu(addManually: @escaping () -> Void) -> some View {
         Menu {
             Button("recording_add_manually_form", systemImage: "square.and.pencil", action: addManually)
-            Button("recording_add_from_rowing_monitor", systemImage: "text.viewfinder", action: scanRowingMonitor)
+            if let logStrengthTrainingAction {
+                Button("recording_add_strength_training", systemImage: "dumbbell", action: logStrengthTrainingAction)
+            }
+            if let scanRowingMonitorAction {
+                Button("recording_add_from_rowing_monitor", systemImage: "text.viewfinder", action: scanRowingMonitorAction)
+            }
         } label: {
             Label("recording_add_manually", systemImage: "square.and.pencil")
                 .bold()
@@ -74,7 +81,8 @@ struct RecordingButtons: View {
         pauseAction: @escaping () -> Void,
         resumeAction: @escaping () -> Void,
         addManuallyAction: (() -> Void)? = nil,
-        scanRowingMonitorAction: (() -> Void)? = nil
+        scanRowingMonitorAction: (() -> Void)? = nil,
+        logStrengthTrainingAction: (() -> Void)? = nil
     ) {
         self.isRecording = isRecording
         self.isPaused = isPaused
@@ -84,6 +92,7 @@ struct RecordingButtons: View {
         self.resumeAction = resumeAction
         self.addManuallyAction = addManuallyAction
         self.scanRowingMonitorAction = scanRowingMonitorAction
+        self.logStrengthTrainingAction = logStrengthTrainingAction
     }
     
     private func startEndAction() {

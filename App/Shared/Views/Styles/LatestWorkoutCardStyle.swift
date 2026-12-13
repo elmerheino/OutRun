@@ -49,10 +49,9 @@ struct LatestWorkoutCardStyle: WorkoutCardStyle {
     private func metrics(for workout: any WorkoutProtocol) -> some View {
         AxisGeometryReader(axis: .horizontal, alignment: .leading) { size in
             HFlowLayout(horizontalSpacing: .regular, verticalSpacing: .small) {
-                WorkoutMetricLabeledContent(.distance, for: workout)
-                WorkoutMetricLabeledContent(.activeDuration, for: workout)
-                WorkoutMetricLabeledContent(.pace, for: workout)
-                WorkoutMetricLabeledContent(.energy, for: workout)
+                ForEach(workout.type.cardMetrics + [.energy], id: \.self) { metric in
+                    WorkoutMetricLabeledContent(metric, for: workout)
+                }
             }
             .labeledContentStyle(.metric(size: .small))
             .frame(width: size * 0.7, alignment: .leading)

@@ -30,10 +30,11 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
     case crossCountrySkiing
     case indoorRowing
     case poolSwimming
+    case strengthTraining
     case unknown(rawValue: String)
     
     public static var allCases: [WorkoutType] {
-        [.running, .walking, .cycling, .skating, .hiking, .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming]
+        [.running, .walking, .cycling, .skating, .hiking, .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming, .strengthTraining]
     }
     
     public init(rawValue: String) {
@@ -47,6 +48,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case "cross_country_skiing": .crossCountrySkiing
         case "indoor_rowing": .indoorRowing
         case "pool_swimming": .poolSwimming
+        case "strength_training": .strengthTraining
         default: .unknown(rawValue: rawValue)
         }
     }
@@ -74,6 +76,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .crossCountrySkiing: self = .crossCountrySkiing
         case .rowing: self = .indoorRowing
         case .swimming: self = .poolSwimming
+        case .traditionalStrengthTraining, .functionalStrengthTraining: self = .strengthTraining
         default: return nil
         }
     }
@@ -89,6 +92,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .crossCountrySkiing: "cross_country_skiing"
         case .indoorRowing: "indoor_rowing"
         case .poolSwimming: "pool_swimming"
+        case .strengthTraining: "strength_training"
         case .unknown(let rawValue): rawValue
         }
     }
@@ -104,6 +108,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .crossCountrySkiing: .init(localized: "workout_type_cross_country_skiing", bundle: .module)
         case .indoorRowing: .init(localized: "workout_type_indoor_rowing", bundle: .module)
         case .poolSwimming: .init(localized: "workout_type_pool_swimming", bundle: .module)
+        case .strengthTraining: .init(localized: "workout_type_strength_training", bundle: .module)
         case .unknown: .init(localized: "workout_type_unknown", bundle: .module)
         }
     }
@@ -119,6 +124,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .crossCountrySkiing: "WorkoutType.crossCountrySkiing"
         case .indoorRowing: "WorkoutType.indoorRowing"
         case .poolSwimming: "WorkoutType.poolSwimming"
+        case .strengthTraining: "WorkoutType.strengthTraining"
         case .unknown(let rawValue): "WorkoutType.unknown(\(rawValue))"
         }
     }
@@ -131,7 +137,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .walking, .hiking: 0.655
         case .cycling: 0.450
         case .skating: 0.560
-        case .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming, .unknown: 0
+        case .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming, .strengthTraining, .unknown: 0
         }
     }
     
@@ -146,6 +152,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .crossCountrySkiing: .crossCountrySkiing
         case .indoorRowing: .rowing
         case .poolSwimming: .swimming
+        case .strengthTraining: .traditionalStrengthTraining
         case .unknown: .other
         }
     }
@@ -183,7 +190,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case .cycling: (kilometersPerHour(9), kilometersPerHour(12))
         case .crossCountrySkiing: (kilometersPerHour(2.5), kilometersPerHour(3.5))
         // lift rides and indoor workouts can not be told apart from activity by the speed alone
-        case .hiking, .skating, .downhillSkiing, .indoorRowing, .poolSwimming, .unknown: nil
+        case .hiking, .skating, .downhillSkiing, .indoorRowing, .poolSwimming, .strengthTraining, .unknown: nil
         }
     }
     
@@ -193,7 +200,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
     /// Locations are therefore ignored while recording and the distance has to be entered afterwards.
     public var isIndoor: Bool {
         switch self {
-        case .indoorRowing, .poolSwimming: true
+        case .indoorRowing, .poolSwimming, .strengthTraining: true
         case .running, .walking, .cycling, .skating, .hiking, .downhillSkiing, .crossCountrySkiing, .unknown: false
         }
     }
@@ -202,7 +209,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
     public var countsSteps: Bool {
         switch self {
         case .running, .walking, .cycling, .skating, .hiking, .unknown: true
-        case .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming: false
+        case .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming, .strengthTraining: false
         }
     }
     
@@ -211,6 +218,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         switch self {
         case .cycling: .cycleStrokes
         case .indoorRowing, .poolSwimming: .strokes
+        case .strengthTraining: .lifts
         case .running, .walking, .skating, .hiking, .downhillSkiing, .crossCountrySkiing, .unknown: .steps
         }
     }
@@ -219,7 +227,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
     public var prefersSpeed: Bool {
         switch self {
         case .cycling, .skating, .downhillSkiing: true
-        case .running, .walking, .hiking, .crossCountrySkiing, .indoorRowing, .poolSwimming, .unknown: false
+        case .running, .walking, .hiking, .crossCountrySkiing, .indoorRowing, .poolSwimming, .strengthTraining, .unknown: false
         }
     }
     
@@ -234,7 +242,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         switch self {
         case .indoorRowing: .init(value: 500, unit: .meters)
         case .poolSwimming: .init(value: 100, unit: .meters)
-        case .running, .walking, .cycling, .skating, .hiking, .downhillSkiing, .crossCountrySkiing, .unknown: nil
+        case .running, .walking, .cycling, .skating, .hiking, .downhillSkiing, .crossCountrySkiing, .strengthTraining, .unknown: nil
         }
     }
     
@@ -242,7 +250,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
     /// little about the effort (e.g. lift rides while skiing) or is only known after the workout (indoor workouts).
     public var usesDurationBasedEnergy: Bool {
         switch self {
-        case .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming: true
+        case .downhillSkiing, .crossCountrySkiing, .indoorRowing, .poolSwimming, .strengthTraining: true
         case .running, .walking, .cycling, .skating, .hiking, .unknown: false
         }
     }
@@ -251,7 +259,7 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
     public var jointImpact: JointImpact {
         switch self {
         case .running: .high
-        case .hiking, .skating, .downhillSkiing: .moderate
+        case .hiking, .skating, .downhillSkiing, .strengthTraining: .moderate
         case .walking, .cycling, .crossCountrySkiing, .indoorRowing, .poolSwimming: .low
         case .unknown: .moderate
         }
@@ -292,6 +300,9 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
             case 40..<70: 5.8 + (metresPerMinute - 40) / 30 * 4
             default: 9.8
             }
+        case .strengthTraining:
+            // the speed says nothing about strength training, see Calculation.estimateStrengthTrainingMET(exercises:activeDuration:)
+            return Calculation.defaultStrengthTrainingMET
         case .unknown:
             return 5.0
         }
@@ -303,6 +314,8 @@ public enum WorkoutType: CaseIterable, Codable, CustomDebugStringConvertible, Cu
         case steps
         case cycleStrokes
         case strokes
+        /// The repetitions of all sets of a strength training workout.
+        case lifts
     }
     
     public enum JointImpact: Int, Comparable, Sendable {

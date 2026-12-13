@@ -65,6 +65,7 @@ classDiagram
         description: String
         case heartRate
         case estimation
+        case strengthEstimation
     }
     class WorkoutMetric["WorkoutMetric"] {
         <<enum>>
@@ -82,7 +83,7 @@ classDiagram
         case endTime
         case averageHeartRate
         case maximumHeartRate
-        … 9 more
+        … 12 more
     }
     class WorkoutMetric_ValueRepresentation["WorkoutMetric.ValueRepresentation"] {
         <<enum>>
@@ -100,7 +101,7 @@ classDiagram
         case heartRate❨UInt8❩
         case split❨Measurement~UnitSpeed~, distance: Measurement~UnitLength~❩
         case ratePerMinute❨Double❩
-        … 1 more
+        … 2 more
     }
     class WorkoutType_JointImpact["WorkoutType.JointImpact"] {
         <<Core: model>>

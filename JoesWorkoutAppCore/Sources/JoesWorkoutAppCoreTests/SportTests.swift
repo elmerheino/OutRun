@@ -66,7 +66,7 @@ struct SportTests {
     
     @Test("Indoor Workout Types")
     func indoorWorkoutTypes() {
-        #expect(WorkoutType.allCases.filter(\.isIndoor) == [.indoorRowing, .poolSwimming])
+        #expect(WorkoutType.allCases.filter(\.isIndoor) == [.indoorRowing, .poolSwimming, .strengthTraining])
     }
     
     @Test("HealthKit Types Round Trip")

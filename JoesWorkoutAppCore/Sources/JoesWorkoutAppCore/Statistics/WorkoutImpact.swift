@@ -25,7 +25,7 @@ public struct WorkoutImpact: Hashable, Sendable {
     /// roughly 100.
     public let load: Int
     /// The training stress score (TSS) of the workout estimated from its metabolic equivalent (MET), where an hour at the threshold
-    /// intensity scores 100. See ``Calculation/calculateStressScore(type:averageSpeed:activeDuration:)``.
+    /// intensity scores 100. See ``Calculation/calculateStressScore(type:averageSpeed:activeDuration:exercises:)``.
     public let stressScore: Int
     /// The average intensity of the workout.
     public let intensity: Intensity
@@ -39,11 +39,14 @@ public struct WorkoutImpact: Hashable, Sendable {
         case heartRate
         /// The load was estimated from the sport, the pace and the active duration.
         case estimation
+        /// The load of a strength training workout was estimated from the sets done within the active duration.
+        case strengthEstimation
 
         public var description: String {
             switch self {
             case .heartRate: .init(localized: "workout_impact_method_heart_rate", bundle: .module)
             case .estimation: .init(localized: "workout_impact_method_estimation", bundle: .module)
+            case .strengthEstimation: .init(localized: "workout_impact_method_strength_estimation", bundle: .module)
             }
         }
     }
@@ -123,13 +126,23 @@ extension Calculation {
             load = heartRateLoad
             method = .heartRate
         } else {
-            let met = workout.type.estimatedMET(averageSpeed: averageSpeed)
+            let met = estimateMET(
+                type: workout.type,
+                averageSpeed: averageSpeed,
+                activeDuration: activeDuration,
+                exercises: workout.exercises
+            )
             load = max(met - 1, 0) * activeMinutes * loadPerMETMinute
-            method = .estimation
+            method = workout.type == .strengthTraining ? .strengthEstimation : .estimation
         }
         return WorkoutImpact(
             load: Int(load.rounded()),
-            stressScore: Int(calculateStressScore(type: workout.type, averageSpeed: averageSpeed, activeDuration: activeDuration).rounded()),
+            stressScore: Int(calculateStressScore(
+                type: workout.type,
+                averageSpeed: averageSpeed,
+                activeDuration: activeDuration,
+                exercises: workout.exercises
+            ).rounded()),
             intensity: .init(loadPerMinute: load / activeMinutes),
             jointImpact: workout.type.jointImpact,
             method: method
@@ -143,9 +156,16 @@ extension Calculation {
     /// intensity factor is taken as the MET of the sport at the average speed relative to ``assumedThresholdMET``.
     /// - parameter averageSpeed: The average speed while active in metres per second, if known.
     /// - parameter activeDuration: The duration without pauses in seconds.
-    public static func calculateStressScore(type: WorkoutType, averageSpeed: Double?, activeDuration: TimeInterval) -> Double {
+    /// - parameter exercises: The exercises of a strength training workout, whose sets determine its intensity.
+    public static func calculateStressScore(
+        type: WorkoutType,
+        averageSpeed: Double?,
+        activeDuration: TimeInterval,
+        exercises: [StrengthExercise] = []
+    ) -> Double {
         guard activeDuration > 0 else { return 0 }
-        let intensityFactor = type.estimatedMET(averageSpeed: averageSpeed) / assumedThresholdMET
+        let met = estimateMET(type: type, averageSpeed: averageSpeed, activeDuration: activeDuration, exercises: exercises)
+        let intensityFactor = met / assumedThresholdMET
         return activeDuration / 3600 * intensityFactor * intensityFactor * 100
     }
     
@@ -157,7 +177,12 @@ extension Calculation {
               activeDuration > 0
         else { return nil }
         let averageSpeed = workout.distance > 0 ? workout.distance / activeDuration : nil
-        return calculateStressScore(type: workout.type, averageSpeed: averageSpeed, activeDuration: activeDuration)
+        return calculateStressScore(
+            type: workout.type,
+            averageSpeed: averageSpeed,
+            activeDuration: activeDuration,
+            exercises: workout.exercises
+        )
     }
 
     /// Estimates the maximum heart rate with the formula by Tanaka et al. (208 - 0.7 * age).

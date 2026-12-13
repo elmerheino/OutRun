@@ -39,6 +39,7 @@ public struct RawWorkout: Codable, Sendable, WorkoutProtocol {
     public var pauses: [RawWorkoutPause]
     public var events: [RawWorkoutEvent]
     public var serviceMappings: [RawSyncServiceMapping]
+    public var exercises: [StrengthExercise]
     
     public init(
         id: UUID,
@@ -58,7 +59,8 @@ public struct RawWorkout: Codable, Sendable, WorkoutProtocol {
         route: [RawWorkoutRouteDataSample] = [],
         pauses: [RawWorkoutPause] = [],
         events: [RawWorkoutEvent] = [],
-        serviceMappings: [RawSyncServiceMapping] = []
+        serviceMappings: [RawSyncServiceMapping] = [],
+        exercises: [StrengthExercise] = []
     ) {
         self.id = id
         self.type = type
@@ -78,6 +80,7 @@ public struct RawWorkout: Codable, Sendable, WorkoutProtocol {
         self.pauses = pauses
         self.events = events
         self.serviceMappings = serviceMappings
+        self.exercises = exercises
     }
     
     public init(workout: any WorkoutProtocol) {
@@ -99,7 +102,65 @@ public struct RawWorkout: Codable, Sendable, WorkoutProtocol {
             route: workout.route.map(RawWorkoutRouteDataSample.init).sorted(using: SortDescriptor(\.timestamp)),
             pauses: workout.pauses.map(RawWorkoutPause.init).sorted(using: SortDescriptor(\.startDate)),
             events: workout.events.map(RawWorkoutEvent.init).sorted(using: SortDescriptor(\.timestamp)),
-            serviceMappings: workout.serviceMappings.map(RawSyncServiceMapping.init).sorted(using: SortDescriptor(\.externalId))
+            serviceMappings: workout.serviceMappings.map(RawSyncServiceMapping.init).sorted(using: SortDescriptor(\.externalId)),
+            exercises: workout.exercises
         )
+    }
+    
+    private enum CodingKeys: String, CodingKey {
+        case id, type, distance, startDate, endDate, energy, repetitions, isRace, name, comment, creationDate, lastEditDate, source
+        case heartRates, route, pauses, events, serviceMappings, exercises
+    }
+    
+    /// Decodes the workout, treating the exercises as optional so that backups made before they were added can still be read.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decode(UUID.self, forKey: .id),
+            type: try container.decode(WorkoutType.self, forKey: .type),
+            distance: try container.decode(Double.self, forKey: .distance),
+            startDate: try container.decode(Date.self, forKey: .startDate),
+            endDate: try container.decodeIfPresent(Date.self, forKey: .endDate),
+            energy: try container.decodeIfPresent(Double.self, forKey: .energy),
+            repetitions: try container.decodeIfPresent(Int.self, forKey: .repetitions),
+            isRace: try container.decode(Bool.self, forKey: .isRace),
+            name: try container.decodeIfPresent(String.self, forKey: .name),
+            comment: try container.decodeIfPresent(String.self, forKey: .comment),
+            creationDate: try container.decode(Date.self, forKey: .creationDate),
+            lastEditDate: try container.decode(Date.self, forKey: .lastEditDate),
+            source: try container.decode(WorkoutSource.self, forKey: .source),
+            heartRates: try container.decode([RawWorkoutHeartRateDataSample].self, forKey: .heartRates),
+            route: try container.decode([RawWorkoutRouteDataSample].self, forKey: .route),
+            pauses: try container.decode([RawWorkoutPause].self, forKey: .pauses),
+            events: try container.decode([RawWorkoutEvent].self, forKey: .events),
+            serviceMappings: try container.decode([RawSyncServiceMapping].self, forKey: .serviceMappings),
+            exercises: try container.decodeIfPresent([StrengthExercise].self, forKey: .exercises) ?? []
+        )
+    }
+    
+    /// Encodes the workout, leaving out the exercises if there are none, as for workouts encoded before they were added.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(type, forKey: .type)
+        try container.encode(distance, forKey: .distance)
+        try container.encode(startDate, forKey: .startDate)
+        try container.encodeIfPresent(endDate, forKey: .endDate)
+        try container.encodeIfPresent(energy, forKey: .energy)
+        try container.encodeIfPresent(repetitions, forKey: .repetitions)
+        try container.encode(isRace, forKey: .isRace)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(comment, forKey: .comment)
+        try container.encode(creationDate, forKey: .creationDate)
+        try container.encode(lastEditDate, forKey: .lastEditDate)
+        try container.encode(source, forKey: .source)
+        try container.encode(heartRates, forKey: .heartRates)
+        try container.encode(route, forKey: .route)
+        try container.encode(pauses, forKey: .pauses)
+        try container.encode(events, forKey: .events)
+        try container.encode(serviceMappings, forKey: .serviceMappings)
+        if !exercises.isEmpty {
+            try container.encode(exercises, forKey: .exercises)
+        }
     }
 }

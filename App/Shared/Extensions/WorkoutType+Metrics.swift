@@ -26,7 +26,21 @@ extension WorkoutType {
         case .indoorRowing: [.split, .strokeRate, .averagePower, .distancePerStroke]
         case .poolSwimming: [.split, .strokeRate, .distancePerStroke]
         case .downhillSkiing: [.skiRuns, .descent, .topSpeed]
+        case .strengthTraining: [.exercises, .sets, .repetitions, .volume]
         case .running, .walking, .cycling, .skating, .hiking, .crossCountrySkiing, .unknown: []
         }
+    }
+    
+    /// The metrics summarising a workout of this type on a card.
+    var cardMetrics: [WorkoutMetric] {
+        switch self {
+        case .strengthTraining: [.activeDuration, .sets, .volume]
+        default: [.distance, .activeDuration, .pace]
+        }
+    }
+    
+    /// Indicates whether the distance and speed of workouts of this type mean anything, which is not the case for strength training.
+    var hasDistance: Bool {
+        self != .strengthTraining
     }
 }

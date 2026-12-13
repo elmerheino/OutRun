@@ -116,13 +116,22 @@ actor Database: ModelActor {
         let isActiveIndoorWorkout = workout.type.isIndoor && activeDuration >= Self.minimumIndoorWorkoutDuration
         if workout.distance > .zero || isActiveIndoorWorkout {
             workout.endDate = endDate
+            if workout.type == .strengthTraining {
+                // sets not marked as done or without repetitions were not done, and the volume of bodyweight exercises needs the body weight
+                workout.exercises = workout.exercises.withoutUnfinishedSets.withBodyweight((try? fetchOptionalUser())?.weight)
+                let repetitions = Calculation.calculateStrengthRepetitions(of: workout.exercises)
+                workout.repetitions = repetitions > 0 ? repetitions : nil
+            } else {
+                workout.exercises = []
+            }
             if workout.type.usesDurationBasedEnergy {
                 // the estimation depends on the active duration, which is only final now
                 workout.energy = Calculation.calculateBurnedEnergy(
                     weight: (try? fetchOptionalUser())?.weight,
                     distance: workout.distance,
                     activeDuration: activeDuration,
-                    workoutType: workout.type
+                    workoutType: workout.type,
+                    exercises: workout.exercises
                 )
             }
             workout.lastEditDate = .now
@@ -133,6 +142,17 @@ actor Database: ModelActor {
             try modelContext.save()
             return nil
         }
+    }
+    
+    /// Replaces the exercises of a strength training workout currently being recorded.
+    /// - throws: Throws if the workout cannot be found, is already finished or saving it fails.
+    func updateExercises(_ exercises: [StrengthExercise], ofWorkoutWith identifier: UUID) throws {
+        let workout = try fetchWorkout(with: identifier)
+        guard workout.endDate == nil else { throw DatabaseError.workoutAlreadyFinished }
+        guard workout.exercises != exercises else { return }
+        workout.exercises = exercises
+        workout.lastEditDate = .now
+        try modelContext.save()
     }
     
     /// Tries to fetch an unfinished workout to recover the recording process after termination.
@@ -491,6 +511,7 @@ actor Database: ModelActor {
             databaseWorkout.creationDate = workout.creationDate
             databaseWorkout.lastEditDate = workout.lastEditDate
             databaseWorkout.source = workout.source
+            databaseWorkout.exercises = workout.exercises
             deleteChildren(of: databaseWorkout)
             databaseWorkout.route = workout.route.map { WorkoutRouteDataSample.init(from: $0) }
             databaseWorkout.heartRates = workout.heartRates.map { WorkoutHeartRateDataSample(from: $0) }

@@ -28,6 +28,9 @@ public struct WorkoutMetricText: View {
     private var generalDistanceUnit: UnitLength { userPreferences?.altitudeUnit ?? UserPreferences.fallbackAltitudeUnit(for: locale) }
     private var energyUnit: UnitEnergy { userPreferences?.energyUnit ?? UserPreferences.fallbackEnergyUnit(for: locale) }
     private var speedUnit: UnitSpeed { userPreferences?.speedUnit ?? UserPreferences.fallbackSpeedUnit(for: locale) }
+    private var liftingWeightUnit: UnitMass {
+        UserPreferences.liftingWeightUnit(for: userPreferences?.weightUnit ?? UserPreferences.fallbackWeightUnit(for: locale))
+    }
     
     func format(_ duration: TimeInterval, using allowedUnits: NSCalendar.Unit) -> String? {
         let formatter = DateComponentsFormatter()
@@ -88,6 +91,8 @@ public struct WorkoutMetricText: View {
             Text(verbatim: "\(rate.formatted(.number.precision(.fractionLength(0)).locale(locale))) /min")
         case .power(let measurement):
             MeasurementText(measurement, unit: .watts, fractionLength: 0...0)
+        case .weightMeasurement(let measurement):
+            MeasurementText(measurement, unit: liftingWeightUnit, fractionLength: 0...1)
         case .none:
             EmptyView()
         }

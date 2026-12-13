@@ -85,11 +85,16 @@ struct WorkoutDetailScene: View {
                 VStack(alignment: .leading, spacing: .large) {
                     Group {
                         header
-                        distanceSection
+                        if workout.type.hasDistance {
+                            distanceSection
+                        }
                         timeSection
                         sportSection
+                        exercisesSection
                         heartRateSection
-                        speedSection
+                        if workout.type.hasDistance {
+                            speedSection
+                        }
                         energySection
                         impactSection
                     }
@@ -293,7 +298,7 @@ struct WorkoutDetailScene: View {
     @ViewBuilder private var timeSection: some View {
         section("workout_detail_section_time") {
             // workouts with a split show their pace per split distance in their sport section instead
-            let paceMetrics: [WorkoutMetric] = workout.type.splitDistance == nil ? [.pace] : []
+            let paceMetrics: [WorkoutMetric] = workout.type.splitDistance == nil && workout.type.hasDistance ? [.pace] : []
             metricGrid(with: [.activeDuration, .pauseDuration] + paceMetrics + [.startTime, .endTime])
         }
     }
@@ -347,6 +352,14 @@ struct WorkoutDetailScene: View {
         if metrics.contains(where: { $0.value(for: workout) != nil }) {
             section(verbatim: workout.type.description) {
                 metricGrid(with: metrics)
+            }
+        }
+    }
+    
+    @ViewBuilder private var exercisesSection: some View {
+        if !workout.exercises.isEmpty {
+            section("workout_detail_section_exercises") {
+                StrengthExerciseList(exercises: workout.exercises)
             }
         }
     }

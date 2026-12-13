@@ -49,6 +49,10 @@ public class WorkoutRecorder {
     public private(set) var energy: Measurement<UnitEnergy>
     public private(set) var speed: Measurement<UnitSpeed>
     public private(set) var route: [CLLocationCoordinate2D]
+    /// The exercises of the strength training workout being recorded, entered by the user as they go, see ``updateExercises(_:)``.
+    public private(set) var exercises: [StrengthExercise] = []
+    /// Saves the latest exercises, awaited before the workout is finalized so no change is lost.
+    @ObservationIgnored private var exerciseSaveTask: Task<Void, Never>?
     /// The authorization status of every permission listed in ``neededPermissions``.
     public private(set) var permissionStatuses: [WorkoutRecorderPermission: PermissionStatus]
     /// Indicates the data types that are currently not recorded due to an internal failure. This information should be communicated to the
@@ -111,6 +115,7 @@ public class WorkoutRecorder {
             let date: Date = .now
             if let workout = try await database.recoverUnfinishedWorkout(recoveryDate: date) {
                 try await state.startOrContinue(workout, on: date)
+                exercises = workout.exercises
             }
         } catch {
             logger.error("Failed to recover unfinished workout: \((error as CustomDebugStringConvertible).debugDescription).")
@@ -277,6 +282,7 @@ public class WorkoutRecorder {
             let date: Date = .now
             let workout = try await database.initializeWorkout(with: state.workoutType, startDate: date)
             try state.startOrContinue(workout, on: date)
+            await MainActor.run { self.exercises = [] }
             logger.info("Started recording of a new workout.")
         } catch {
             logger.error("Failed to start recording of a new workout: \((error as CustomDebugStringConvertible).debugDescription).")
@@ -292,6 +298,7 @@ public class WorkoutRecorder {
             let date: Date = .now
             let workout = try await database.continueWorkout(with: identifier, continueDate: date)
             try state.startOrContinue(workout, on: date)
+            await MainActor.run { self.exercises = workout.exercises }
             logger.info("Continued recording of workout with identifier \(identifier).")
         } catch {
             logger.error("Failed to contnue recording: \((error as CustomDebugStringConvertible).debugDescription).")
@@ -339,10 +346,14 @@ public class WorkoutRecorder {
         do {
             guard let identifier = state.workoutIdentifier else { throw WorkoutRecorderError.notRecording }
             let date: Date = .now
+            // the exercises entered last have to be saved before the workout is finalized
+            let pendingExerciseSave = await MainActor.run { self.exerciseSaveTask }
+            await pendingExerciseSave?.value
             if let pause = try state.end(on: date) {
                 try await database.addPause(pause, toWorkoutWith: identifier)
             }
             let workout = try await database.finalizeWorkout(with: identifier, endDate: date)
+            await MainActor.run { self.exercises = [] }
             if workout == nil {
                 logger.info("Ended workout recording and discarded data.")
             } else {
@@ -362,12 +373,33 @@ public class WorkoutRecorder {
     public func discardRecording() async throws {
         do {
             guard let identifier = state.workoutIdentifier else { throw WorkoutRecorderError.notRecording }
+            let pendingExerciseSave = await MainActor.run { self.exerciseSaveTask }
+            await pendingExerciseSave?.value
             _ = try state.end(on: .now)
             try await database.delete(workoutWithIdentifier: identifier)
+            await MainActor.run { self.exercises = [] }
             logger.info("Discarded workout with identifier \(identifier).")
         } catch {
             logger.error("Failed to discard workout recording: \((error as CustomDebugStringConvertible).debugDescription).")
             throw error
+        }
+    }
+
+    /// Replaces the exercises of the strength training workout being recorded. They are updated right away, so they can be edited in
+    /// place, and saved with the workout in the background, so they are kept if the app is terminated.
+    public func updateExercises(_ exercises: [StrengthExercise]) {
+        guard exercises != self.exercises, status.isCollectingData else { return }
+        self.exercises = exercises
+        let previousSaveTask = exerciseSaveTask
+        exerciseSaveTask = Task { [weak self, logger] in
+            // saving in order, so an older version can not overwrite a newer one
+            await previousSaveTask?.value
+            guard let self, let identifier = await state.workoutIdentifier else { return }
+            do {
+                try await database.updateExercises(exercises, ofWorkoutWith: identifier)
+            } catch {
+                logger.error("Failed to save the exercises: \((error as CustomDebugStringConvertible).debugDescription).")
+            }
         }
     }
 

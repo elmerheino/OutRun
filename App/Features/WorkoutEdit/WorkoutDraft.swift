@@ -27,6 +27,8 @@ struct WorkoutDraft: Hashable, Sendable {
     /// The distance in metres.
     var distance: Double
     var repetitions: Int?
+    /// Whether the values were read from a photo and should be checked before saving.
+    var isReadFromPhoto: Bool = true
 }
 
 extension WorkoutDraft {
@@ -39,6 +41,18 @@ extension WorkoutDraft {
             endDate: endDate,
             distance: reading.distance,
             repetitions: reading.estimatedStrokes
+        )
+    }
+    
+    /// A strength training workout of an hour that ended at `endDate`, to which the exercises are added in the form.
+    static func strengthTraining(endingAt endDate: Date) -> WorkoutDraft {
+        WorkoutDraft(
+            type: .strengthTraining,
+            startDate: endDate.addingTimeInterval(-60 * 60),
+            endDate: endDate,
+            distance: 0,
+            repetitions: nil,
+            isReadFromPhoto: false
         )
     }
 }
