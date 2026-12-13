@@ -41,8 +41,12 @@ struct WorkoutLiveActivityMediumContent: View {
                     .multilineTextAlignment(.trailing)
             }
             .font(.headline)
-            WorkoutLiveActivityDistanceText(context: context)
-                .font(.title.weight(.bold))
+            if let strengthTraining = context.state.strengthTraining {
+                WorkoutLiveActivityStrengthContent(state: strengthTraining, isPaused: context.state.isPaused)
+            } else {
+                WorkoutLiveActivityDistanceText(context: context)
+                    .font(.title.weight(.bold))
+            }
         }
         .monospacedDigit()
         .padding(spacing * 2)

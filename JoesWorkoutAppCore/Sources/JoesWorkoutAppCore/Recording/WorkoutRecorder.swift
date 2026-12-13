@@ -403,6 +403,17 @@ public class WorkoutRecorder {
         }
     }
 
+    /// Marks the next set of the strength training workout being recorded as done, which starts the rest before the set after it, and
+    /// waits until it is saved. Used where the exercises are not shown, e.g. from the live activity.
+    /// - returns: Whether a set was marked as done; `false` if no workout is recorded or every set is done.
+    @discardableResult
+    public func completeNextStrengthSet(at date: Date = .now) async -> Bool {
+        guard status.isCollectingData, let exercises = exercises.markingNextSetAsDone(at: date) else { return false }
+        updateExercises(exercises)
+        await exerciseSaveTask?.value
+        return true
+    }
+
     /// Requests the specified permission if not already sufficiently granted.
     /// - throws: Throws if the permission cannot be requested. The error thrown should be displayed to the user together with the option to
     /// open the iOS app settings at ``UIApplication.openSettingsURLString`` by using ``UIApplication/open()``.

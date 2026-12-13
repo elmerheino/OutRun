@@ -143,6 +143,34 @@ extension [StrengthExercise] {
     public var lastCompletionDate: Date? {
         flatMap(\.sets).compactMap(\.completionDate).max()
     }
+
+    /// Where the next set to do is: the first set with repetitions that is not marked as done after the set marked as done last, or
+    /// else the first such set at all. `nil` if every set with repetitions is done.
+    public var nextSetIndices: (exercise: Int, set: Int)? {
+        let positions = enumerated().flatMap { exerciseIndex, exercise in
+            exercise.sets.indices.map { (exercise: exerciseIndex, set: $0) }
+        }
+        let isOpen = { (position: (exercise: Int, set: Int)) in
+            let set = self[position.exercise].sets[position.set]
+            return set.completionDate == nil && set.repetitions > 0
+        }
+        let lastDone = positions.lastIndex { position in
+            let completionDate = self[position.exercise].sets[position.set].completionDate
+            return completionDate != nil && completionDate == lastCompletionDate
+        }
+        if let lastDone, let next = positions[(lastDone + 1)...].first(where: isOpen) {
+            return next
+        }
+        return positions.first(where: isOpen)
+    }
+
+    /// The exercises with the next set to do (see ``nextSetIndices``) marked as done at the provided date, `nil` if there is none.
+    public func markingNextSetAsDone(at date: Date) -> [StrengthExercise]? {
+        guard let next = nextSetIndices else { return nil }
+        var exercises = self
+        exercises[next.exercise].sets[next.set].completionDate = date
+        return exercises
+    }
 }
 
 /// The muscle group an exercise mainly trains, used to group the exercises.

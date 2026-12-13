@@ -59,12 +59,18 @@ struct WorkoutLiveActivity: Widget {
                         .lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    WorkoutLiveActivityDistanceText(context: context)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .font(.largeTitle.weight(.bold))
-                        .monospacedDigit()
-                        .userPreferences(of: context)
-                        .padding([.horizontal, .bottom], 8)
+                    Group {
+                        if let strengthTraining = context.state.strengthTraining {
+                            WorkoutLiveActivityStrengthContent(state: strengthTraining, isPaused: context.state.isPaused)
+                        } else {
+                            WorkoutLiveActivityDistanceText(context: context)
+                                .font(.largeTitle.weight(.bold))
+                                .monospacedDigit()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .userPreferences(of: context)
+                    .padding([.horizontal, .bottom], 8)
                 }
             } compactLeading: {
                 dynamicIslandIcon
@@ -101,6 +107,22 @@ extension WorkoutAttributes.ContentState {
         )
     }
 
+    fileprivate static var strengthTraining: WorkoutAttributes.ContentState {
+        WorkoutAttributes.ContentState(
+            type: .strengthTraining,
+            isPaused: false,
+            duration: .increasing(since: .now, offset: -1_500),
+            distance: .init(value: 0, unit: .meters),
+            preferences: [:],
+            strengthTraining: .init(
+                completedSets: 7,
+                restStartDate: .now.addingTimeInterval(-75),
+                nextExerciseName: "Bench Press",
+                nextSetDescription: "8 × 60 kg"
+            )
+        )
+    }
+
     fileprivate static var paused: WorkoutAttributes.ContentState {
         WorkoutAttributes.ContentState(
             type: .cycling,
@@ -117,6 +139,7 @@ extension WorkoutAttributes.ContentState {
 } contentStates: {
     WorkoutAttributes.ContentState.recording
     WorkoutAttributes.ContentState.paused
+    WorkoutAttributes.ContentState.strengthTraining
 }
 
 #Preview("Expanded", as: .dynamicIsland(.expanded), using: WorkoutAttributes.preview) {
@@ -124,6 +147,7 @@ extension WorkoutAttributes.ContentState {
 } contentStates: {
     WorkoutAttributes.ContentState.recording
     WorkoutAttributes.ContentState.paused
+    WorkoutAttributes.ContentState.strengthTraining
 }
 
 #Preview("Compact", as: .dynamicIsland(.compact), using: WorkoutAttributes.preview) {
@@ -131,6 +155,7 @@ extension WorkoutAttributes.ContentState {
 } contentStates: {
     WorkoutAttributes.ContentState.recording
     WorkoutAttributes.ContentState.paused
+    WorkoutAttributes.ContentState.strengthTraining
 }
 
 #Preview("Minimal", as: .dynamicIsland(.minimal), using: WorkoutAttributes.preview) {

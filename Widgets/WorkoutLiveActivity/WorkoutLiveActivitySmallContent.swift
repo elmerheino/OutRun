@@ -40,7 +40,12 @@ struct WorkoutLiveActivitySmallContent: View {
             .font(.headline)
             .foregroundStyle(.tint)
             HStack {
-                WorkoutLiveActivityDistanceText(context: context)
+                if let strengthTraining = context.state.strengthTraining {
+                    // the time since the last set, as there is no room for the button
+                    WorkoutLiveActivityRestTimer(state: strengthTraining)
+                } else {
+                    WorkoutLiveActivityDistanceText(context: context)
+                }
                 WorkoutLiveActivityTimer(context: context)
                     .multilineTextAlignment(.trailing)
             }

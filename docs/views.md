@@ -162,4 +162,6 @@ flowchart LR
 ## Outside the app
 
 - **Live Activity** (`Widgets/WorkoutLiveActivity`): shows a running recording on the lock screen and in the Dynamic
-  Island. It is started and updated by `WorkoutLiveActivityService` in the app.
+  Island. It is started and updated by `WorkoutLiveActivityService` in the app. During strength training it shows the rest since
+  the last set, the sets done and the next set instead of the distance, with a "Set Done" button: `CompleteStrengthSetIntent` is a
+  live activity intent, so it runs in the app, which marks the next set as done (`WorkoutRecorder.completeNextStrengthSet`).

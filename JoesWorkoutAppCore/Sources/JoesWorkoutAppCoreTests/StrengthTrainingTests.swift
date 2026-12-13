@@ -270,4 +270,27 @@ struct StrengthTrainingTests {
             try await database.updateExercises([], ofWorkoutWith: identifier)
         }
     }
+
+    @Test("Next Set Follows the Set Done Last")
+    func nextSetFollowsTheSetDoneLast() throws {
+        let done = start.addingTimeInterval(60)
+        var exercises = [
+            StrengthExercise(type: .benchPress, sets: [
+                StrengthSet(repetitions: 8, weight: 60),
+                StrengthSet(repetitions: 8, weight: 60, completionDate: done),
+                StrengthSet(repetitions: 0, weight: 60)
+            ]),
+            StrengthExercise(type: .squat, sets: [StrengthSet(repetitions: 5, weight: 100)])
+        ]
+        // the empty set is skipped and the skipped first set is only offered once nothing follows
+        #expect(exercises.nextSetIndices?.exercise == 1)
+        #expect(exercises.nextSetIndices?.set == 0)
+        exercises = try #require(exercises.markingNextSetAsDone(at: done.addingTimeInterval(90)))
+        #expect(exercises[1].sets[0].completionDate == done.addingTimeInterval(90))
+        #expect(exercises.nextSetIndices?.exercise == 0)
+        #expect(exercises.nextSetIndices?.set == 0)
+        exercises = try #require(exercises.markingNextSetAsDone(at: done.addingTimeInterval(180)))
+        #expect(exercises.nextSetIndices == nil)
+        #expect(exercises.markingNextSetAsDone(at: .now) == nil)
+    }
 }
